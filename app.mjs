@@ -1,3 +1,4 @@
+import {createScoreFeedback} from './score-feedback.mjs?v=03';
 import {compareWords} from './word-check.mjs';
 import {playReadyCue,stripCapturedCue,wavBlob} from './record-audio.mjs';
 const $=id=>document.getElementById(id);
@@ -8,6 +9,15 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{$('
 let lessons=[],index=0,worker,ready=false,loading=false,busy=false,recording=false,starting=false,seq=0,pending=new Map(),rec,stream,chunks=[],timer,context,ownURL;
 let asrModel='base',asrWorker,asrReady=false,asrLoading=false,asrSeq=0,asrPending=new Map(),preparing=false,readyTimer,cueTimer,startWatchdog;
 let referenceAudio=new Audio(),playToken=0;
+const feedback=createScoreFeedback({arcs:$('gauge-arcs'),needle:$('gauge-needle'),score:$('score'),announcement:$('score-announcement')});
+$('feedback-sound').checked=saved.feedbackSound!==false;
+$('feedback-sound').onchange=()=>{
+ saved.feedbackSound=$('feedback-sound').checked;
+ if(!saved.feedbackSound)feedback.stopSound();
+ persist();
+};
+$('own-audio').addEventListener('play',()=>feedback.stopSound());
+
 const pct=v=>Number.isFinite(v)?Math.round(v*100)+'%':'—';
 const current=()=>lessons[index];
 function setControls(){
@@ -24,9 +34,9 @@ function setControls(){
 }
 function clearRef(){playToken++;referenceAudio.pause();referenceAudio.onended=null;$('listen').textContent='🔊 استمع'}
 function clearOwn(){if(ownURL){$('own-audio').pause();$('own-audio').removeAttribute('src');$('own-audio').load();URL.revokeObjectURL(ownURL);ownURL=null}$('own-audio').hidden=true}
-function showTab(name){if(busy||recording||starting||preparing)return;clearRef();for(const t of document.querySelectorAll('.tab'))t.hidden=t.id!==name;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('selected',b.dataset.tab===name);window.scrollTo(0,0)}
+function showTab(name){if(busy||recording||starting||preparing)return;feedback.stopSound();clearRef();for(const t of document.querySelectorAll('.tab'))t.hidden=t.id!==name;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('selected',b.dataset.tab===name);window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-function displayResult(result,verification=null){
+function displayResult(result,verification=null,keepGauge=false){
   const lex=$('lex-result');lex.hidden=!result;
   $('lex-status').textContent=verification?.error?'لم يكتمل التحقق الثاني: '+verification.error:verification?.comparison?(verification.comparison.exact?'التعرف يطابق جميع الكلمات.':('اختلاف في التعرف: '+verification.comparison.matched+' من '+verification.comparison.expectedWords+' كلمات مطابقة، راجع التسجيل.')):'لم يُجرَ التحقق المستقل من الكلمات.';
   $('transcript').textContent=verification?.text||'';
@@ -36,7 +46,7 @@ function displayResult(result,verification=null){
     badge.textContent=op.type==='match'?'✓ '+op.expected:op.type==='substitution'?op.expected+' → '+op.recognized:op.type==='missing'?op.expected+' (غير متعرّف عليها)':'+'+op.recognized;
     lv.append(badge);
   }
-  $('score').textContent=result?pct(result.prob):'—';
+  if(!keepGauge){if(result)feedback.show(result.prob);else feedback.reset();}
   $('completeness').textContent=result?pct(result.completeness):'—';
   const w=$('words');w.replaceChildren();
   for(const [wordIndex,word] of (result?.words||[]).entries()){
@@ -66,6 +76,7 @@ function render(){
 function select(i){if(busy||recording||starting||i<0||i>=lessons.length)return;index=i;render();showTab('practice')}
 $('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);
 $('listen').onclick=async()=>{
+  feedback.stopSound();
   if(!referenceAudio.paused){clearRef();return}
   $('own-audio').pause();clearRef();const token=playToken,count=Number($('repeat').value);let remaining=count;
   referenceAudio.playbackRate=Number($('speed').value);
@@ -163,6 +174,8 @@ async function finishRecording(l,mime){
   clearRecordingTimers();const blob=new Blob(chunks,{type:mime||'audio/webm'});
   stream?.getTracks().forEach(t=>t.stop());stream=null;recording=false;preparing=false;busy=true;cueStatus('جاري التحليل…');setControls();
   try{
+    const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    $('result-panel').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
     if(!blob.size)throw Error('لم يُلتقط أي صوت');
     $('record-status').textContent='جاري تحليل التسجيل…';
     const raw=await pcm(await blob.arrayBuffer());
@@ -172,10 +185,12 @@ async function finishRecording(l,mime){
     let energy=0;for(let i=0;i<samples.length;i++)energy+=samples[i]*samples[i];if(Math.sqrt(energy/samples.length)<.001)throw Error('الصوت ضعيف جدًا، اقترب من الميكروفون');
     const second=samples.slice();
     const result=await score(samples,l.target);
-    displayResult(result);
+    displayResult(result,null,true);
+    const animation=feedback.animate(result.prob,context,saved.feedbackSound!==false);
     $('record-status').textContent='جاري التحقق من الكلمات باستخدام LuxASR…';
     const verification=await verify(second,l.text);
-    displayResult(result,verification);
+    displayResult(result,verification,true);
+    await animation;
     const row={time:new Date().toISOString(),prob:result.prob,completeness:result.completeness??null,words:result.words?.map(w=>({text:w.text,prob:w.prob}))||[],lexical:verification};
     (saved.history[l.id]??=[]).push(row);persist();stats();
     $('record-status').textContent=verification.error?'تم التقييم الصوتي فقط. التحقق الثاني غير متاح.':'انتهى التقييم بالمحركين. راجع النطق والنص الذي تعرّف عليه LuxASR.';
@@ -183,7 +198,7 @@ async function finishRecording(l,mime){
   finally{busy=false;cueStatus('');setControls()}
 }
 $('record').onclick=async()=>{
-  if(recording){if(!preparing&&rec?.state==='recording')rec.stop();return}
+  if(recording){if(!preparing&&rec?.state==='recording'){if(context?.state==='suspended')context.resume().catch(()=>{});rec.stop()}return}
   if(!ready||busy||starting||preparing||asrLoading)return;
   clearRef();clearOwn();displayResult(null);starting=true;cueStatus('تهيئة الميكروفون…');setControls();const l=current();
   try{
@@ -243,7 +258,7 @@ $('run-test').onclick=async()=>{
   finally{busy=false;setControls()}
 };
 $('export-data').onclick=()=>{
-  const data={version:'0.2',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text}))};
+  const data={version:'0.3',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text}))};
   const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 (async()=>{

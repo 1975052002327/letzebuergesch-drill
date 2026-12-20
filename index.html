@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#122b38"><title>Lëtzebuergesch Drill – V0.2</title>
-<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=02">
+<meta name="theme-color" content="#122b38"><title>Lëtzebuergesch Drill – V0.3</title>
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=03">
 </head>
 <body>
-<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.2</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
+<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.3</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
 <main class="wrap">
 <nav aria-label="أقسام التطبيق"><button data-tab="practice" class="selected">التدريب</button><button data-tab="library">الدروس</button><button data-tab="test">اختبار المحرك</button></nav>
 <section id="engine-panel" class="engine" aria-live="polite"><div><strong id="engine-state">تهيئة المحرك…</strong><small id="engine-detail">يمكن الاستماع خلال التحميل.</small></div><button id="load-engine" hidden>إعادة المحاولة</button></section>
@@ -17,7 +17,17 @@
 <h2 id="sentence" lang="lb" dir="ltr">…</h2><p id="ipa" dir="ltr" class="ipa"></p><p id="translation" class="translation"></p>
 <div class="sound-line"><a id="source" target="_blank" rel="noopener noreferrer">المصدر: LOD</a><div class="controls"><label>السرعة <select id="speed"><option value="1">عادية</option><option value=".8">بطيئة</option><option value=".65">أبطأ</option></select></label><label>التكرار <select id="repeat"><option>1</option><option>2</option><option>3</option><option>5</option></select></label></div></div>
 </div>
-<div class="panel results"><div class="score" id="score" role="status">—</div><div class="score-label">مؤشر النطق التجريبي</div><p class="muted note">التقييم الصوتي العام غير معاير للغة اللوكسمبورغية؛ لا يمثل درجة امتحان.</p>
+<div class="panel results" id="result-panel">
+<svg class="gauge" viewBox="0 0 300 170" role="img" aria-label="عداد مؤشر النطق التجريبي" dir="ltr">
+<g id="gauge-arcs"></g>
+<line id="gauge-needle" x1="150" y1="145" x2="150" y2="145" stroke="#f4f7fb" stroke-width="4" stroke-linecap="round"/>
+<circle cx="150" cy="145" r="7" fill="#f4f7fb"/>
+<text id="score" x="150" y="106" fill="#edf5fa" text-anchor="middle" font-size="32" font-weight="800">—</text>
+<text x="19" y="164" fill="#a9c2ce" font-size="12">0</text><text x="268" y="164" fill="#a9c2ce" font-size="12">100</text>
+</svg>
+<span id="score-announcement" class="visually-hidden" role="status" aria-live="polite"></span>
+<div class="score-label">مؤشر النطق التجريبي</div>
+<label class="feedback-toggle"><input type="checkbox" id="feedback-sound" checked> أصوات التقييم</label><p class="muted note">التقييم الصوتي العام غير معاير للغة اللوكسمبورغية؛ لا يمثل درجة امتحان.</p>
 <div class="stats"><div><b id="attempt-count">0</b><small>المحاولات</small></div><div><b id="best">—</b><small>أفضل مؤشر</small></div><div><b id="completeness">—</b><small>تقدير الاكتمال الصوتي</small></div></div>
 <p id="record-status" role="status" class="note"></p>
 <audio id="own-audio" controls hidden></audio>
@@ -37,5 +47,5 @@
 <div class="panel"><h2>نتائج الاختبار المخبري</h2><div id="lab-results">تحميل النتائج…</div><div id="asr-lab-results"></div><p><a href="./asr-test-report.json" target="_blank" rel="noopener noreferrer">اختبار LuxASR بالتفصيل</a></p><p><a href="./test-report.json" target="_blank" rel="noopener noreferrer">النتائج المفصلة</a></p></div>
 <div class="panel"><h2>حفظ محاولات الجهاز</h2><p>تحفظ المؤشرات العددية محليًا، وتبقى التسجيلات في الذاكرة خلال الجلسة فقط. لا تُرسل أصوات الميكروفون إلى خادم.</p><button id="export-data">تصدير نتائج هذا الجهاز (JSON)</button><p id="storage-status" role="status"></p></div></section>
 <footer>التسجيلات: <a href="https://lod.lu" target="_blank" rel="noopener">LOD / Zenter fir d’Lëtzebuerger Sprooch</a> · IPA آلي تجريبي من <a href="https://engelmann.uni.lu/transcription/" target="_blank" rel="noopener">جامعة لوكسمبورغ</a> · Pronunciada 1.4.0 (IPA) · <a href="https://luxasr.uni.lu/" target="_blank" rel="noopener">LuxASR – جامعة لوكسمبورغ</a> (نموذج محلي مفتوح الأوزان)</footer>
-</main><script type="module" src="./app.mjs?v=02"></script>
+</main><script type="module" src="./app.mjs?v=03"></script>
 </body></html>
