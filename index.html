@@ -2,15 +2,21 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#122b38"><title>Lëtzebuergesch Drill – V0.3</title>
-<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=03">
+<meta name="theme-color" content="#122b38"><title>Lëtzebuergesch Drill – V0.4</title>
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=04">
 </head>
 <body>
-<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.3</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
+<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.4</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
 <main class="wrap">
 <nav aria-label="أقسام التطبيق"><button data-tab="practice" class="selected">التدريب</button><button data-tab="library">الدروس</button><button data-tab="test">اختبار المحرك</button></nav>
 <section id="engine-panel" class="engine" aria-live="polite"><div><strong id="engine-state">تهيئة المحرك…</strong><small id="engine-detail">يمكن الاستماع خلال التحميل.</small></div><button id="load-engine" hidden>إعادة المحاولة</button></section>
-<section id="asr-panel" class="engine" aria-live="polite"><div><strong id="asr-state">تهيئة LuxASR…</strong><small id="asr-detail">التحقق المستقل من الكلمات المنطوقة؛ المعالجة محلية.</small></div><div class="asr-actions"><button id="load-asr" hidden>حاول مجددًا</button><button id="load-asr-light" hidden>نموذج خفيف</button></div></section>
+<section id="asr-panel" class="engine asr-panel">
+<div aria-live="polite"><strong id="asr-state">تهيئة LuxASR…</strong><small id="asr-detail">التحقق المستقل من الكلمات المنطوقة؛ المعالجة محلية.</small></div>
+<div class="model-choice"><label for="asr-model">محرك الكلمات</label><select id="asr-model"><option value="tiny">Tiny — أخف</option><option value="base">Base — للأجهزة الأقوى</option></select><button id="load-asr" hidden>تشغيل</button></div>
+<small>يُحفظ الاختيار على هذا الجهاز.</small>
+<div id="queue-status" role="status" class="queue-status"></div>
+<details id="queue-details" hidden><summary id="queue-summary">التسجيلات المعلقة</summary><div id="queue-list"></div><small>تُحفظ التسجيلات المعلقة مؤقتًا على هذا الجهاز لإعادة التحقق؛ تُحذف بعد نجاحه أو بطلب منك.</small></details>
+</section>
 <section id="practice" class="tab">
 <div class="panel lesson"><div class="lesson-head"><div><small id="group"></small><strong id="lesson-index"></strong></div><div class="script-label">الصوت البشري الأصلي</div></div>
 <div class="progress"><div id="progress"></div></div>
@@ -33,7 +39,7 @@
 <audio id="own-audio" controls hidden></audio>
 <div id="lex-result" class="lex-result" hidden>
 <h3>التحقق من الكلمات — LuxASR</h3>
-<p id="lex-status" role="status"></p><p id="transcript" class="transcript" dir="ltr" lang="lb"></p>
+<p id="lex-status" role="status"></p><p id="lex-meta" class="muted note"></p><button id="retry-current" hidden>إعادة التحقق من التسجيل نفسه</button><p id="transcript" class="transcript" dir="ltr" lang="lb"></p>
 <div id="lex-words" class="lex-words"></div>
 <p class="muted note">النص فرضية آلية؛ الاختلاف قد يكون خطأً في التعرف وليس خطأً منك. لا يغيّر مؤشر النطق.</p>
 </div>
@@ -45,7 +51,7 @@
 <section id="library" class="tab" hidden><div class="panel"><h2>اختر جملة للتدريب</h2><div id="lesson-list"></div></div></section>
 <section id="test" class="tab" hidden><div class="panel"><h2>اختبار صلاحية المحرك</h2><p>نقارن التسجيل البشري للجملة المحددة بتسجيل بشري لجملة مختلفة تمامًا، مستخدمين الهدف الصوتي نفسه. هذه المقارنة لا تثبت دقة التقييم على المتعلمين.</p><div id="test-target" class="test-target" dir="ltr"></div><button id="run-test" class="primary" disabled>اختبر التسجيلين على هذا الجهاز</button><p id="test-state" role="status"></p><div id="test-result" hidden><div class="stats"><div><b id="matched">—</b><small>التسجيل المطابق</small></div><div><b id="mismatched">—</b><small>التسجيل المختلف</small></div></div><p id="test-summary"></p><p id="wrong-sentence" dir="ltr"></p><div id="asr-test-results" hidden></div></div></div>
 <div class="panel"><h2>نتائج الاختبار المخبري</h2><div id="lab-results">تحميل النتائج…</div><div id="asr-lab-results"></div><p><a href="./asr-test-report.json" target="_blank" rel="noopener noreferrer">اختبار LuxASR بالتفصيل</a></p><p><a href="./test-report.json" target="_blank" rel="noopener noreferrer">النتائج المفصلة</a></p></div>
-<div class="panel"><h2>حفظ محاولات الجهاز</h2><p>تحفظ المؤشرات العددية محليًا، وتبقى التسجيلات في الذاكرة خلال الجلسة فقط. لا تُرسل أصوات الميكروفون إلى خادم.</p><button id="export-data">تصدير نتائج هذا الجهاز (JSON)</button><p id="storage-status" role="status"></p></div></section>
+<div class="panel"><h2>حفظ محاولات الجهاز</h2><p>تحفظ المؤشرات العددية محليًا. تحفظ التسجيلات غير المكتمل تحققها محليًا لإعادة المحاولة، وتحذف بعد نجاح التحقق. لا تُرسل أصوات الميكروفون إلى خادم.</p><button id="export-data">تصدير نتائج هذا الجهاز (JSON)</button><p id="storage-status" role="status"></p></div></section>
 <footer>التسجيلات: <a href="https://lod.lu" target="_blank" rel="noopener">LOD / Zenter fir d’Lëtzebuerger Sprooch</a> · IPA آلي تجريبي من <a href="https://engelmann.uni.lu/transcription/" target="_blank" rel="noopener">جامعة لوكسمبورغ</a> · Pronunciada 1.4.0 (IPA) · <a href="https://luxasr.uni.lu/" target="_blank" rel="noopener">LuxASR – جامعة لوكسمبورغ</a> (نموذج محلي مفتوح الأوزان)</footer>
-</main><script type="module" src="./app.mjs?v=03"></script>
+</main><script type="module" src="./app.mjs?v=04"></script>
 </body></html>

@@ -10,3 +10,18 @@
 .feedback-toggle input{width:17px;height:17px;accent-color:var(--accent)}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #result-panel{scroll-margin-top:12px}
+
+.asr-panel{display:block}
+.model-choice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.model-choice label{font-size:.82rem;color:var(--muted)}
+.model-choice select{flex:1;min-width:0;font-size:.86rem}
+.model-choice button{padding:7px 10px;font-size:.8rem}
+.queue-status{color:var(--muted);font-size:.84rem;margin-top:8px}
+#queue-details{border-top:1px solid var(--edge);margin-top:8px;padding-top:8px}
+#queue-summary{cursor:pointer;font-size:.9rem;font-weight:650}
+.queue-job{padding:10px 0;border-bottom:1px solid var(--edge)}
+.queue-job:last-child{border-bottom:0}
+.queue-job p{margin:0 0 6px;overflow-wrap:anywhere}
+.queue-job-actions{display:flex;gap:6px;flex-wrap:wrap}
+.queue-job-actions button,#retry-current{padding:7px 9px;font-size:.8rem}
+#lex-meta:empty,#queue-status:empty{display:none}
