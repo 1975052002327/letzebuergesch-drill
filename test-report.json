@@ -1,0 +1,1185 @@
+{
+  "engine": "Pronunciada 1.4.0 WASM / ipa",
+  "strictness": 0.5,
+  "modelSha256": "b1daf6225cd93a792c7ea2b7159eb8fed11945a38a0af4deaabea06884228308",
+  "bundleSha256": "cbedaf07d4bd923814bfa0a172abffcf164a0953bf0209adc59516b394317261",
+  "method": "30 LOD native clips scored against generated IPA of their own text, then the clip 15 positions away against the same target; 60 evaluations, 16 kHz mono. Score discrimination only, not learner accuracy or human judgment.",
+  "summary": {
+    "count": 30,
+    "matchedHigher": 30,
+    "matchedMedian": 0.8355115417613945,
+    "mismatchedMedian": 0.5075626069521304,
+    "matchedMin": 0.6444803899179895,
+    "matchedMax": 0.9539027415136531,
+    "mismatchedMin": 0.04752385315698104,
+    "mismatchedMax": 0.7809971198125187
+  },
+  "rows": [
+    {
+      "id": 1,
+      "text": "moien, wéi geet et?",
+      "matched": 0.9235273129899503,
+      "mismatched": 0.6323408175962483,
+      "wrongId": 16,
+      "wrongText": "mir haten haut e stressege Moien",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 1,
+      "words": [
+        {
+          "text": "moien,",
+          "prob": 0.9520318471451872
+        },
+        {
+          "text": "wéi",
+          "prob": 0.8545732595903075
+        },
+        {
+          "text": "geet",
+          "prob": 0.9208877205469518
+        },
+        {
+          "text": "et?",
+          "prob": 0.9666164246773549
+        }
+      ],
+      "clipSeconds": 1.701
+    },
+    {
+      "id": 2,
+      "text": "gudden Owend, wéi geet et Iech?",
+      "matched": 0.8714342907702399,
+      "mismatched": 0.6244136843664099,
+      "wrongId": 17,
+      "wrongText": "erwäch mech muer de Moien ëm siwen Auer!",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.5,
+      "words": [
+        {
+          "text": "gudden",
+          "prob": 0.8953786973100673
+        },
+        {
+          "text": "Owend,",
+          "prob": 0.9387465217823484
+        },
+        {
+          "text": "wéi",
+          "prob": 0.5972972949472529
+        },
+        {
+          "text": "geet",
+          "prob": 0.9549264462969393
+        },
+        {
+          "text": "et",
+          "prob": 0.9773435926768995
+        },
+        {
+          "text": "Iech?",
+          "prob": 0.35924821534320756
+        }
+      ],
+      "clipSeconds": 2.2573125
+    },
+    {
+      "id": 3,
+      "text": "wéi heeschs du?",
+      "matched": 0.8440942145132838,
+      "mismatched": 0.3875618559497642,
+      "wrongId": 18,
+      "wrongText": "ech drénke just e Glas Waasser",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.6666666666666667,
+      "words": [
+        {
+          "text": "wéi",
+          "prob": 0.7706482250714053
+        },
+        {
+          "text": "heeschs",
+          "prob": 0.7870552115510712
+        },
+        {
+          "text": "du?",
+          "prob": 0.974579206917375
+        }
+      ],
+      "clipSeconds": 1.3984375
+    },
+    {
+      "id": 4,
+      "text": "wat heescht dat do?",
+      "matched": 0.7992217227666794,
+      "mismatched": 0.7109939192437342,
+      "wrongId": 19,
+      "wrongText": "mir hunn eng Taass Kaffi gedronk",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 1,
+      "words": [
+        {
+          "text": "wat",
+          "prob": 0.9410370588058573
+        },
+        {
+          "text": "heescht",
+          "prob": 0.8804312452735578
+        },
+        {
+          "text": "dat",
+          "prob": 0.848798415673022
+        },
+        {
+          "text": "do?",
+          "prob": 0.5266201713142803
+        }
+      ],
+      "clipSeconds": 1.35475
+    },
+    {
+      "id": 5,
+      "text": "jo, du hues Recht!",
+      "matched": 0.6567397366080464,
+      "mismatched": 0.5158907283428026,
+      "wrongId": 20,
+      "wrongText": "wann et waarm ass, muss ee méi drénken",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 1,
+      "words": [
+        {
+          "text": "jo,",
+          "prob": 0.6181175239075763
+        },
+        {
+          "text": "du",
+          "prob": 0.9524595154427796
+        },
+        {
+          "text": "hues",
+          "prob": 0.6994740935018873
+        },
+        {
+          "text": "Recht!",
+          "prob": 0.35690781357994233
+        }
+      ],
+      "clipSeconds": 1.365625
+    },
+    {
+      "id": 6,
+      "text": "a sou, jo, dat kann ech maachen",
+      "matched": 0.6854897504218682,
+      "mismatched": 0.6009243417191065,
+      "wrongId": 21,
+      "wrongText": "mir wunne scho sechs Joer an dëser Gemeng",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.7142857142857143,
+      "words": [
+        {
+          "text": "a",
+          "prob": 0.9406551153065257
+        },
+        {
+          "text": "sou,",
+          "prob": 0.9254056169347522
+        },
+        {
+          "text": "jo,",
+          "prob": 0.6052175170052707
+        },
+        {
+          "text": "dat",
+          "prob": 0.505600294687094
+        },
+        {
+          "text": "kann",
+          "prob": 0.9841031920555791
+        },
+        {
+          "text": "ech",
+          "prob": 0.35436993010483814
+        },
+        {
+          "text": "maachen",
+          "prob": 0.5561893176196595
+        }
+      ],
+      "clipSeconds": 2.43425
+    },
+    {
+      "id": 7,
+      "text": "nee, domat sinn ech net averstanen!",
+      "matched": 0.7214837025117165,
+      "mismatched": 0.5843685558857113,
+      "wrongId": 22,
+      "wrongText": "mäi Monni schwätzt fléissend véier Sproochen",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 1,
+      "words": [
+        {
+          "text": "nee,",
+          "prob": 0.9745837328420259
+        },
+        {
+          "text": "domat",
+          "prob": 0.8043544393761697
+        },
+        {
+          "text": "sinn",
+          "prob": 0.8947653446688065
+        },
+        {
+          "text": "ech",
+          "prob": 0.6531344308831085
+        },
+        {
+          "text": "net",
+          "prob": 0.9243980515497351
+        },
+        {
+          "text": "averstanen!",
+          "prob": 0.3115684336305795
+        }
+      ],
+      "clipSeconds": 2.869
+    },
+    {
+      "id": 8,
+      "text": "dat ass eng gutt Fro!",
+      "matched": 0.7810069007366094,
+      "mismatched": 0.2807033696446538,
+      "wrongId": 23,
+      "wrongText": "schwätz méi haart, ech héieren net méi gutt!",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.8,
+      "words": [
+        {
+          "text": "dat",
+          "prob": 0.8769929606403049
+        },
+        {
+          "text": "ass",
+          "prob": 0.7869221045233845
+        },
+        {
+          "text": "eng",
+          "prob": 0.7969663140557813
+        },
+        {
+          "text": "gutt",
+          "prob": 0.7202522604214042
+        },
+        {
+          "text": "Fro!",
+          "prob": 0.723900864042172
+        }
+      ],
+      "clipSeconds": 1.4100625
+    },
+    {
+      "id": 9,
+      "text": "mir heeschen Iech häerzlech wëllkomm",
+      "matched": 0.8733297026027196,
+      "mismatched": 0.4511348569913021,
+      "wrongId": 24,
+      "wrongText": "hei am Haus ass jidderee wëllkomm",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.6,
+      "words": [
+        {
+          "text": "mir",
+          "prob": 0.8049264655761205
+        },
+        {
+          "text": "heeschen",
+          "prob": 0.8634516979271817
+        },
+        {
+          "text": "Iech",
+          "prob": 0.8119098606832104
+        },
+        {
+          "text": "häerzlech",
+          "prob": 0.6312989948345354
+        },
+        {
+          "text": "wëllkomm",
+          "prob": 0.5460541369187606
+        }
+      ],
+      "clipSeconds": 2.00325
+    },
+    {
+      "id": 10,
+      "text": "gudde Moien, Madamm, wat kann ech fir Iech maachen?",
+      "matched": 0.7319187094368869,
+      "mismatched": 0.5067034639223603,
+      "wrongId": 25,
+      "wrongText": "kenns du de Mann, deen do kënnt?",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.11111111111111116,
+      "words": [
+        {
+          "text": "gudde",
+          "prob": 0.9339064767137544
+        },
+        {
+          "text": "Moien,",
+          "prob": 0.8755472684653365
+        },
+        {
+          "text": "Madamm,",
+          "prob": 0.8963452441875484
+        },
+        {
+          "text": "wat",
+          "prob": 0.9175124082161492
+        },
+        {
+          "text": "kann",
+          "prob": 0.967267900588022
+        },
+        {
+          "text": "ech",
+          "prob": 0.5519128045126194
+        },
+        {
+          "text": "fir",
+          "prob": 0.8693536243506589
+        },
+        {
+          "text": "Iech",
+          "prob": 0.36667290944161346
+        },
+        {
+          "text": "maachen?",
+          "prob": 0.7347576280743356
+        }
+      ],
+      "clipSeconds": 2.8919375
+    },
+    {
+      "id": 11,
+      "text": "ech ginn elo, ech si midd!",
+      "matched": 0.8326884005492502,
+      "mismatched": 0.7809971198125187,
+      "wrongId": 26,
+      "wrongText": "ech kommen dech géint zwou Auer sichen",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.8333333333333334,
+      "words": [
+        {
+          "text": "ech",
+          "prob": 0.6733404319790564
+        },
+        {
+          "text": "ginn",
+          "prob": 0.9505626797383847
+        },
+        {
+          "text": "elo,",
+          "prob": 0.9479684304350188
+        },
+        {
+          "text": "ech",
+          "prob": 0.5627742801961467
+        },
+        {
+          "text": "si",
+          "prob": 0.8704216974973448
+        },
+        {
+          "text": "midd!",
+          "prob": 0.9910628834495497
+        }
+      ],
+      "clipSeconds": 1.688875
+    },
+    {
+      "id": 12,
+      "text": "ech muss den Owend nach akafe goen",
+      "matched": 0.8112555092419279,
+      "mismatched": 0.5706048833094158,
+      "wrongId": 27,
+      "wrongText": "den Owend kënnt e flotte Film um Fernsee",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.7142857142857143,
+      "words": [
+        {
+          "text": "ech",
+          "prob": 0.8198561285967532
+        },
+        {
+          "text": "muss",
+          "prob": 0.8047927590384628
+        },
+        {
+          "text": "den",
+          "prob": 0.8776139846551498
+        },
+        {
+          "text": "Owend",
+          "prob": 0.8963027383220005
+        },
+        {
+          "text": "nach",
+          "prob": 0.555581197591308
+        },
+        {
+          "text": "akafe",
+          "prob": 0.7535163333149701
+        },
+        {
+          "text": "goen",
+          "prob": 0.6313469538056093
+        }
+      ],
+      "clipSeconds": 2.0764375
+    },
+    {
+      "id": 13,
+      "text": "solle mer haut emol méi fréi schlofe goen?",
+      "matched": 0.8022486936960364,
+      "mismatched": 0.4736096567202918,
+      "wrongId": 28,
+      "wrongText": "ech kommen net méi op Ären Numm!",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.5,
+      "words": [
+        {
+          "text": "solle",
+          "prob": 0.8351799560877601
+        },
+        {
+          "text": "mer",
+          "prob": 0.8488686447585366
+        },
+        {
+          "text": "haut",
+          "prob": 0.8597291380484735
+        },
+        {
+          "text": "emol",
+          "prob": 0.8135585421715953
+        },
+        {
+          "text": "méi",
+          "prob": 0.7495679481689617
+        },
+        {
+          "text": "fréi",
+          "prob": 0.5557403985433919
+        },
+        {
+          "text": "schlofe",
+          "prob": 0.8483185990543293
+        },
+        {
+          "text": "goen?",
+          "prob": 0.48811033283120264
+        }
+      ],
+      "clipSeconds": 2.6445
+    },
+    {
+      "id": 14,
+      "text": "meng Auer geet net méi",
+      "matched": 0.8383346829735387,
+      "mismatched": 0.4211295606841739,
+      "wrongId": 29,
+      "wrongText": "hien ass gaangen, ouni Äddi ze soen",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.8,
+      "words": [
+        {
+          "text": "meng",
+          "prob": 0.936289389825306
+        },
+        {
+          "text": "Auer",
+          "prob": 0.8989826845090559
+        },
+        {
+          "text": "geet",
+          "prob": 0.9397725319030199
+        },
+        {
+          "text": "net",
+          "prob": 0.9354290734343692
+        },
+        {
+          "text": "méi",
+          "prob": 0.4811997351959421
+        }
+      ],
+      "clipSeconds": 1.59
+    },
+    {
+      "id": 15,
+      "text": "maach der keng Suergen, dat wäert scho goen!",
+      "matched": 0.827636083905623,
+      "mismatched": 0.6195768886923932,
+      "wrongId": 30,
+      "wrongText": "gees de muer den Owend mat an de Kino?",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.375,
+      "words": [
+        {
+          "text": "maach",
+          "prob": 0.9396257025585218
+        },
+        {
+          "text": "der",
+          "prob": 0.5310314215309784
+        },
+        {
+          "text": "keng",
+          "prob": 0.8945853720985418
+        },
+        {
+          "text": "Suergen,",
+          "prob": 0.19676570266095816
+        },
+        {
+          "text": "dat",
+          "prob": 0.9519941025836919
+        },
+        {
+          "text": "wäert",
+          "prob": 0.5897733577533726
+        },
+        {
+          "text": "scho",
+          "prob": 0.9596528048982673
+        },
+        {
+          "text": "goen!",
+          "prob": 0.9356728366479214
+        }
+      ],
+      "clipSeconds": 2.955875
+    },
+    {
+      "id": 16,
+      "text": "mir haten haut e stressege Moien",
+      "matched": 0.8309580283306802,
+      "mismatched": 0.42668434747313266,
+      "wrongId": 1,
+      "wrongText": "moien, wéi geet et?",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.5,
+      "words": [
+        {
+          "text": "mir",
+          "prob": 0.5899043135307841
+        },
+        {
+          "text": "haten",
+          "prob": 0.7705941802520856
+        },
+        {
+          "text": "haut",
+          "prob": 0.8643389180641958
+        },
+        {
+          "text": "e",
+          "prob": 0.9902451999145687
+        },
+        {
+          "text": "stressege",
+          "prob": 0.03743009199443473
+        },
+        {
+          "text": "Moien",
+          "prob": 0.9223195659667034
+        }
+      ],
+      "clipSeconds": 2.045125
+    },
+    {
+      "id": 17,
+      "text": "erwäch mech muer de Moien ëm siwen Auer!",
+      "matched": 0.9106615926101509,
+      "mismatched": 0.515741327558401,
+      "wrongId": 2,
+      "wrongText": "gudden Owend, wéi geet et Iech?",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.375,
+      "words": [
+        {
+          "text": "erwäch",
+          "prob": 0.655326953697635
+        },
+        {
+          "text": "mech",
+          "prob": 0.86401825687437
+        },
+        {
+          "text": "muer",
+          "prob": 0.7405246151596772
+        },
+        {
+          "text": "de",
+          "prob": 0.9678494986120638
+        },
+        {
+          "text": "Moien",
+          "prob": 0.803404917236139
+        },
+        {
+          "text": "ëm",
+          "prob": 0.8957081096210481
+        },
+        {
+          "text": "siwen",
+          "prob": 0.9495291647466206
+        },
+        {
+          "text": "Auer!",
+          "prob": 0.7877125597774665
+        }
+      ],
+      "clipSeconds": 2.2341875
+    },
+    {
+      "id": 18,
+      "text": "ech drénke just e Glas Waasser",
+      "matched": 0.7733090869130478,
+      "mismatched": 0.20761082581672366,
+      "wrongId": 3,
+      "wrongText": "wéi heeschs du?",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.6666666666666667,
+      "words": [
+        {
+          "text": "ech",
+          "prob": 0.5395445672449164
+        },
+        {
+          "text": "drénke",
+          "prob": 0.8720878034832139
+        },
+        {
+          "text": "just",
+          "prob": 0.861268315630252
+        },
+        {
+          "text": "e",
+          "prob": 0.9433629924676715
+        },
+        {
+          "text": "Glas",
+          "prob": 0.7405906683722993
+        },
+        {
+          "text": "Waasser",
+          "prob": 0.6830001742799335
+        }
+      ],
+      "clipSeconds": 1.9240625
+    },
+    {
+      "id": 19,
+      "text": "mir hunn eng Taass Kaffi gedronk",
+      "matched": 0.8073223997632301,
+      "mismatched": 0.04752385315698104,
+      "wrongId": 4,
+      "wrongText": "wat heescht dat do?",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.16666666666666663,
+      "words": [
+        {
+          "text": "mir",
+          "prob": 0.5109607541934472
+        },
+        {
+          "text": "hunn",
+          "prob": 0.8733197561898006
+        },
+        {
+          "text": "eng",
+          "prob": 0.9382633399474649
+        },
+        {
+          "text": "Taass",
+          "prob": 0.8468340591839691
+        },
+        {
+          "text": "Kaffi",
+          "prob": 0.8349556588566662
+        },
+        {
+          "text": "gedronk",
+          "prob": 0.8396008302080319
+        }
+      ],
+      "clipSeconds": 1.652125
+    },
+    {
+      "id": 20,
+      "text": "wann et waarm ass, muss ee méi drénken",
+      "matched": 0.8508885187296876,
+      "mismatched": 0.45603810631767133,
+      "wrongId": 5,
+      "wrongText": "jo, du hues Recht!",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0,
+      "words": [
+        {
+          "text": "wann",
+          "prob": 0.8955434422295859
+        },
+        {
+          "text": "et",
+          "prob": 0.872743182603438
+        },
+        {
+          "text": "waarm",
+          "prob": 0.6668640575606009
+        },
+        {
+          "text": "ass,",
+          "prob": 0.9779112071028541
+        },
+        {
+          "text": "muss",
+          "prob": 0.9355661907896257
+        },
+        {
+          "text": "ee",
+          "prob": 0.9148012128935
+        },
+        {
+          "text": "méi",
+          "prob": 0.39627956335688186
+        },
+        {
+          "text": "drénken",
+          "prob": 0.7141904873771107
+        }
+      ],
+      "clipSeconds": 2.4386875
+    },
+    {
+      "id": 21,
+      "text": "mir wunne scho sechs Joer an dëser Gemeng",
+      "matched": 0.8726150829342786,
+      "mismatched": 0.2734236395757635,
+      "wrongId": 6,
+      "wrongText": "a sou, jo, dat kann ech maachen",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.25,
+      "words": [
+        {
+          "text": "mir",
+          "prob": 0.7239064325082176
+        },
+        {
+          "text": "wunne",
+          "prob": 0.8123173914850288
+        },
+        {
+          "text": "scho",
+          "prob": 0.7886132150283595
+        },
+        {
+          "text": "sechs",
+          "prob": 0.8452053925653535
+        },
+        {
+          "text": "Joer",
+          "prob": 0.8649650869036581
+        },
+        {
+          "text": "an",
+          "prob": 0.8911307444772812
+        },
+        {
+          "text": "dëser",
+          "prob": 0.8376312011379086
+        },
+        {
+          "text": "Gemeng",
+          "prob": 0.6802956350061307
+        }
+      ],
+      "clipSeconds": 2.82225
+    },
+    {
+      "id": 22,
+      "text": "mäi Monni schwätzt fléissend véier Sproochen",
+      "matched": 0.8426259351420902,
+      "mismatched": 0.5124991630639096,
+      "wrongId": 7,
+      "wrongText": "nee, domat sinn ech net averstanen!",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.8333333333333334,
+      "words": [
+        {
+          "text": "mäi",
+          "prob": 0.9145527687524585
+        },
+        {
+          "text": "Monni",
+          "prob": 0.925398819365264
+        },
+        {
+          "text": "schwätzt",
+          "prob": 0.8034894100084305
+        },
+        {
+          "text": "fléissend",
+          "prob": 0.5656650976524411
+        },
+        {
+          "text": "véier",
+          "prob": 0.7787485706371374
+        },
+        {
+          "text": "Sproochen",
+          "prob": 0.6598986002640025
+        }
+      ],
+      "clipSeconds": 2.6421875
+    },
+    {
+      "id": 23,
+      "text": "schwätz méi haart, ech héieren net méi gutt!",
+      "matched": 0.889838496746577,
+      "mismatched": 0.4893511860106441,
+      "wrongId": 8,
+      "wrongText": "dat ass eng gutt Fro!",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.125,
+      "words": [
+        {
+          "text": "schwätz",
+          "prob": 0.9682383843083904
+        },
+        {
+          "text": "méi",
+          "prob": 0.739702446233743
+        },
+        {
+          "text": "haart,",
+          "prob": 0.9708045221899325
+        },
+        {
+          "text": "ech",
+          "prob": 0.8909187510644918
+        },
+        {
+          "text": "héieren",
+          "prob": 0.38302704151016426
+        },
+        {
+          "text": "net",
+          "prob": 0.9773795194987037
+        },
+        {
+          "text": "méi",
+          "prob": 0.7119317913712121
+        },
+        {
+          "text": "gutt!",
+          "prob": 0.8331444253539522
+        }
+      ],
+      "clipSeconds": 3.109125
+    },
+    {
+      "id": 24,
+      "text": "hei am Haus ass jidderee wëllkomm",
+      "matched": 0.6444803899179895,
+      "mismatched": 0.4811316732949464,
+      "wrongId": 9,
+      "wrongText": "mir heeschen Iech häerzlech wëllkomm",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.33333333333333337,
+      "words": [
+        {
+          "text": "hei",
+          "prob": 0.8273986591483996
+        },
+        {
+          "text": "am",
+          "prob": 0.8350342816948322
+        },
+        {
+          "text": "Haus",
+          "prob": 0.7429889739642745
+        },
+        {
+          "text": "ass",
+          "prob": 0.9356508213887046
+        },
+        {
+          "text": "jidderee",
+          "prob": 0.049886281016898286
+        },
+        {
+          "text": "wëllkomm",
+          "prob": 0.8719934854815381
+        }
+      ],
+      "clipSeconds": 2.8685
+    },
+    {
+      "id": 25,
+      "text": "kenns du de Mann, deen do kënnt?",
+      "matched": 0.8288332119497094,
+      "mismatched": 0.4268220591257059,
+      "wrongId": 10,
+      "wrongText": "gudde Moien, Madamm, wat kann ech fir Iech maachen?",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.8571428571428572,
+      "words": [
+        {
+          "text": "kenns",
+          "prob": 0.8666142746277131
+        },
+        {
+          "text": "du",
+          "prob": 0.7635529428710986
+        },
+        {
+          "text": "de",
+          "prob": 0.9433639020272178
+        },
+        {
+          "text": "Mann,",
+          "prob": 0.9186413806164131
+        },
+        {
+          "text": "deen",
+          "prob": 0.8828993855035703
+        },
+        {
+          "text": "do",
+          "prob": 0.7553859789087457
+        },
+        {
+          "text": "kënnt?",
+          "prob": 0.6713746190932066
+        }
+      ],
+      "clipSeconds": 2.204875
+    },
+    {
+      "id": 26,
+      "text": "ech kommen dech géint zwou Auer sichen",
+      "matched": 0.8447845272133088,
+      "mismatched": 0.31351322989425506,
+      "wrongId": 11,
+      "wrongText": "ech ginn elo, ech si midd!",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.4285714285714286,
+      "words": [
+        {
+          "text": "ech",
+          "prob": 0.6254484991589079
+        },
+        {
+          "text": "kommen",
+          "prob": 0.9219258280152902
+        },
+        {
+          "text": "dech",
+          "prob": 0.673928136117983
+        },
+        {
+          "text": "géint",
+          "prob": 0.4367633563755893
+        },
+        {
+          "text": "zwou",
+          "prob": 0.3137370113199211
+        },
+        {
+          "text": "Auer",
+          "prob": 0.7751160524256331
+        },
+        {
+          "text": "sichen",
+          "prob": 0.4879616321740374
+        }
+      ],
+      "clipSeconds": 2.2379375
+    },
+    {
+      "id": 27,
+      "text": "den Owend kënnt e flotte Film um Fernsee",
+      "matched": 0.8720087589118667,
+      "mismatched": 0.611297438617219,
+      "wrongId": 12,
+      "wrongText": "ech muss den Owend nach akafe goen",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.5,
+      "words": [
+        {
+          "text": "den",
+          "prob": 0.9396775039181011
+        },
+        {
+          "text": "Owend",
+          "prob": 0.7602002173249794
+        },
+        {
+          "text": "kënnt",
+          "prob": 0.8752467887644599
+        },
+        {
+          "text": "e",
+          "prob": 0.9432823949177805
+        },
+        {
+          "text": "flotte",
+          "prob": 0.8336065864844254
+        },
+        {
+          "text": "Film",
+          "prob": 0.8956409221717888
+        },
+        {
+          "text": "um",
+          "prob": 0.9858172095172596
+        },
+        {
+          "text": "Fernsee",
+          "prob": 0.4444428443081683
+        }
+      ],
+      "clipSeconds": 2.4629375
+    },
+    {
+      "id": 28,
+      "text": "ech kommen net méi op Ären Numm!",
+      "matched": 0.9339461688979245,
+      "mismatched": 0.5084217499819004,
+      "wrongId": 13,
+      "wrongText": "solle mer haut emol méi fréi schlofe goen?",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.8571428571428572,
+      "words": [
+        {
+          "text": "ech",
+          "prob": 0.8105857582297444
+        },
+        {
+          "text": "kommen",
+          "prob": 0.9020689350790886
+        },
+        {
+          "text": "net",
+          "prob": 0.9493055242108741
+        },
+        {
+          "text": "méi",
+          "prob": 0.2202019053308137
+        },
+        {
+          "text": "op",
+          "prob": 0.9774530315295697
+        },
+        {
+          "text": "Ären",
+          "prob": 0.9093263734324407
+        },
+        {
+          "text": "Numm!",
+          "prob": 0.9573515288654844
+        }
+      ],
+      "clipSeconds": 2.0968125
+    },
+    {
+      "id": 29,
+      "text": "hien ass gaangen, ouni Äddi ze soen",
+      "matched": 0.8924169433467737,
+      "mismatched": 0.5243317435982231,
+      "wrongId": 14,
+      "wrongText": "meng Auer geet net méi",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.2857142857142857,
+      "words": [
+        {
+          "text": "hien",
+          "prob": 0.9361929857599671
+        },
+        {
+          "text": "ass",
+          "prob": 0.9398367321513691
+        },
+        {
+          "text": "gaangen,",
+          "prob": 0.8614598489695978
+        },
+        {
+          "text": "ouni",
+          "prob": 0.8368711799850713
+        },
+        {
+          "text": "Äddi",
+          "prob": 0.86060942893724
+        },
+        {
+          "text": "ze",
+          "prob": 0.9456141803741152
+        },
+        {
+          "text": "soen",
+          "prob": 0.6210451453559469
+        }
+      ],
+      "clipSeconds": 2.3495
+    },
+    {
+      "id": 30,
+      "text": "gees de muer den Owend mat an de Kino?",
+      "matched": 0.9539027415136531,
+      "mismatched": 0.5985337368886225,
+      "wrongId": 15,
+      "wrongText": "maach der keng Suergen, dat wäert scho goen!",
+      "matchedCompleteness": 1,
+      "mismatchedCompleteness": 0.6666666666666667,
+      "words": [
+        {
+          "text": "gees",
+          "prob": 0.8642390771129027
+        },
+        {
+          "text": "de",
+          "prob": 0.9649395579449648
+        },
+        {
+          "text": "muer",
+          "prob": 0.5076559279205357
+        },
+        {
+          "text": "den",
+          "prob": 0.9744847216676077
+        },
+        {
+          "text": "Owend",
+          "prob": 0.9397865906117363
+        },
+        {
+          "text": "mat",
+          "prob": 0.8934308575758875
+        },
+        {
+          "text": "an",
+          "prob": 0.9814567248168254
+        },
+        {
+          "text": "de",
+          "prob": 0.9741637986225642
+        },
+        {
+          "text": "Kino?",
+          "prob": 0.7719286540006659
+        }
+      ],
+      "clipSeconds": 1.9798125
+    }
+  ]
+}
