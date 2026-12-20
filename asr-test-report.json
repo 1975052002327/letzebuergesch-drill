@@ -1,0 +1,1341 @@
+{
+  "method": "Local Node test harness using the same Transformers.js 3.8.1 browser WASM runtime and pinned 8-bit models, 16 kHz PCM for 12 existing LOD human reference recordings. Case and punctuation ignored, accents retained. No target text was provided to ASR. Two additional artificial splices of native recordings, not learner samples.",
+  "limitations": "Small non-representative sample; not an estimate of learner accuracy. Synthetic splices may sound unnatural. Base recognized the replacement ass as gëtt, not the exact spoken word, but the lexical mismatch was detected. Not yet tested on the user’s Android device.",
+  "selected": {
+    "model": "LuxASR Base, q8 ONNX",
+    "count": 12,
+    "exact": 10,
+    "wordMatchRate": 0.971830985915493,
+    "wordErrorRate": 0.028169014084507043,
+    "totals": {
+      "words": 71,
+      "matched": 69,
+      "edits": 2
+    },
+    "rows": [
+      {
+        "id": 1,
+        "expected": "moien, wéi geet et?",
+        "recognized": " Moien, wéi geet et?",
+        "ms": 4779,
+        "comparison": {
+          "expectedWords": 4,
+          "recognizedWords": 4,
+          "matched": 4,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "moien",
+              "recognized": "moien",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "wéi",
+              "recognized": "wéi",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "geet",
+              "recognized": "geet",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "et",
+              "recognized": "et",
+              "index": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "expected": "gudden Owend, wéi geet et Iech?",
+        "recognized": " Gudden Owend, wéi geet et iech?",
+        "ms": 4597,
+        "comparison": {
+          "expectedWords": 6,
+          "recognizedWords": 6,
+          "matched": 6,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "gudden",
+              "recognized": "gudden",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "owend",
+              "recognized": "owend",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "wéi",
+              "recognized": "wéi",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "geet",
+              "recognized": "geet",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "et",
+              "recognized": "et",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "iech",
+              "recognized": "iech",
+              "index": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "expected": "wéi heeschs du?",
+        "recognized": " Wéi héichs du?",
+        "ms": 4363,
+        "comparison": {
+          "expectedWords": 3,
+          "recognizedWords": 3,
+          "matched": 2,
+          "edits": 1,
+          "exact": false,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "wéi",
+              "recognized": "wéi",
+              "index": 0
+            },
+            {
+              "type": "substitution",
+              "expected": "heeschs",
+              "recognized": "héichs",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "du",
+              "recognized": "du",
+              "index": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "expected": "wat heescht dat do?",
+        "recognized": " Dat heescht dat do!",
+        "ms": 4445,
+        "comparison": {
+          "expectedWords": 4,
+          "recognizedWords": 4,
+          "matched": 3,
+          "edits": 1,
+          "exact": false,
+          "ops": [
+            {
+              "type": "substitution",
+              "expected": "wat",
+              "recognized": "dat",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "heescht",
+              "recognized": "heescht",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "dat",
+              "recognized": "dat",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "do",
+              "recognized": "do",
+              "index": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": 8,
+        "expected": "dat ass eng gutt Fro!",
+        "recognized": " Dat ass eng gutt Fro!",
+        "ms": 4571,
+        "comparison": {
+          "expectedWords": 5,
+          "recognizedWords": 5,
+          "matched": 5,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "dat",
+              "recognized": "dat",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "ass",
+              "recognized": "ass",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "eng",
+              "recognized": "eng",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "gutt",
+              "recognized": "gutt",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "fro",
+              "recognized": "fro",
+              "index": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": 11,
+        "expected": "ech ginn elo, ech si midd!",
+        "recognized": " Ech ginn elo, ech si midd.",
+        "ms": 4426,
+        "comparison": {
+          "expectedWords": 6,
+          "recognizedWords": 6,
+          "matched": 6,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "ech",
+              "recognized": "ech",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "ginn",
+              "recognized": "ginn",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "elo",
+              "recognized": "elo",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "ech",
+              "recognized": "ech",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "si",
+              "recognized": "si",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "midd",
+              "recognized": "midd",
+              "index": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": 15,
+        "expected": "maach der keng Suergen, dat wäert scho goen!",
+        "recognized": " Maach der keng Suergen, dat wäert scho goen!",
+        "ms": 4799,
+        "comparison": {
+          "expectedWords": 8,
+          "recognizedWords": 8,
+          "matched": 8,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "maach",
+              "recognized": "maach",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "der",
+              "recognized": "der",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "keng",
+              "recognized": "keng",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "suergen",
+              "recognized": "suergen",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "dat",
+              "recognized": "dat",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "wäert",
+              "recognized": "wäert",
+              "index": 5
+            },
+            {
+              "type": "match",
+              "expected": "scho",
+              "recognized": "scho",
+              "index": 6
+            },
+            {
+              "type": "match",
+              "expected": "goen",
+              "recognized": "goen",
+              "index": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": 16,
+        "expected": "mir haten haut e stressege Moien",
+        "recognized": " Mir haten haut e stressege Moien.",
+        "ms": 4590,
+        "comparison": {
+          "expectedWords": 6,
+          "recognizedWords": 6,
+          "matched": 6,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "mir",
+              "recognized": "mir",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "haten",
+              "recognized": "haten",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "haut",
+              "recognized": "haut",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "e",
+              "recognized": "e",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "stressege",
+              "recognized": "stressege",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "moien",
+              "recognized": "moien",
+              "index": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": 18,
+        "expected": "ech drénke just e Glas Waasser",
+        "recognized": " Ech drénke just e Glas Waasser.",
+        "ms": 4829,
+        "comparison": {
+          "expectedWords": 6,
+          "recognizedWords": 6,
+          "matched": 6,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "ech",
+              "recognized": "ech",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "drénke",
+              "recognized": "drénke",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "just",
+              "recognized": "just",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "e",
+              "recognized": "e",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "glas",
+              "recognized": "glas",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "waasser",
+              "recognized": "waasser",
+              "index": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": 21,
+        "expected": "mir wunne scho sechs Joer an dëser Gemeng",
+        "recognized": " Mir wunne scho sechs Joer an dëser Gemeng.",
+        "ms": 4969,
+        "comparison": {
+          "expectedWords": 8,
+          "recognizedWords": 8,
+          "matched": 8,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "mir",
+              "recognized": "mir",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "wunne",
+              "recognized": "wunne",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "scho",
+              "recognized": "scho",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "sechs",
+              "recognized": "sechs",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "joer",
+              "recognized": "joer",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "an",
+              "recognized": "an",
+              "index": 5
+            },
+            {
+              "type": "match",
+              "expected": "dëser",
+              "recognized": "dëser",
+              "index": 6
+            },
+            {
+              "type": "match",
+              "expected": "gemeng",
+              "recognized": "gemeng",
+              "index": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": 23,
+        "expected": "schwätz méi haart, ech héieren net méi gutt!",
+        "recognized": " Schwätz méi haart, ech héieren net méi gutt.",
+        "ms": 4894,
+        "comparison": {
+          "expectedWords": 8,
+          "recognizedWords": 8,
+          "matched": 8,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "schwätz",
+              "recognized": "schwätz",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "méi",
+              "recognized": "méi",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "haart",
+              "recognized": "haart",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "ech",
+              "recognized": "ech",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "héieren",
+              "recognized": "héieren",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "net",
+              "recognized": "net",
+              "index": 5
+            },
+            {
+              "type": "match",
+              "expected": "méi",
+              "recognized": "méi",
+              "index": 6
+            },
+            {
+              "type": "match",
+              "expected": "gutt",
+              "recognized": "gutt",
+              "index": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": 29,
+        "expected": "hien ass gaangen, ouni Äddi ze soen",
+        "recognized": " Hien ass gaangen, ouni Äddi ze soen.",
+        "ms": 4683,
+        "comparison": {
+          "expectedWords": 7,
+          "recognizedWords": 7,
+          "matched": 7,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "hien",
+              "recognized": "hien",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "ass",
+              "recognized": "ass",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "gaangen",
+              "recognized": "gaangen",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "ouni",
+              "recognized": "ouni",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "äddi",
+              "recognized": "äddi",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "ze",
+              "recognized": "ze",
+              "index": 5
+            },
+            {
+              "type": "match",
+              "expected": "soen",
+              "recognized": "soen",
+              "index": 6
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tiny": {
+    "model": "LuxASR Tiny, q8 ONNX",
+    "count": 12,
+    "exact": 3,
+    "wordMatchRate": 0.7887323943661971,
+    "wordErrorRate": 0.23943661971830985,
+    "totals": {
+      "words": 71,
+      "matched": 56,
+      "edits": 17
+    },
+    "rows": [
+      {
+        "id": 1,
+        "expected": "moien, wéi geet et?",
+        "recognized": " Moien, wéi geet et?",
+        "ms": 2490,
+        "comparison": {
+          "expectedWords": 4,
+          "recognizedWords": 4,
+          "matched": 4,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "moien",
+              "recognized": "moien",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "wéi",
+              "recognized": "wéi",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "geet",
+              "recognized": "geet",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "et",
+              "recognized": "et",
+              "index": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "expected": "gudden Owend, wéi geet et Iech?",
+        "recognized": " Gutt en Owend wéi geet et Iech?",
+        "ms": 2269,
+        "comparison": {
+          "expectedWords": 6,
+          "recognizedWords": 7,
+          "matched": 5,
+          "edits": 2,
+          "exact": false,
+          "ops": [
+            {
+              "type": "extra",
+              "recognized": "gutt",
+              "index": 0
+            },
+            {
+              "type": "substitution",
+              "expected": "gudden",
+              "recognized": "en",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "owend",
+              "recognized": "owend",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "wéi",
+              "recognized": "wéi",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "geet",
+              "recognized": "geet",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "et",
+              "recognized": "et",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "iech",
+              "recognized": "iech",
+              "index": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "expected": "wéi heeschs du?",
+        "recognized": "wéi heescht du?",
+        "ms": 2095,
+        "comparison": {
+          "expectedWords": 3,
+          "recognizedWords": 3,
+          "matched": 2,
+          "edits": 1,
+          "exact": false,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "wéi",
+              "recognized": "wéi",
+              "index": 0
+            },
+            {
+              "type": "substitution",
+              "expected": "heeschs",
+              "recognized": "heescht",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "du",
+              "recognized": "du",
+              "index": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "expected": "wat heescht dat do?",
+        "recognized": " Wat heescht dat do?",
+        "ms": 2088,
+        "comparison": {
+          "expectedWords": 4,
+          "recognizedWords": 4,
+          "matched": 4,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "wat",
+              "recognized": "wat",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "heescht",
+              "recognized": "heescht",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "dat",
+              "recognized": "dat",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "do",
+              "recognized": "do",
+              "index": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": 8,
+        "expected": "dat ass eng gutt Fro!",
+        "recognized": " Dat ass eng gutt Fro!",
+        "ms": 2099,
+        "comparison": {
+          "expectedWords": 5,
+          "recognizedWords": 5,
+          "matched": 5,
+          "edits": 0,
+          "exact": true,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "dat",
+              "recognized": "dat",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "ass",
+              "recognized": "ass",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "eng",
+              "recognized": "eng",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "gutt",
+              "recognized": "gutt",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "fro",
+              "recognized": "fro",
+              "index": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": 11,
+        "expected": "ech ginn elo, ech si midd!",
+        "recognized": " Ech ginn lo. Ech si mir.",
+        "ms": 2209,
+        "comparison": {
+          "expectedWords": 6,
+          "recognizedWords": 6,
+          "matched": 4,
+          "edits": 2,
+          "exact": false,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "ech",
+              "recognized": "ech",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "ginn",
+              "recognized": "ginn",
+              "index": 1
+            },
+            {
+              "type": "substitution",
+              "expected": "elo",
+              "recognized": "lo",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "ech",
+              "recognized": "ech",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "si",
+              "recognized": "si",
+              "index": 4
+            },
+            {
+              "type": "substitution",
+              "expected": "midd",
+              "recognized": "mir",
+              "index": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": 15,
+        "expected": "maach der keng Suergen, dat wäert scho goen!",
+        "recognized": " Maacht der keng Suergen, dat wäert scho goen!",
+        "ms": 2537,
+        "comparison": {
+          "expectedWords": 8,
+          "recognizedWords": 8,
+          "matched": 7,
+          "edits": 1,
+          "exact": false,
+          "ops": [
+            {
+              "type": "substitution",
+              "expected": "maach",
+              "recognized": "maacht",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "der",
+              "recognized": "der",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "keng",
+              "recognized": "keng",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "suergen",
+              "recognized": "suergen",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "dat",
+              "recognized": "dat",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "wäert",
+              "recognized": "wäert",
+              "index": 5
+            },
+            {
+              "type": "match",
+              "expected": "scho",
+              "recognized": "scho",
+              "index": 6
+            },
+            {
+              "type": "match",
+              "expected": "goen",
+              "recognized": "goen",
+              "index": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": 16,
+        "expected": "mir haten haut e stressege Moien",
+        "recognized": " Mir haten haut ee stresseg e Moien.",
+        "ms": 3304,
+        "comparison": {
+          "expectedWords": 6,
+          "recognizedWords": 7,
+          "matched": 4,
+          "edits": 3,
+          "exact": false,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "mir",
+              "recognized": "mir",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "haten",
+              "recognized": "haten",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "haut",
+              "recognized": "haut",
+              "index": 2
+            },
+            {
+              "type": "extra",
+              "recognized": "ee",
+              "index": 3
+            },
+            {
+              "type": "substitution",
+              "expected": "e",
+              "recognized": "stresseg",
+              "index": 3
+            },
+            {
+              "type": "substitution",
+              "expected": "stressege",
+              "recognized": "e",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "moien",
+              "recognized": "moien",
+              "index": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": 18,
+        "expected": "ech drénke just e Glas Waasser",
+        "recognized": " Ech dréngt just ee gläichers warossen.",
+        "ms": 3751,
+        "comparison": {
+          "expectedWords": 6,
+          "recognizedWords": 6,
+          "matched": 2,
+          "edits": 4,
+          "exact": false,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "ech",
+              "recognized": "ech",
+              "index": 0
+            },
+            {
+              "type": "substitution",
+              "expected": "drénke",
+              "recognized": "dréngt",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "just",
+              "recognized": "just",
+              "index": 2
+            },
+            {
+              "type": "substitution",
+              "expected": "e",
+              "recognized": "ee",
+              "index": 3
+            },
+            {
+              "type": "substitution",
+              "expected": "glas",
+              "recognized": "gläichers",
+              "index": 4
+            },
+            {
+              "type": "substitution",
+              "expected": "waasser",
+              "recognized": "warossen",
+              "index": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": 21,
+        "expected": "mir wunne scho sechs Joer an dëser Gemeng",
+        "recognized": " Mir wunnen scho sechs Joer an dëser Gemeng.",
+        "ms": 2329,
+        "comparison": {
+          "expectedWords": 8,
+          "recognizedWords": 8,
+          "matched": 7,
+          "edits": 1,
+          "exact": false,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "mir",
+              "recognized": "mir",
+              "index": 0
+            },
+            {
+              "type": "substitution",
+              "expected": "wunne",
+              "recognized": "wunnen",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "scho",
+              "recognized": "scho",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "sechs",
+              "recognized": "sechs",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "joer",
+              "recognized": "joer",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "an",
+              "recognized": "an",
+              "index": 5
+            },
+            {
+              "type": "match",
+              "expected": "dëser",
+              "recognized": "dëser",
+              "index": 6
+            },
+            {
+              "type": "match",
+              "expected": "gemeng",
+              "recognized": "gemeng",
+              "index": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": 23,
+        "expected": "schwätz méi haart, ech héieren net méi gutt!",
+        "recognized": "Schwätz méi haart, ech héiere net méi gutt!",
+        "ms": 2325,
+        "comparison": {
+          "expectedWords": 8,
+          "recognizedWords": 8,
+          "matched": 7,
+          "edits": 1,
+          "exact": false,
+          "ops": [
+            {
+              "type": "match",
+              "expected": "schwätz",
+              "recognized": "schwätz",
+              "index": 0
+            },
+            {
+              "type": "match",
+              "expected": "méi",
+              "recognized": "méi",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "haart",
+              "recognized": "haart",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "ech",
+              "recognized": "ech",
+              "index": 3
+            },
+            {
+              "type": "substitution",
+              "expected": "héieren",
+              "recognized": "héiere",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "net",
+              "recognized": "net",
+              "index": 5
+            },
+            {
+              "type": "match",
+              "expected": "méi",
+              "recognized": "méi",
+              "index": 6
+            },
+            {
+              "type": "match",
+              "expected": "gutt",
+              "recognized": "gutt",
+              "index": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": 29,
+        "expected": "hien ass gaangen, ouni Äddi ze soen",
+        "recognized": " Hir nach gaangen ouni Äddi ze soen.",
+        "ms": 2245,
+        "comparison": {
+          "expectedWords": 7,
+          "recognizedWords": 7,
+          "matched": 5,
+          "edits": 2,
+          "exact": false,
+          "ops": [
+            {
+              "type": "substitution",
+              "expected": "hien",
+              "recognized": "hir",
+              "index": 0
+            },
+            {
+              "type": "substitution",
+              "expected": "ass",
+              "recognized": "nach",
+              "index": 1
+            },
+            {
+              "type": "match",
+              "expected": "gaangen",
+              "recognized": "gaangen",
+              "index": 2
+            },
+            {
+              "type": "match",
+              "expected": "ouni",
+              "recognized": "ouni",
+              "index": 3
+            },
+            {
+              "type": "match",
+              "expected": "äddi",
+              "recognized": "äddi",
+              "index": 4
+            },
+            {
+              "type": "match",
+              "expected": "ze",
+              "recognized": "ze",
+              "index": 5
+            },
+            {
+              "type": "match",
+              "expected": "soen",
+              "recognized": "soen",
+              "index": 6
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "synthetic": [
+    {
+      "case": "substitution",
+      "recognized": " Moien, wéi gëtt et?",
+      "comparison": {
+        "expectedWords": 4,
+        "recognizedWords": 4,
+        "matched": 3,
+        "edits": 1,
+        "exact": false,
+        "ops": [
+          {
+            "type": "match",
+            "expected": "moien",
+            "recognized": "moien",
+            "index": 0
+          },
+          {
+            "type": "match",
+            "expected": "wéi",
+            "recognized": "wéi",
+            "index": 1
+          },
+          {
+            "type": "substitution",
+            "expected": "geet",
+            "recognized": "gëtt",
+            "index": 2
+          },
+          {
+            "type": "match",
+            "expected": "et",
+            "recognized": "et",
+            "index": 3
+          }
+        ]
+      },
+      "constructedSpeech": "moien, wéi ass et?",
+      "ipa": {
+        "sentence": 0.7170161513638653,
+        "targetWord": "geet",
+        "word": 0.3789395202730802
+      }
+    },
+    {
+      "case": "omission",
+      "recognized": " wéi geet et?",
+      "comparison": {
+        "expectedWords": 4,
+        "recognizedWords": 3,
+        "matched": 3,
+        "edits": 1,
+        "exact": false,
+        "ops": [
+          {
+            "type": "missing",
+            "expected": "moien",
+            "index": 0
+          },
+          {
+            "type": "match",
+            "expected": "wéi",
+            "recognized": "wéi",
+            "index": 1
+          },
+          {
+            "type": "match",
+            "expected": "geet",
+            "recognized": "geet",
+            "index": 2
+          },
+          {
+            "type": "match",
+            "expected": "et",
+            "recognized": "et",
+            "index": 3
+          }
+        ]
+      },
+      "constructedSpeech": "wéi geet et?",
+      "ipa": {
+        "sentence": 0.6522452352947175,
+        "targetWord": "moien",
+        "word": 0.006587663593403168
+      }
+    }
+  ]
+}
