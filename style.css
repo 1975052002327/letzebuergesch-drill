@@ -40,3 +40,19 @@ html:not(.admin-unlocked) [data-admin-only],html:not(.admin-unlocked) .discard-j
 .admin-panel input{width:100%;padding:.65rem;box-sizing:border-box;direction:ltr}
 .admin-panel [hidden],.admin-bar [hidden]{display:none!important}
 .admin-recovery{border:1px solid #7be4d7;padding:12px;border-radius:8px;overflow-wrap:anywhere;user-select:all;white-space:pre-wrap}
+
+/* V0.12: one or two independently labeled indicators; no empty gauge for unsupported modes. */
+.gauge-grid{display:flex;align-items:stretch;justify-content:center;gap:10px;direction:rtl}
+.gauge-card{min-width:0;flex:1 1 0;max-width:330px;padding:10px 6px 8px;text-align:center;border:1px solid var(--edge);border-radius:14px;background:#142b36}
+.gauge-card .score-label{font-size:clamp(.80rem,3.2vw,1.04rem);line-height:1.35;min-height:2.5em}
+.gauge-card .score-label span{display:block;font-size:.80em;font-weight:600;letter-spacing:.03em}
+.ipa-gauge-card .score-label,.stats #best{color:#90caff}
+.word-gauge-card .score-label,.stats #best-word{color:#78e6a1}
+.gauge-card small{display:block;min-height:1.5em;font-size:.78rem;line-height:1.45;overflow-wrap:anywhere}
+.gauge-value{paint-order:stroke;stroke:#142b36;stroke-width:3px;stroke-linejoin:round}
+.gauge-card .gauge{width:100%;margin:2px auto}
+#result-panel .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr))}
+#result-panel .stats>div{min-width:0}
+@media(max-width:410px){.gauge-grid{gap:7px}.gauge-card{padding:9px 5px 7px}.gauge-card small{font-size:.72rem}#result-panel .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}}
+@media(max-width:480px){#result-panel .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#result-panel:has(#gauge-grid[hidden]) .stats{grid-template-columns:1fr}

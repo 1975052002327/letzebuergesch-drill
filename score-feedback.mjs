@@ -10,17 +10,19 @@ export function feedbackTones(n,withSweep=true){
  const notes=n>=GOAL?[523,659,784,1047]:n>=80?[523,659,784]:n>=70?[440,587]:[392,494];
  return sweep.concat(notes.map((frequency,j)=>({frequency,delay:(withSweep?.77:.03)+j*.13,duration:.20,volume:.04})));
 }
-export function createScoreFeedback({arcs,needle,score,announcement}){
+export function createScoreFeedback({arcs,needle,score,announcement,color=null,label="مؤشر النطق التجريبي"}){
  const SVG='http://www.w3.org/2000/svg';
+ const segments=[];
  for(let n=0;n<100;n+=2){
   const segment=document.createElementNS(SVG,'path');
   segment.setAttribute('d',`M${gaugePoint(n,120)} A120 120 0 0 1 ${gaugePoint(n+2,120)}`);
-  segment.setAttribute('stroke',scoreColor(n));segment.setAttribute('stroke-width','20');segment.setAttribute('fill','none');arcs.append(segment);
+  segment.setAttribute('stroke',color?'#355363':scoreColor(n));segment.setAttribute('stroke-width','20');segment.setAttribute('fill','none');arcs.append(segment);segments.push(segment);
  }
  let generation=0,frameId=null,timeout=null,settle=null;
  const oscillators=new Set();
  function paint(n){
-  score.textContent=n==null?'—':n+'%';score.setAttribute('fill',n==null?'#edf5fa':scoreColor(n));
+  score.textContent=n==null?'—':n+'%';score.setAttribute('fill',n==null?'#edf5fa':color||scoreColor(n));
+  if(color)segments.forEach((s,i)=>s.setAttribute('stroke',n!=null&&i*2<n?color:'#355363'));
   const [x,y]=n==null?[150,145]:gaugePoint(n,100);
   needle.setAttribute('x2',String(x));needle.setAttribute('y2',String(y));
  }
@@ -29,7 +31,7 @@ export function createScoreFeedback({arcs,needle,score,announcement}){
   generation++;if(frameId!==null)cancelAnimationFrame(frameId);clearTimeout(timeout);
   frameId=null;timeout=null;stopSound();if(settle){const done=settle;settle=null;done()}
  }
- function mark(n){announcement.textContent=n==null?'لا توجد نتيجة بعد':'مؤشر النطق التجريبي: '+n+' بالمئة'}
+ function mark(n){announcement.textContent=n==null?'لا توجد نتيجة بعد':label+': '+n+' بالمئة'}
  function reset(){cancel();paint(null);mark(null)}
  function play(context,tones){
   if(!context||context.state!=='running')return;

@@ -1,7 +1,7 @@
 import {isAdmin,requireAdmin,onAdminChange,mountAdmin} from './admin-lock.mjs';
 import {REVISION,stagePracticeV11,validateV11Card} from './book-review-v11.mjs';
 import {makeClip} from './book-clip.mjs';
-import {createScoreFeedback} from './score-feedback.mjs?v=03';
+import {createScoreFeedback} from './score-feedback.mjs?v=12';
 import {createPendingAudioStore} from './pending-audio.mjs?v=04';
 import {makeBookTarget,suggestIPA} from './book-target.mjs';
 import {getChapterAudio} from './book-archive.mjs';
@@ -49,7 +49,8 @@ const queueCount=()=>[...jobs.values()].filter(j=>['queued','running'].includes(
 const full=()=>queueCount()>=QUEUE_LIMIT||jobs.size>=CLIP_LIMIT;
 function attemptId(){return globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2)}
 
-const feedback=createScoreFeedback({arcs:$('gauge-arcs'),needle:$('gauge-needle'),score:$('score'),announcement:$('score-announcement')});
+const feedback=createScoreFeedback({arcs:$('gauge-arcs'),needle:$('gauge-needle'),score:$('score'),announcement:$('score-announcement'),color:'#90caff'});
+const wordFeedback=createScoreFeedback({arcs:$('word-gauge-arcs'),needle:$('word-gauge-needle'),score:$('word-score'),announcement:$('word-score-announcement'),color:'#78e6a1',label:'مطابقة الكلمات'});
 $('feedback-sound').checked=saved.feedbackSound!==false;
 $('feedback-sound').onchange=()=>{
  saved.feedbackSound=$('feedback-sound').checked;
@@ -65,6 +66,31 @@ const invalidMode=l=>l?.reviewRevision===4&&l.reviewV11?.mode==='invalid';
 const canRecordReference=l=>!!l&&!invalidMode(l)&&(!l.listeningOnly||l.asrOnly||manualMode(l))&&(!l.autoCard||[2,3,4].includes(l.reviewRevision));
 const legacyAttempt=(l,row)=>!!(row&&l?.reviewV11?.referenceChanged&&row.referenceRevision!==4);
 const referenceTarget=(l,row)=>row.referenceText??(legacyAttempt(l,row)?l.priorV11.text:l.text);
+const showIPA=l=>canRecordReference(l)&&!manualMode(l)&&!l.asrOnly&&!l.listeningOnly;
+const showWords=l=>canRecordReference(l)&&!manualMode(l);
+// Derive from existing stored counts, not from IPA or an invented score.
+// Extra words remain visible in the transcript details, never counted as matches.
+function wordRatio(v){
+ const c=v?.comparison;
+ return c&&Number.isInteger(c.matched)&&Number.isInteger(c.expectedWords)&&c.expectedWords>0&&c.matched>=0&&c.matched<=c.expectedWords?c.matched/c.expectedWords:null;
+}
+function configureGauges(l,result,verification,keepGauge){
+ const ipa=showIPA(l),words=showWords(l),ratio=wordRatio(verification);
+ $('gauge-grid').hidden=!ipa&&!words;
+ for(const id of ['ipa-gauge-card','ipa-feedback-toggle','ipa-gauge-note','best-ipa-stat','completeness-stat'])$(id).hidden=!ipa;
+ for(const id of ['word-gauge-card','word-gauge-note','best-word-stat'])$(id).hidden=!words;
+ $('no-gauge-note').hidden=ipa||words;
+ $('no-gauge-note').textContent=invalidMode(l)?'مرجع غير صالح؛ لا يوجد تقييم آلي.':manualMode(l)?'تسجيل ومقارنة سمعية دون درجة.':'لا يتوفر تقييم آلي لهذه البطاقة.';
+ if(!keepGauge||!ipa){if(ipa&&result)feedback.show(result.prob);else feedback.reset()}
+ if(words&&ratio!==null)wordFeedback.show(ratio);else wordFeedback.reset();
+ $('word-gauge-count').textContent=ratio!==null?verification.comparison.matched+' من '+verification.comparison.expectedWords+' كلمة':verification?.error?'التحقق غير مكتمل':verification?.status==='running'?'جاري التحقق…':verification?.status==='queued'||verification?.status==='saving'?'بانتظار التحقق…':'لا توجد نتيجة بعد';
+ // Historical scores are retained and labeled if the current mode no longer offers them.
+ const parts=[];
+ if(result&&!ipa&&Number.isFinite(result.prob))parts.push('مؤشر IPA سابق: '+pct(result.prob));
+ if(result&&!words&&ratio!==null)parts.push('مطابقة كلمات سابقة: '+pct(ratio));
+ $('historic-score').hidden=!parts.length;
+ $('historic-score').textContent=parts.length?parts.join(' · ')+' — نتيجة محفوظة من تدريب سابق وليست تقييمًا جديدًا.':'';
+}
 function recordUnavailable(l){return Boolean(!canRecordReference(l)||(!ready&&!manualMode(l)&&!(l?.reviewRevision===4&&l.asrOnly))||!restored||busy||starting||preparing||(!recording&&(asrLoading||asrSwitching||(!manualMode(l)&&full())||(l?.reviewRevision!==4&&l?.asrOnly&&!asrReady))))}
 
 function setControls(){
@@ -106,7 +132,7 @@ function displayResult(result,verification=null,keepGauge=false){
     badge.textContent=op.type==='match'?'✓ '+op.expected:op.type==='substitution'?op.expected+' → '+op.recognized:op.type==='missing'?op.expected+' (غير متعرّف عليها)':'+'+op.recognized;
     lv.append(badge);
   }
-  if(!keepGauge){if(result)feedback.show(result.prob);else feedback.reset();}
+  configureGauges(current(),result,verification,keepGauge);
   $('completeness').textContent=result?pct(result.completeness):'—';
   const w=$('words');w.replaceChildren();
   for(const [wordIndex,word] of (result?.words||[]).entries()){
@@ -122,7 +148,14 @@ function displayResult(result,verification=null,keepGauge=false){
     w.append(row);
   }
 }
-function stats(){const h=saved.history[current().id]||[];$('attempt-count').textContent=h.length;const scored=h.filter(x=>!legacyAttempt(current(),x)).map(x=>x.prob).filter(Number.isFinite);$('best').textContent=scored.length?pct(Math.max(...scored)):'—'}
+function stats(){
+ const l=current();if(!l)return;
+ const h=saved.history[l.id]||[],valid=h.filter(x=>!legacyAttempt(l,x));
+ $('attempt-count').textContent=h.length;
+ const scored=valid.map(x=>x.prob).filter(Number.isFinite),matched=valid.map(x=>wordRatio(x.lexical)).filter(Number.isFinite);
+ $('best').textContent=scored.length?pct(Math.max(...scored)):'—';
+ $('best-word').textContent=matched.length?pct(Math.max(...matched)):'—';
+}
 function messageFor(row){
  const v=row?.lexical;
  if(row?.manualOnly)return 'محاولة مقارنة سمعية محفوظة؛ لا توجد درجة آلية. يمكنك الاستماع إلى تسجيلك قبل الانتقال إلى بطاقة أخرى.';
@@ -156,7 +189,7 @@ function refreshJobs(){
  setControls();
 }
 function updateJob(j,lexical){
- j.row.lexical=lexical;persist();refreshShown(j.row);refreshJobs();
+ j.row.lexical=lexical;persist();refreshShown(j.row);if(current()?.id===j.lessonId)stats();refreshJobs();
 }
 function showStoredAttempt(row,loadAudio=true){
  const token=++viewGeneration;
@@ -497,7 +530,7 @@ $('run-test').onclick=async()=>{
 };
 $('export-data').onclick=()=>{
  if(!isAdmin())return;
-  const data={version:'0.11',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,...(l.reviewV11?{reviewRevision:4,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end}))};
+  const data={version:'0.12',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,...(l.reviewV11?{reviewRevision:4,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end}))};
   const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 
