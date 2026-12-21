@@ -225,7 +225,7 @@ function render(){
   clearRef();clearOwn();clearBlob();
   $('group').textContent=l.group;$('lesson-index').textContent='الجملة '+(index+1)+' من '+lessons.length;
   $('progress').style.width=((index+1)/lessons.length*100)+'%';
-  $('sentence').textContent=l.text;$('auto-notice').hidden=!l.autoCard;$('auto-word-popup').hidden=true;if(l.autoCard){$('auto-notice').textContent='بطاقة محلية · '+l.translationKind+' · التوقيت آلي تقريبي؛ التقييم تجريبي.';$('sentence').replaceChildren();for(const w of l.text.split(/\s+/u)){const b=document.createElement('button');b.className='auto-word';b.textContent=w;b.onclick=()=>showWord(w);$('sentence').append(b,document.createTextNode(' '))}}$('ipa').textContent='['+l.ipa+']';$('translation').textContent=l.ar;$('source').href=l.source;$('source').textContent=l.privateBook?'المصدر: INLL · تدريب شخصي':'المصدر: LOD';referenceAudio.src=l.autoCard?'':l.audio;
+  $('sentence').textContent=l.text;$('auto-notice').hidden=!l.autoCard;$('auto-word-popup').hidden=true;if(l.autoCard){$('auto-notice').textContent='بطاقة محلية · '+l.translationKind+(l.provisional?' · IPA مقترح غير محقق':'')+' · التوقيت آلي تقريبي؛ التقييم تجريبي.';$('sentence').replaceChildren();for(const w of l.text.split(/\s+/u)){const b=document.createElement('button');b.className='auto-word';b.textContent=w;b.onclick=()=>showWord(w);$('sentence').append(b,document.createTextNode(' '))}}$('ipa').textContent='['+l.ipa+']';$('translation').textContent=l.ar;$('source').href=l.source;$('source').textContent=l.privateBook?'المصدر: INLL · تدريب شخصي':'المصدر: LOD';referenceAudio.src=l.autoCard?'':l.audio;
   $('test-target').textContent=l.text;$('test-result').hidden=true;$('test-state').textContent='';$('asr-test-results').hidden=true;
   const h=saved.history[l.id]||[];showStoredAttempt(h.at(-1));stats();
   for(const b of document.querySelectorAll('.list-item'))b.classList.toggle('current',Number(b.dataset.index)===index);
@@ -453,7 +453,7 @@ $('run-test').onclick=async()=>{
   finally{busy=false;setControls();void pump()}
 };
 $('export-data').onclick=()=>{
-  const data={version:'0.6',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text}))};
+  const data={version:'0.7',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text}))};
   const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 
@@ -467,6 +467,14 @@ function buildLessonList(){const list=$('lesson-list');list.replaceChildren();le
 const bookCallbacks={
  pilot(){return pilotLessons},
  hasCard(id){return (saved.bookAuto||[]).some(c=>c.id===id)},
+ applyReview(cards,superseded,lex){
+ if(busy||recording||starting||preparing||!pilotLessons.length)throw Error('انتظر انتهاء التحليل');
+ const map=new Map(cards.map(c=>[c.id,c])),old=saved.bookAuto||[],archive=saved.bookArchived||[],retired=new Set(superseded),previous=current()?.id;
+ const next=[];for(const c of old){if(retired.has(c.id))continue;const r=map.get(c.id);if(!r){next.push(c);continue}if(c.text!==r.text||c.ipa!==r.ipa||c.start!==r.start||c.end!==r.end)throw Error('توجد بطاقة معتمدة بتعديل لاحق؛ لم يتم استبدالها');const v={...r,approved:true};makeAutoLesson(v,lex);next.push(v)}
+ const oldArchived=saved.bookArchived;saved.bookAuto=next;saved.bookArchived=[...archive,...old.filter(c=>retired.has(c.id)&&!archive.some(a=>a.id===c.id))];
+ try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){saved.bookAuto=old;saved.bookArchived=oldArchived;throw Error('تعذر حفظ المراجعة المحلية')}
+ autoLex=lex;rebuildAuto(lex);index=Math.max(0,lessons.findIndex(l=>l.id===previous));buildLessonList();render();
+ },
  addCards(cards,lex){if(busy||recording||starting||preparing||!pilotLessons.length)throw Error('انتظر انتهاء التحليل');const previous=current()?.id;const next=[...(saved.bookAuto||[])];let count=0;for(const c of cards){if(next.some(x=>x.id===c.id))continue;makeAutoLesson(c,lex);next.push({...c,approved:true});count++}const old=saved.bookAuto;saved.bookAuto=next;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){saved.bookAuto=old;throw Error('تعذر حفظ البطاقات؛ قد تكون الذاكرة المحلية ممتلئة.')}autoLex=lex;rebuildAuto(lex);index=Math.max(0,lessons.findIndex(l=>l.id===previous));buildLessonList();render();return count},
  beginBatch(){if(!this.canTranscribe()||loading)return false;busy=true;worker?.terminate();worker=null;ready=false;$('engine-state').textContent='IPA متوقف مؤقتًا لتحرير الذاكرة';setControls();return true},
  batchReady(){return asrReady},
