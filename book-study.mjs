@@ -1,6 +1,6 @@
 import {isAdmin,adminTicket,requireAdmin,onAdminChange} from './admin-lock.mjs';
 import {readOfficialPdf} from './book-import.mjs';
-import {setupAuto} from './book-auto-ui.mjs';
+import {setupAuto} from './book-auto-ui.mjs?v=13';
 import {getChapterAudio} from './book-archive.mjs';
 const $=id=>document.getElementById(id);
 const KEY='letz-drill-book-a1-01-v05';

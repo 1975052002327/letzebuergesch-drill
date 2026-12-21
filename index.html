@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#122b38"><title>Lëtzebuergesch Drill – V0.12</title>
-<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=12">
+<meta name="theme-color" content="#122b38"><title>Lëtzebuergesch Drill – V0.13</title>
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=13">
 </head>
 <body>
-<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.12</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
+<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.13</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
 <main class="wrap">
 <div class="admin-bar"><button id="admin-toggle" type="button">🔒 الإدارة</button><button id="admin-change" type="button" data-admin-only hidden>تغيير رمز الإدارة</button></div>
 <section id="admin-panel" class="panel admin-panel" hidden aria-label="حماية الإدارة">
@@ -49,15 +49,15 @@
 <text x="19" y="164" fill="#a9c2ce" font-size="16">0</text><text x="256" y="164" fill="#a9c2ce" font-size="16">100</text>
 </svg>
 <span id="score-announcement" class="visually-hidden" role="status" aria-live="polite"></span>
-<small>تقييم صوتي تجريبي</small>
+<small id="ipa-gauge-count">تقييم صوتي تجريبي</small>
 </div>
 <div id="word-gauge-card" class="gauge-card word-gauge-card" hidden>
 <div class="score-label">مطابقة الكلمات <span dir="ltr">LuxASR</span></div>
 <svg class="gauge" viewBox="0 0 300 170" role="img" aria-label="عداد مطابقة الكلمات" dir="ltr">
 <g id="word-gauge-arcs"></g>
-<line id="word-gauge-needle" x1="150" y1="145" x2="150" y2="145" stroke="#78e6a1" stroke-width="4" stroke-linecap="round"/>
-<circle cx="150" cy="145" r="7" fill="#78e6a1"/>
-<text id="word-score" class="gauge-value" x="150" y="106" fill="#78e6a1" text-anchor="middle" font-size="40" font-weight="800">—</text>
+<line id="word-gauge-needle" x1="150" y1="145" x2="150" y2="145" stroke="#f8cb66" stroke-width="4" stroke-linecap="round"/>
+<circle cx="150" cy="145" r="7" fill="#f8cb66"/>
+<text id="word-score" class="gauge-value" x="150" y="106" fill="#f8cb66" text-anchor="middle" font-size="40" font-weight="800">—</text>
 <text x="19" y="164" fill="#a9c2ce" font-size="16">0</text><text x="256" y="164" fill="#a9c2ce" font-size="16">100</text>
 </svg>
 <span id="word-score-announcement" class="visually-hidden" role="status" aria-live="polite"></span>
@@ -88,7 +88,7 @@
 <div class="lesson-head"><div><small>Schwätzt Dir Lëtzebuergesch? · الفصل الأول</small><h2>المستوى A1.1</h2></div><div class="script-label">32 تسجيلًا أصليًا</div></div>
 <p class="note">استماع من مصدر INLL الرسمي. الكتاب والنصوص التي تستوردها تبقى للاستخدام الشخصي على جهازك؛ لا تُرفع إلى GitHub.</p>
 <details class="book-details"><summary>الكتاب والمصادر</summary><div class="book-links"><a id="book-pdf-link" target="_blank" rel="noopener">كتاب A1 الرسمي PDF</a><span id="book-materials"></span></div><label class="book-field" data-admin-only>اختر نسخة الكتاب الرسمية (ديسمبر 2026) التي نزّلتها <input id="book-pdf" type="file" accept="application/pdf,.pdf"></label><small data-admin-only>يستخرج التطبيق مواضع النصوص محليًا، ويحتفظ بمسوداتك دون رفع الكتاب أو الكتابة إلى أي خادم.</small><button data-admin-only id="book-export">تصدير ملاحظاتي الخاصة</button></details>
-<div class="auto-panel"><h3>حالة إعداد الفصل</h3><p data-admin-only class="note">اختر أرشيف ZIP الرسمي مرة واحدة. يحفظ التطبيق الأصوات الخاصة ويحلل التسجيلات الـ32 بالتتابع، مع إمكانية التوقف والاستئناف.</p><label class="book-field" data-admin-only>أرشيف الفصل الأول (ZIP)<input id="auto-zip" type="file" accept=".zip,application/zip"></label><p id="auto-state" role="status" class="note"></p><div class="progress"><div id="auto-progress"></div></div><div class="row"><button data-admin-only id="auto-run" disabled>ابدأ الإعداد / استأنف</button><button class="admin-pause" id="auto-pause" disabled>توقف بعد التسجيل الحالي</button></div><p id="auto-summary" class="note"></p><p id="auto-audit-summary" class="note" hidden></p><label class="book-field" data-admin-only>استيراد المراجعة الخاصة (JSON)<input id="auto-review-file" type="file" accept=".json,application/json"></label><p data-admin-only class="note">ملف المراجعة خاص بهذا الفصل والجهاز. لا يُرفع إلى GitHub.</p><button data-admin-only id="auto-approve" disabled>أضف جميع البطاقات المطابقة الجاهزة</button><button data-admin-only id="auto-provisional" disabled>أضف بقية البطاقات للاستماع والتحقق من الكلمات</button><details><summary>حالة كل تسجيل</summary><div id="auto-tracks"></div></details><p class="muted note">تتيح مراجعة الفصل V0.11 ثلاثة أنواع من التدريب: مؤشر IPA مع الكلمات، التحقق من الكلمات، أو التسجيل والمقارنة السمعية دون درجة آلية. المراجع غير الصالحة تبقى محفوظة دون تقييم. المقارنة بالصوت البشري مرجع تجريبي مستقل وليست معايرة لدرجة المتعلّم.</p></div><p id="book-count" class="note muted" role="status">0 من 32 نصًا راجعها المتعلم</p><label class="book-field">التسجيل <select id="book-track"></select></label>
+<div class="auto-panel"><h3>حالة إعداد الفصل</h3><p data-admin-only class="note">اختر أرشيف ZIP الرسمي مرة واحدة. يحفظ التطبيق الأصوات الخاصة ويحلل التسجيلات الـ32 بالتتابع، مع إمكانية التوقف والاستئناف.</p><label class="book-field" data-admin-only>أرشيف الفصل الأول (ZIP)<input id="auto-zip" type="file" accept=".zip,application/zip"></label><p id="auto-state" role="status" class="note"></p><div class="progress"><div id="auto-progress"></div></div><div class="row"><button data-admin-only id="auto-run" disabled>ابدأ الإعداد / استأنف</button><button class="admin-pause" id="auto-pause" disabled>توقف بعد التسجيل الحالي</button></div><p id="auto-summary" class="note"></p><p id="auto-audit-summary" class="note" hidden></p><label class="book-field" data-admin-only>استيراد المراجعة الخاصة (JSON)<input id="auto-review-file" type="file" accept=".json,application/json"></label><p data-admin-only class="note">ملف المراجعة خاص بهذا الفصل والجهاز. لا يُرفع إلى GitHub.</p><button data-admin-only id="auto-approve" disabled>أضف جميع البطاقات المطابقة الجاهزة</button><button data-admin-only id="auto-provisional" disabled>أضف بقية البطاقات للاستماع والتحقق من الكلمات</button><details><summary>حالة كل تسجيل</summary><div id="auto-tracks"></div></details><p class="muted note">تُظهر V0.13 العدادين دائمًا. رمز — يعني أن المؤشر غير متاح أو لم يُحسب. البطاقات المؤرشفة لا تظهر في التدريب، وتبقى نتائجها وبياناتها محفوظة. IPA المقترح يحتاج اختبار المرجع الأصلي. المقارنة بالصوت البشري مرجع تجريبي مستقل وليست معايرة لدرجة المتعلّم.</p></div><p id="book-count" class="note muted" role="status">0 من 32 نصًا راجعها المتعلم</p><label class="book-field">التسجيل <select id="book-track"></select></label>
 <div class="progress"><div id="book-progress"></div></div><div class="lesson-head"><h2 id="book-topic"></h2><strong id="book-identifier" dir="ltr"></strong></div>
 <div class="book-links"><a id="book-page" target="_blank" rel="noopener">صفحة الدرس</a><a id="book-appendix" target="_blank" rel="noopener" hidden>صفحة النص</a><a id="book-link" target="_blank" rel="noopener">MP3 الأصلي</a></div>
 <audio id="book-player" controls preload="none"></audio><div class="controls"><label>السرعة <select id="book-speed"><option value="1">عادية</option><option value=".8">بطيئة</option><option value=".65">أبطأ</option></select></label><label><input id="book-loop" type="checkbox"> تكرار تلقائي</label></div>
@@ -102,5 +102,5 @@
 <div class="panel"><h2>نتائج الاختبار المخبري</h2><div id="lab-results">تحميل النتائج…</div><div id="asr-lab-results"></div><p><a href="./asr-test-report.json" target="_blank" rel="noopener noreferrer">اختبار LuxASR بالتفصيل</a></p><p><a href="./test-report.json" target="_blank" rel="noopener noreferrer">النتائج المفصلة</a></p></div>
 <div class="panel"><h2>حفظ محاولات الجهاز</h2><p>تحفظ المؤشرات العددية محليًا. تحفظ التسجيلات غير المكتمل تحققها محليًا لإعادة المحاولة، وتحذف بعد نجاح التحقق. لا تُرسل أصوات الميكروفون إلى خادم.</p><button data-admin-only id="export-data">تصدير نتائج هذا الجهاز (JSON)</button><p id="storage-status" role="status"></p></div></section>
 <footer>التسجيلات: <a href="https://lod.lu" target="_blank" rel="noopener">LOD / Zenter fir d’Lëtzebuerger Sprooch</a> · IPA آلي تجريبي من <a href="https://engelmann.uni.lu/transcription/" target="_blank" rel="noopener">جامعة لوكسمبورغ</a> · Pronunciada 1.4.0 (IPA) · <a href="https://luxasr.uni.lu/" target="_blank" rel="noopener">LuxASR – جامعة لوكسمبورغ</a> (نموذج محلي مفتوح الأوزان)</footer>
-</main><script type="module" src="./app.mjs?v=12"></script>
+</main><script type="module" src="./app.mjs?v=13"></script>
 </body></html>

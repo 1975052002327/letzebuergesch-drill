@@ -1,7 +1,10 @@
+import {mergeReviewV13} from './book-review-v13.mjs';
 import {mergeReviewV11} from './book-review-v11.mjs';
 import {mergeReviewV09} from './book-review-v09.mjs';
 import {makeBookTarget} from './book-target.mjs';
 export function mergeReview(patch,state,cat,lex,pilot){
+ if(patch?.version===5)return mergeReviewV13(patch,state,cat,lex,pilot);
+ if(state.reviewVersion===5)throw Error('لا يمكن استبدال مراجعة V0.13 بمراجعة أقدم.');
  if(patch?.version===4)return mergeReviewV11(patch,state,cat,lex,pilot);
  if(state.reviewVersion===4)throw Error('لا يمكن الرجوع بمراجعة قديمة بعد V0.11؛ البطاقات محفوظة.');
  if(patch?.version===3)return mergeReviewV09(patch,state,cat,lex,pilot);
