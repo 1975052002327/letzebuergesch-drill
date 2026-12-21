@@ -1,0 +1,703 @@
+{
+  "level": "A1.1",
+  "chapter": 1,
+  "book": "Schwätzt Dir Lëtzebuergesch? A1",
+  "bookUrl": "https://sdl.inll.lu/wp-content/uploads/2026/12/SDL-A1-2026-%C2%A9-INLL-All-Rechter-virbehalen.pdf",
+  "sectionUrl": "https://sdl.inll.lu/book-a1-2017-2018-2020-2021/kapitel-1/",
+  "materials": [
+    {
+      "label": "Zousazmaterial",
+      "url": "https://sdl.inll.lu/wp-content/uploads/2023/03/zousazmaterial-k1_2020_1.0a.pdf"
+    },
+    {
+      "label": "Download Audio",
+      "url": "https://sdl.inll.lu/wp-content/uploads/2023/03/Kapitel1_mp3.zip"
+    },
+    {
+      "label": "Léisungen (Léierbuch)",
+      "url": "https://sdl.inll.lu/wp-content/uploads/2023/03/leisungen_a1_kapitel-1_2021_0.1.pdf"
+    }
+  ],
+  "pdfBytes": 85335852,
+  "pdfSha256": "a514bb1c9e8fc2297419003d8ecc5f4558f2e3f480ee83d0fa594a8feb999df1",
+  "pdfPages": 146,
+  "tracks": [
+    {
+      "id": "A1-001",
+      "n": 1,
+      "topic": "عبارات التحية والوداع",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-01.mp3",
+      "file": "Audio-01.mp3",
+      "seconds": 58.07,
+      "bytes": 929167,
+      "lessonPage": 9,
+      "appendixPage": null,
+      "kind": "audio",
+      "regions": []
+    },
+    {
+      "id": "A1-002",
+      "n": 2,
+      "topic": "تمييز التحية بحسب الموقف",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-02.mp3",
+      "file": "Audio-02.mp3",
+      "seconds": 67.6,
+      "bytes": 423922,
+      "lessonPage": 9,
+      "appendixPage": 127,
+      "kind": "appendix",
+      "regions": [
+        [
+          128,
+          33,
+          220,
+          298,
+          640
+        ]
+      ]
+    },
+    {
+      "id": "A1-003",
+      "n": 3,
+      "topic": "السؤال عن الحال والرد",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-03.mp3",
+      "file": "Audio-03.mp3",
+      "seconds": 43.5,
+      "bytes": 696064,
+      "lessonPage": 10,
+      "appendixPage": 127,
+      "kind": "appendix",
+      "regions": [
+        [
+          128,
+          33,
+          735,
+          298,
+          790
+        ],
+        [
+          128,
+          301,
+          90,
+          565,
+          300
+        ]
+      ]
+    },
+    {
+      "id": "A1-004",
+      "n": 4,
+      "topic": "حوارات التحية والسؤال عن الحال",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-04.mp3",
+      "file": "Audio-04.mp3",
+      "seconds": 50.2,
+      "bytes": 803233,
+      "lessonPage": 10,
+      "appendixPage": 127,
+      "kind": "appendix",
+      "regions": [
+        [
+          128,
+          301,
+          363,
+          565,
+          623
+        ]
+      ]
+    },
+    {
+      "id": "A1-005",
+      "n": 5,
+      "topic": "التعارف – حوار 1",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-05.mp3",
+      "file": "Audio-05.mp3",
+      "seconds": 18.27,
+      "bytes": 292408,
+      "lessonPage": 11,
+      "appendixPage": null,
+      "kind": "lesson",
+      "regions": [
+        [
+          12,
+          49,
+          390,
+          245,
+          467
+        ]
+      ]
+    },
+    {
+      "id": "A1-006",
+      "n": 6,
+      "topic": "التعارف – حوار 2",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-06.mp3",
+      "file": "Audio-06.mp3",
+      "seconds": 21.37,
+      "bytes": 342031,
+      "lessonPage": 11,
+      "appendixPage": null,
+      "kind": "lesson",
+      "regions": [
+        [
+          12,
+          50,
+          505,
+          245,
+          626
+        ]
+      ]
+    },
+    {
+      "id": "A1-007",
+      "n": 7,
+      "topic": "التعارف – حوار 3",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-07.mp3",
+      "file": "Audio-07.mp3",
+      "seconds": 7.87,
+      "bytes": 126025,
+      "lessonPage": 11,
+      "appendixPage": null,
+      "kind": "lesson",
+      "regions": [
+        [
+          12,
+          278,
+          389,
+          550,
+          450
+        ]
+      ]
+    },
+    {
+      "id": "A1-008",
+      "n": 8,
+      "topic": "التعارف – حوار 4",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-08.mp3",
+      "file": "Audio-08.mp3",
+      "seconds": 24.86,
+      "bytes": 397909,
+      "lessonPage": 11,
+      "appendixPage": null,
+      "kind": "lesson",
+      "regions": [
+        [
+          12,
+          278,
+          480,
+          555,
+          572
+        ]
+      ]
+    },
+    {
+      "id": "A1-009",
+      "n": 9,
+      "topic": "التعارف – حوار 5",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-09.mp3",
+      "file": "Audio-09.mp3",
+      "seconds": 13.71,
+      "bytes": 219433,
+      "lessonPage": 11,
+      "appendixPage": null,
+      "kind": "lesson",
+      "regions": [
+        [
+          12,
+          278,
+          599,
+          550,
+          660
+        ]
+      ]
+    },
+    {
+      "id": "A1-010",
+      "n": 10,
+      "topic": "الأبجدية – استماع",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-10.mp3",
+      "file": "Audio-10.mp3",
+      "seconds": 48.16,
+      "bytes": 770707,
+      "lessonPage": 12,
+      "appendixPage": null,
+      "kind": "vocabulary",
+      "regions": [
+        [
+          13,
+          80,
+          170,
+          545,
+          377
+        ]
+      ]
+    },
+    {
+      "id": "A1-011",
+      "n": 11,
+      "topic": "الأبجدية – تكرار",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-11.mp3",
+      "file": "Audio-11.mp3",
+      "seconds": 88.74,
+      "bytes": 419168,
+      "lessonPage": 12,
+      "appendixPage": null,
+      "kind": "vocabulary",
+      "regions": [
+        [
+          13,
+          80,
+          170,
+          545,
+          377
+        ]
+      ]
+    },
+    {
+      "id": "A1-012",
+      "n": 12,
+      "topic": "تهجئة الاسم – حوار 1",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-12.mp3",
+      "file": "Audio-12.mp3",
+      "seconds": 34.79,
+      "bytes": 556786,
+      "lessonPage": 12,
+      "appendixPage": 127,
+      "kind": "appendix",
+      "regions": [
+        [
+          128,
+          301,
+          733,
+          565,
+          793
+        ],
+        [
+          129,
+          33,
+          29,
+          298,
+          95
+        ]
+      ]
+    },
+    {
+      "id": "A1-013",
+      "n": 13,
+      "topic": "تهجئة الاسم – حوار 2",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-13.mp3",
+      "file": "Audio-13.mp3",
+      "seconds": 37.43,
+      "bytes": 598903,
+      "lessonPage": 12,
+      "appendixPage": 128,
+      "kind": "appendix",
+      "regions": [
+        [
+          129,
+          33,
+          114,
+          298,
+          258
+        ]
+      ]
+    },
+    {
+      "id": "A1-014",
+      "n": 14,
+      "topic": "تهجئة الاسم – حوار 3",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-14.mp3",
+      "file": "Audio-14.mp3",
+      "seconds": 29.29,
+      "bytes": 468799,
+      "lessonPage": 12,
+      "appendixPage": 128,
+      "kind": "appendix",
+      "regions": [
+        [
+          129,
+          33,
+          276,
+          298,
+          380
+        ]
+      ]
+    },
+    {
+      "id": "A1-015",
+      "n": 15,
+      "topic": "تهجئة الاسم – حوار 4",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-15.mp3",
+      "file": "Audio-15.mp3",
+      "seconds": 39.46,
+      "bytes": 631429,
+      "lessonPage": 12,
+      "appendixPage": 128,
+      "kind": "appendix",
+      "regions": [
+        [
+          129,
+          33,
+          399,
+          298,
+          554
+        ]
+      ]
+    },
+    {
+      "id": "A1-016",
+      "n": 16,
+      "topic": "التعريف بالأشخاص وأدوات الاسم",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-16.mp3",
+      "file": "Audio-16.mp3",
+      "seconds": 24.97,
+      "bytes": 399577,
+      "lessonPage": 13,
+      "appendixPage": null,
+      "kind": "audio",
+      "regions": []
+    },
+    {
+      "id": "A1-017",
+      "n": 17,
+      "topic": "تمييز أدوات الاسم",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-17.mp3",
+      "file": "Audio-17.mp3",
+      "seconds": 72.31,
+      "bytes": 394044,
+      "lessonPage": 13,
+      "appendixPage": 128,
+      "kind": "appendix",
+      "regions": [
+        [
+          129,
+          33,
+          664,
+          298,
+          788
+        ],
+        [
+          129,
+          301,
+          28,
+          565,
+          200
+        ]
+      ]
+    },
+    {
+      "id": "A1-018",
+      "n": 18,
+      "topic": "الألوان – تكرار",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-18.mp3",
+      "file": "Audio-18.mp3",
+      "seconds": 52.1,
+      "bytes": 833674,
+      "lessonPage": 14,
+      "appendixPage": null,
+      "kind": "vocabulary",
+      "regions": [
+        [
+          15,
+          61,
+          479,
+          550,
+          561
+        ]
+      ]
+    },
+    {
+      "id": "A1-019",
+      "n": 19,
+      "topic": "وصف الأعلام والألوان",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-19.mp3",
+      "file": "Audio-19.mp3",
+      "seconds": 57.96,
+      "bytes": 927499,
+      "lessonPage": 14,
+      "appendixPage": 128,
+      "kind": "appendix",
+      "regions": [
+        [
+          129,
+          301,
+          310,
+          565,
+          465
+        ]
+      ]
+    },
+    {
+      "id": "A1-020",
+      "n": 20,
+      "topic": "الأصل والبلد – حوار 1",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-20.mp3",
+      "file": "Audio-20.mp3",
+      "seconds": 23.82,
+      "bytes": 381229,
+      "lessonPage": 15,
+      "appendixPage": 128,
+      "kind": "appendix",
+      "regions": [
+        [
+          129,
+          301,
+          551,
+          565,
+          654
+        ]
+      ]
+    },
+    {
+      "id": "A1-021",
+      "n": 21,
+      "topic": "الأصل والبلد – حوار 2",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-21.mp3",
+      "file": "Audio-21.mp3",
+      "seconds": 16.29,
+      "bytes": 260716,
+      "lessonPage": 15,
+      "appendixPage": 128,
+      "kind": "appendix",
+      "regions": [
+        [
+          129,
+          301,
+          673,
+          565,
+          791
+        ]
+      ]
+    },
+    {
+      "id": "A1-022",
+      "n": 22,
+      "topic": "الأصل والبلد – حوار 3",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-22.mp3",
+      "file": "Audio-22.mp3",
+      "seconds": 18.17,
+      "bytes": 290740,
+      "lessonPage": 15,
+      "appendixPage": 129,
+      "kind": "appendix",
+      "regions": [
+        [
+          130,
+          33,
+          48,
+          298,
+          150
+        ]
+      ]
+    },
+    {
+      "id": "A1-023",
+      "n": 23,
+      "topic": "البلدان واللغات – نص 1",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-23.mp3",
+      "file": "Audio-23.mp3",
+      "seconds": 22.21,
+      "bytes": 355375,
+      "lessonPage": 16,
+      "appendixPage": null,
+      "kind": "lesson",
+      "regions": [
+        [
+          17,
+          38,
+          132,
+          230,
+          221
+        ]
+      ]
+    },
+    {
+      "id": "A1-024",
+      "n": 24,
+      "topic": "البلدان واللغات – نص 2",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-24.mp3",
+      "file": "Audio-24.mp3",
+      "seconds": 11.34,
+      "bytes": 181486,
+      "lessonPage": 16,
+      "appendixPage": null,
+      "kind": "lesson",
+      "regions": [
+        [
+          17,
+          241,
+          132,
+          400,
+          210
+        ]
+      ]
+    },
+    {
+      "id": "A1-025",
+      "n": 25,
+      "topic": "البلدان واللغات – نص 3",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-25.mp3",
+      "file": "Audio-25.mp3",
+      "seconds": 11.57,
+      "bytes": 185239,
+      "lessonPage": 16,
+      "appendixPage": null,
+      "kind": "lesson",
+      "regions": [
+        [
+          17,
+          419,
+          132,
+          551,
+          221
+        ]
+      ]
+    },
+    {
+      "id": "A1-026",
+      "n": 26,
+      "topic": "البلدان واللغات – نص 4",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-26.mp3",
+      "file": "Audio-26.mp3",
+      "seconds": 12.77,
+      "bytes": 204421,
+      "lessonPage": 16,
+      "appendixPage": null,
+      "kind": "lesson",
+      "regions": [
+        [
+          17,
+          43,
+          232,
+          276,
+          295
+        ]
+      ]
+    },
+    {
+      "id": "A1-027",
+      "n": 27,
+      "topic": "البلدان واللغات – نص 5",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-27.mp3",
+      "file": "Audio-27.mp3",
+      "seconds": 10.63,
+      "bytes": 170227,
+      "lessonPage": 16,
+      "appendixPage": null,
+      "kind": "lesson",
+      "regions": [
+        [
+          17,
+          297,
+          232,
+          529,
+          295
+        ]
+      ]
+    },
+    {
+      "id": "A1-028",
+      "n": 28,
+      "topic": "فهم حوار عن اللغات",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-28.mp3",
+      "file": "Audio-28.mp3",
+      "seconds": 42.22,
+      "bytes": 675631,
+      "lessonPage": 16,
+      "appendixPage": 129,
+      "kind": "appendix",
+      "regions": [
+        [
+          130,
+          33,
+          262,
+          298,
+          410
+        ]
+      ]
+    },
+    {
+      "id": "A1-029",
+      "n": 29,
+      "topic": "حوار في مدرسة اللغات",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-29.mp3",
+      "file": "Audio-29.mp3",
+      "seconds": 48.37,
+      "bytes": 774043,
+      "lessonPage": 18,
+      "appendixPage": null,
+      "kind": "lesson",
+      "regions": [
+        [
+          19,
+          45,
+          158,
+          400,
+          353
+        ]
+      ]
+    },
+    {
+      "id": "A1-030",
+      "n": 30,
+      "topic": "نطق أسماء المدن",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-30.mp3",
+      "file": "Audio-30.mp3",
+      "seconds": 55.49,
+      "bytes": 887884,
+      "lessonPage": 20,
+      "appendixPage": null,
+      "kind": "context",
+      "regions": [
+        [
+          21,
+          343,
+          182,
+          529,
+          240
+        ]
+      ]
+    },
+    {
+      "id": "A1-031",
+      "n": 31,
+      "topic": "نطق أسماء البلدات والأحياء",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-31.mp3",
+      "file": "Audio-31.mp3",
+      "seconds": 49.7,
+      "bytes": 795310,
+      "lessonPage": 21,
+      "appendixPage": null,
+      "kind": "context",
+      "regions": [
+        [
+          22,
+          60,
+          70,
+          530,
+          253
+        ]
+      ]
+    },
+    {
+      "id": "A1-032",
+      "n": 32,
+      "topic": "معلومات عن لوكسمبورغ – استماع وتصحيح",
+      "audio": "https://sdl.inll.lu/wp-content/uploads/2023/03/Audio-32.mp3",
+      "file": "Audio-32.mp3",
+      "seconds": 49.31,
+      "bytes": 789055,
+      "lessonPage": 21,
+      "appendixPage": null,
+      "kind": "context",
+      "regions": [
+        [
+          22,
+          40,
+          360,
+          560,
+          515
+        ]
+      ]
+    }
+  ]
+}

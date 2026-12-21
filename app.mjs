@@ -1,5 +1,6 @@
 import {createScoreFeedback} from './score-feedback.mjs?v=03';
 import {createPendingAudioStore} from './pending-audio.mjs?v=04';
+import {makeBookTarget,suggestIPA} from './book-target.mjs';
 import {compareWords} from './word-check.mjs';
 import {playReadyCue,stripCapturedCue,wavBlob} from './record-audio.mjs';
 const $=id=>document.getElementById(id);
@@ -9,7 +10,7 @@ try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='obje
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{$('storage-status').textContent='تعذر الحفظ المحلي؛ يمكنك تصدير النتائج قبل الإغلاق.'}}
 let lessons=[],index=0,worker,ready=false,loading=false,busy=false,recording=false,starting=false,seq=0,pending=new Map(),rec,stream,chunks=[],timer,context,ownURL;
 let asrModel=saved.asrModel==='base'?'base':'tiny',asrWorker,asrReady=false,asrLoading=false,asrSeq=0,asrPending=new Map(),preparing=false,readyTimer,cueTimer,startWatchdog;
-let referenceAudio=new Audio(),playToken=0;
+let referenceAudio=new Audio(),playToken=0,bookModule=null,bookLoading=false,pilotLessons=[];
 const CLIP_LIMIT=12,QUEUE_LIMIT=2,INFLIGHT_KEY='letz-drill-pilot-asr-inflight-v04';
 const clips=createPendingAudioStore(),jobs=new Map();
 let activeJob=null,restored=false,shownAttempt=null,viewGeneration=0,restorePromise,asrSwitching=false;
@@ -62,7 +63,7 @@ function setControls(){
   $('prev').disabled=blocked||index===0||!lessons.length;
   $('next').disabled=blocked||index===lessons.length-1||!lessons.length;
   $('listen').disabled=blocked||!lessons.length;
-  $('run-test').disabled=blocked||!ready||!restored||asrLoading||asrSwitching||!!activeJob||queueCount()>0||lessons.length<2;
+  $('run-test').disabled=!!current()?.privateBook||blocked||!ready||!restored||asrLoading||asrSwitching||!!activeJob||queueCount()>0||lessons.length<2;
   for(const b of document.querySelectorAll('.list-item'))b.disabled=blocked;
   for(const b of document.querySelectorAll('nav button'))b.disabled=blocked;
   for(const b of document.querySelectorAll('.retry-job'))b.disabled=blocked||!ready||asrSwitching||queueCount()>=QUEUE_LIMIT;
@@ -72,9 +73,9 @@ function setControls(){
   const count=queueCount();
   $('queue-status').textContent=jobs.size>=CLIP_LIMIT?'بلغت قائمة التسجيلات المعلقة الحد الآمن؛ أعد التحقق أو احذف تسجيلًا معلقًا قبل تسجيل جديد.':count>=QUEUE_LIMIT?'يوجد تسجيلان في دور التحقق. يمكنك متابعة الاستماع والتنقل الآن؛ انتظر قبل تسجيل جديد.':count>0?'التحقق مستمر في الخلفية. يمكنك متابعة التدريب.':jobs.size?'توجد تسجيلات محفوظة لإعادة التحقق.':'';
 }
-function clearRef(){playToken++;referenceAudio.pause();referenceAudio.onended=null;$('listen').textContent='🔊 استمع'}
+function clearRef(){playToken++;referenceAudio.pause();referenceAudio.onended=null;referenceAudio.ontimeupdate=null;$('listen').textContent='🔊 استمع'}
 function clearOwn(){if(ownURL){$('own-audio').pause();$('own-audio').removeAttribute('src');$('own-audio').load();URL.revokeObjectURL(ownURL);ownURL=null}$('own-audio').hidden=true}
-function showTab(name){if(busy||recording||starting||preparing)return;feedback.stopSound();clearRef();for(const t of document.querySelectorAll('.tab'))t.hidden=t.id!==name;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('selected',b.dataset.tab===name);window.scrollTo(0,0)}
+function showTab(name){if(busy||recording||starting||preparing)return;feedback.stopSound();clearRef();bookModule?.pause();if(name==='book'&&!bookModule&&!bookLoading){bookLoading=true;import('./book-study.mjs').then(m=>m.setupBook(bookCallbacks)).then(v=>{bookModule=v}).catch(e=>{$('book-status').textContent='تعذر تحميل الدرس: '+e.message}).finally(()=>{bookLoading=false})}for(const t of document.querySelectorAll('.tab'))t.hidden=t.id!==name;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('selected',b.dataset.tab===name);window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function displayResult(result,verification=null,keepGauge=false){
   const lex=$('lex-result');lex.hidden=!result;
@@ -219,7 +220,7 @@ function render(){
   clearRef();clearOwn();
   $('group').textContent=l.group;$('lesson-index').textContent='الجملة '+(index+1)+' من '+lessons.length;
   $('progress').style.width=((index+1)/lessons.length*100)+'%';
-  $('sentence').textContent=l.text;$('ipa').textContent='['+l.ipa+']';$('translation').textContent=l.ar;$('source').href=l.source;referenceAudio.src=l.audio;
+  $('sentence').textContent=l.text;$('ipa').textContent='['+l.ipa+']';$('translation').textContent=l.ar;$('source').href=l.source;$('source').textContent=l.privateBook?'المصدر: INLL · تدريب شخصي':'المصدر: LOD';referenceAudio.src=l.audio;
   $('test-target').textContent=l.text;$('test-result').hidden=true;$('test-state').textContent='';$('asr-test-results').hidden=true;
   const h=saved.history[l.id]||[];showStoredAttempt(h.at(-1));stats();
   for(const b of document.querySelectorAll('.list-item'))b.classList.toggle('current',Number(b.dataset.index)===index);
@@ -232,8 +233,10 @@ $('listen').onclick=async()=>{
   if(!referenceAudio.paused){clearRef();return}
   $('own-audio').pause();clearRef();const token=playToken,count=Number($('repeat').value);let remaining=count;
   referenceAudio.playbackRate=Number($('speed').value);
-  referenceAudio.currentTime=0;
-  referenceAudio.onended=()=>{if(token!==playToken)return;if(--remaining>0){referenceAudio.currentTime=0;referenceAudio.play().catch(e=>{$('record-status').textContent='تعذر تشغيل الصوت: '+e.message;clearRef()})}else clearRef()};
+  const l=current(),start=l.start||0,end=l.end;
+  const cycle=()=>{if(token!==playToken)return;if(--remaining>0){referenceAudio.currentTime=start;referenceAudio.play().catch(e=>{$('record-status').textContent='تعذر تشغيل الصوت: '+e.message;clearRef()})}else clearRef()};
+  if(start>0&&!Number.isFinite(referenceAudio.duration)){try{await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('تعذر تحميل بيانات التسجيل')),12000);referenceAudio.addEventListener('loadedmetadata',()=>{clearTimeout(timer);resolve()},{once:true});referenceAudio.addEventListener('error',()=>{clearTimeout(timer);reject(Error('تعذر تحميل التسجيل'))},{once:true});referenceAudio.load()})}catch(e){$('record-status').textContent=e.message;clearRef();return}}
+  if(token!==playToken)return;referenceAudio.currentTime=start;referenceAudio.onended=cycle;referenceAudio.ontimeupdate=()=>{if(Number.isFinite(end)&&referenceAudio.currentTime>=end)cycle()};
   $('listen').textContent='⏹ أوقف الصوت';
   try{await referenceAudio.play()}catch(e){$('record-status').textContent='تعذر تشغيل الصوت: '+e.message;clearRef()}
 };
@@ -420,8 +423,8 @@ $('record').onclick=async()=>{
 };
 async function clip(l){const r=await fetch(l.audio);if(!r.ok)throw Error('التسجيل غير متاح');return pcm(await r.arrayBuffer())}
 $('run-test').onclick=async()=>{
-  if(!ready||busy||asrLoading||asrSwitching||activeJob||queueCount()>0)return;
-  const l=current(),wrong=lessons[(index+15)%lessons.length];
+  if(!ready||busy||asrLoading||asrSwitching||activeJob||queueCount()>0||current()?.privateBook)return;
+  const l=current(),wrong=pilotLessons[(index+15)%pilotLessons.length];
   clearRef();busy=true;setControls();$('test-result').hidden=true;$('test-state').textContent='اختبار التسجيلين: انتظر قليلًا…';
   try{
     const original=await clip(l),different=await clip(wrong);
@@ -444,16 +447,27 @@ $('run-test').onclick=async()=>{
   finally{busy=false;setControls();void pump()}
 };
 $('export-data').onclick=()=>{
-  const data={version:'0.4',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text}))};
+  const data={version:'0.5',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text}))};
   const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
+
+function buildLessonList(){const list=$('lesson-list');list.replaceChildren();let group='';lessons.forEach((l,i)=>{if(group!==l.group){group=l.group;const h=document.createElement('h3');h.className='list-group';h.textContent=group;list.append(h)}const b=document.createElement('button');b.className='list-item';b.dataset.index=i;b.textContent=(i+1)+'. '+l.text;b.onclick=()=>select(i);list.append(b)})}
+const bookCallbacks={
+ beginPdf(){if(busy||recording||starting||preparing||loading||asrLoading||asrSwitching||activeJob||queueCount()>0)return false;busy=true;stopASR('تحرير الذاكرة لاستخراج الكتاب');worker?.terminate();worker=null;ready=false;$('engine-state').textContent='تم تحرير الذاكرة لاستخراج الكتاب';$('asr-state').textContent='LuxASR متوقف مؤقتًا';setControls();return true},
+ endPdf(){busy=false;setControls();void init()},
+ canTranscribe(){return asrReady&&!busy&&!activeJob&&!queueCount()&&!recording&&!starting&&!preparing&&!asrLoading&&!asrSwitching},
+ async transcribe(file,progress){if(!this.canTranscribe())throw Error('المحرك غير جاهز');busy=true;setControls();let marker;
+ try{const samples=await pcm(await file.arrayBuffer());const size=16000*15,count=Math.ceil(samples.length/size),pieces=[];for(let i=0;i<count;i++){progress(i+1,count);const chunk=samples.slice(i*size,Math.min(samples.length,(i+1)*size));if(chunk.length<800)continue;marker=markInflight('book-transcribe',asrModel);const result=await asrRequest('transcribe',{samples:chunk.buffer},[chunk.buffer]);clearInflight(marker);marker=null;pieces.push(result.text||'')}return pieces.join(' ').trim()||(()=>{throw Error('لم يظهر نص من الصوت')})()}finally{if(marker)clearInflight(marker);busy=false;setControls();void pump()}},
+ suggest(text){return suggestIPA(text,pilotLessons)},
+ practice(data){if(busy||recording||starting||preparing||!pilotLessons.length)throw Error('انتظر تهيئة التطبيق');const target=makeBookTarget(data.text,data.ipa,pilotLessons);const lesson={id:'private-'+data.track.id+'-'+attemptId(),group:'A1.1 — جمل خاصة من الفصل الأول',text:data.text,ipa:data.ipa,ar:data.ar,audio:data.track.audio,source:data.source,start:data.start,end:data.end,target,privateBook:true};saved.bookLessons??=[];saved.bookLessons.push(lesson);lessons.push(lesson);persist();buildLessonList();select(lessons.length-1)}
+};
+
 restorePromise=(async()=>{
   try{
     const response=await fetch('./lessons.json');if(!response.ok)throw Error('lessons not found');
-    lessons=await response.json();if(!lessons.length)throw Error('empty lessons');
-    index=Math.max(0,Math.min(lessons.length-1,Number(saved.index)||0));
-    let group='';
-    lessons.forEach((l,i)=>{if(group!==l.group){group=l.group;const h=document.createElement('h3');h.className='list-group';h.textContent=group;$('lesson-list').append(h)}const b=document.createElement('button');b.className='list-item';b.dataset.index=i;b.textContent=(i+1)+'. '+l.text;b.onclick=()=>select(i);$('lesson-list').append(b)});
+    pilotLessons=await response.json();if(!pilotLessons.length)throw Error('empty lessons');
+    const personal=Array.isArray(saved.bookLessons)?saved.bookLessons.filter(l=>l.privateBook&&l.target?.format==='pronunciada-target'&&typeof l.text==='string'&&l.audio?.startsWith('https://sdl.inll.lu/')):[];saved.bookLessons=personal;lessons=[...pilotLessons,...personal];
+    index=Math.max(0,Math.min(lessons.length-1,Number(saved.index)||0));buildLessonList();
     await restoreJobs();render();
   }catch(e){restored=true;setControls();$('sentence').textContent='تعذر تحميل الدروس';$('record-status').textContent=e.message}
   try{
