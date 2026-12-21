@@ -1,6 +1,9 @@
+import {mergeReviewV11} from './book-review-v11.mjs';
 import {mergeReviewV09} from './book-review-v09.mjs';
 import {makeBookTarget} from './book-target.mjs';
 export function mergeReview(patch,state,cat,lex,pilot){
+ if(patch?.version===4)return mergeReviewV11(patch,state,cat,lex,pilot);
+ if(state.reviewVersion===4)throw Error('لا يمكن الرجوع بمراجعة قديمة بعد V0.11؛ البطاقات محفوظة.');
  if(patch?.version===3)return mergeReviewV09(patch,state,cat,lex,pilot);
  const fail=()=>{throw Error('ملف المراجعة لا يطابق الفصل المحلي أو توجد تعديلات لاحقة. لم تتغير البطاقات.')};
  if(state.reviewVersion===3||patch?.version!==2||patch.kind!=='letz-drill-private-review'||patch.chapter!=='A1.1-1'||Object.keys(patch.tracks||{}).length!==cat.tracks.length)fail();
