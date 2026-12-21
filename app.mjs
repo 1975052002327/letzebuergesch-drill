@@ -1,6 +1,9 @@
 import {createScoreFeedback} from './score-feedback.mjs?v=03';
 import {createPendingAudioStore} from './pending-audio.mjs?v=04';
 import {makeBookTarget,suggestIPA} from './book-target.mjs';
+import {getChapterAudio} from './book-archive.mjs';
+import {loadLexicon,lookup} from './book-language.mjs';
+import {chunkBounds,normalizeSegments} from './book-auto-core.mjs';
 import {compareWords} from './word-check.mjs';
 import {playReadyCue,stripCapturedCue,wavBlob} from './record-audio.mjs';
 const $=id=>document.getElementById(id);
@@ -10,7 +13,7 @@ try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='obje
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{$('storage-status').textContent='تعذر الحفظ المحلي؛ يمكنك تصدير النتائج قبل الإغلاق.'}}
 let lessons=[],index=0,worker,ready=false,loading=false,busy=false,recording=false,starting=false,seq=0,pending=new Map(),rec,stream,chunks=[],timer,context,ownURL;
 let asrModel=saved.asrModel==='base'?'base':'tiny',asrWorker,asrReady=false,asrLoading=false,asrSeq=0,asrPending=new Map(),preparing=false,readyTimer,cueTimer,startWatchdog;
-let referenceAudio=new Audio(),playToken=0,bookModule=null,bookLoading=false,pilotLessons=[];
+let referenceAudio=new Audio(),playToken=0,bookModule=null,bookLoading=false,pilotLessons=[],autoLex=null,refBlobURL=null;
 const CLIP_LIMIT=12,QUEUE_LIMIT=2,INFLIGHT_KEY='letz-drill-pilot-asr-inflight-v04';
 const clips=createPendingAudioStore(),jobs=new Map();
 let activeJob=null,restored=false,shownAttempt=null,viewGeneration=0,restorePromise,asrSwitching=false;
@@ -215,12 +218,14 @@ async function pump(){
  }catch(e){updateJob(j,{status:'failed',error:String(e.message||e)})}
  finally{activeJob=null;refreshShown(j.row);refreshJobs();void pump()}
 }
+function clearBlob(){if(refBlobURL){URL.revokeObjectURL(refBlobURL);refBlobURL=null}}
+function showWord(w){if(!autoLex)return;const d=lookup(w,autoLex,pilotLessons),p=$('auto-word-popup');p.replaceChildren();const close=document.createElement('button');close.textContent='إغلاق';close.onclick=()=>p.hidden=true;const title=document.createElement('strong');title.textContent=w;const q=document.createElement('p');q.textContent=(d.ar||'معنى عربي غير متاح')+(d.ipa?' · ['+d.ipa+']':'');const grammar=document.createElement('p');grammar.textContent=[d.pos,d.lemma].filter(Boolean).join(' · ');p.append(close,title,q,grammar);if(d.fr){const f=document.createElement('p');f.textContent='Français : '+d.fr;p.append(f)}if(d.verb){const v=document.createElement('p');v.dir='ltr';v.textContent='Infinitiv: '+d.lemma+' · Präsens (hien): '+d.verb[1]+(d.verb[2]?' · Präteritum: '+d.verb[2]:'')+' · Perfekt: '+d.verb[3];p.append(v)}if(d.id){const a=document.createElement('a');a.textContent='LOD — تفاصيل وتصريف';a.target='_blank';a.rel='noopener';a.href='https://lod.lu/en/entry/'+encodeURIComponent(d.id);p.append(a)}p.hidden=false}
 function render(){
   const l=current();if(!l)return;
-  clearRef();clearOwn();
+  clearRef();clearOwn();clearBlob();
   $('group').textContent=l.group;$('lesson-index').textContent='الجملة '+(index+1)+' من '+lessons.length;
   $('progress').style.width=((index+1)/lessons.length*100)+'%';
-  $('sentence').textContent=l.text;$('ipa').textContent='['+l.ipa+']';$('translation').textContent=l.ar;$('source').href=l.source;$('source').textContent=l.privateBook?'المصدر: INLL · تدريب شخصي':'المصدر: LOD';referenceAudio.src=l.audio;
+  $('sentence').textContent=l.text;$('auto-notice').hidden=!l.autoCard;$('auto-word-popup').hidden=true;if(l.autoCard){$('auto-notice').textContent='بطاقة محلية · '+l.translationKind+' · التوقيت آلي تقريبي؛ التقييم تجريبي.';$('sentence').replaceChildren();for(const w of l.text.split(/\s+/u)){const b=document.createElement('button');b.className='auto-word';b.textContent=w;b.onclick=()=>showWord(w);$('sentence').append(b,document.createTextNode(' '))}}$('ipa').textContent='['+l.ipa+']';$('translation').textContent=l.ar;$('source').href=l.source;$('source').textContent=l.privateBook?'المصدر: INLL · تدريب شخصي':'المصدر: LOD';referenceAudio.src=l.autoCard?'':l.audio;
   $('test-target').textContent=l.text;$('test-result').hidden=true;$('test-state').textContent='';$('asr-test-results').hidden=true;
   const h=saved.history[l.id]||[];showStoredAttempt(h.at(-1));stats();
   for(const b of document.querySelectorAll('.list-item'))b.classList.toggle('current',Number(b.dataset.index)===index);
@@ -234,8 +239,9 @@ $('listen').onclick=async()=>{
   $('own-audio').pause();clearRef();const token=playToken,count=Number($('repeat').value);let remaining=count;
   referenceAudio.playbackRate=Number($('speed').value);
   const l=current(),start=l.start||0,end=l.end;
+  if(l.autoCard&&!refBlobURL){const local=await getChapterAudio(l.trackId);if(token!==playToken)return;if(!local||local.hash!==l.hash){$('record-status').textContent='استورد أرشيف الفصل مجددًا لتشغيل الصوت المطابق لهذه البطاقة.';return}refBlobURL=URL.createObjectURL(local.blob);referenceAudio.src=refBlobURL;}
   const cycle=()=>{if(token!==playToken)return;if(--remaining>0){referenceAudio.currentTime=start;referenceAudio.play().catch(e=>{$('record-status').textContent='تعذر تشغيل الصوت: '+e.message;clearRef()})}else clearRef()};
-  if(start>0&&!Number.isFinite(referenceAudio.duration)){try{await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('تعذر تحميل بيانات التسجيل')),12000);referenceAudio.addEventListener('loadedmetadata',()=>{clearTimeout(timer);resolve()},{once:true});referenceAudio.addEventListener('error',()=>{clearTimeout(timer);reject(Error('تعذر تحميل التسجيل'))},{once:true});referenceAudio.load()})}catch(e){$('record-status').textContent=e.message;clearRef();return}}
+  if((start>0||l.autoCard)&&!Number.isFinite(referenceAudio.duration)){try{await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('تعذر تحميل بيانات التسجيل')),12000);referenceAudio.addEventListener('loadedmetadata',()=>{clearTimeout(timer);resolve()},{once:true});referenceAudio.addEventListener('error',()=>{clearTimeout(timer);reject(Error('تعذر تحميل التسجيل'))},{once:true});referenceAudio.load()})}catch(e){$('record-status').textContent=e.message;clearRef();return}}
   if(token!==playToken)return;referenceAudio.currentTime=start;referenceAudio.onended=cycle;referenceAudio.ontimeupdate=()=>{if(Number.isFinite(end)&&referenceAudio.currentTime>=end)cycle()};
   $('listen').textContent='⏹ أوقف الصوت';
   try{await referenceAudio.play()}catch(e){$('record-status').textContent='تعذر تشغيل الصوت: '+e.message;clearRef()}
@@ -447,12 +453,26 @@ $('run-test').onclick=async()=>{
   finally{busy=false;setControls();void pump()}
 };
 $('export-data').onclick=()=>{
-  const data={version:'0.5',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text}))};
+  const data={version:'0.6',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text}))};
   const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 
+function makeAutoLesson(c,lex){
+ if(typeof c.text!=='string'||typeof c.ipa!=='string'||!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start||c.end-c.start>20||c.end>c.seconds+.1||!/^auto-A1-0[0-9]{2}-[0-9]+$/.test(c.id)||!/^[a-f0-9]{64}$/.test(c.hash))throw Error('مقطع غير صالح للتقييم؛ راجع النص والتوقيت.');
+ const target=makeBookTarget(c.text,c.ipa,pilotLessons,lex.phones);
+ return {...c,target,group:'A1.1 — التسجيل '+String(c.n).padStart(2,'0'),privateBook:true,autoCard:true,source:'https://sdl.inll.lu/book-a1-2017-2018-2020-2021/kapitel-1/',audio:''}
+}
+function rebuildAuto(lex){const keep=lessons.filter(l=>!l.autoCard);let auto=[];for(const c of saved.bookAuto||[]){try{auto.push(makeAutoLesson(c,lex))}catch(e){console.warn('Invalid saved card',c.id)}}auto.sort((a,b)=>a.n-b.n||a.start-b.start);lessons=[...keep,...auto]}
 function buildLessonList(){const list=$('lesson-list');list.replaceChildren();let group='';lessons.forEach((l,i)=>{if(group!==l.group){group=l.group;const h=document.createElement('h3');h.className='list-group';h.textContent=group;list.append(h)}const b=document.createElement('button');b.className='list-item';b.dataset.index=i;b.textContent=(i+1)+'. '+l.text;b.onclick=()=>select(i);list.append(b)})}
 const bookCallbacks={
+ pilot(){return pilotLessons},
+ hasCard(id){return (saved.bookAuto||[]).some(c=>c.id===id)},
+ addCards(cards,lex){if(busy||recording||starting||preparing||!pilotLessons.length)throw Error('انتظر انتهاء التحليل');const previous=current()?.id;const next=[...(saved.bookAuto||[])];let count=0;for(const c of cards){if(next.some(x=>x.id===c.id))continue;makeAutoLesson(c,lex);next.push({...c,approved:true});count++}const old=saved.bookAuto;saved.bookAuto=next;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){saved.bookAuto=old;throw Error('تعذر حفظ البطاقات؛ قد تكون الذاكرة المحلية ممتلئة.')}autoLex=lex;rebuildAuto(lex);index=Math.max(0,lessons.findIndex(l=>l.id===previous));buildLessonList();render();return count},
+ beginBatch(){if(!this.canTranscribe()||loading)return false;busy=true;worker?.terminate();worker=null;ready=false;$('engine-state').textContent='IPA متوقف مؤقتًا لتحرير الذاكرة';setControls();return true},
+ batchReady(){return asrReady},
+ endBatch(){busy=false;setControls();void init()},
+ async timedTranscribe(blob,progress){if(!asrReady||!busy)throw Error('LuxASR غير جاهز');let marker;try{const samples=await pcm(await blob.arrayBuffer());const bounds=chunkBounds(samples);const out=[];for(let i=0;i<bounds.length;i++){progress(i+1,bounds.length);const [a,b]=bounds[i],part=samples.slice(a,b);if(part.length<800)continue;marker=markInflight('book-batch',asrModel);const v=await asrRequest('timed-transcribe',{samples:part.buffer},[part.buffer]);clearInflight(marker);marker=null;out.push(...normalizeSegments(v,a/16000,(b-a)/16000))}return out}finally{if(marker)clearInflight(marker)}},
+
  beginPdf(){if(busy||recording||starting||preparing||loading||asrLoading||asrSwitching||activeJob||queueCount()>0)return false;busy=true;stopASR('تحرير الذاكرة لاستخراج الكتاب');worker?.terminate();worker=null;ready=false;$('engine-state').textContent='تم تحرير الذاكرة لاستخراج الكتاب';$('asr-state').textContent='LuxASR متوقف مؤقتًا';setControls();return true},
  endPdf(){busy=false;setControls();void init()},
  canTranscribe(){return asrReady&&!busy&&!activeJob&&!queueCount()&&!recording&&!starting&&!preparing&&!asrLoading&&!asrSwitching},
@@ -466,7 +486,7 @@ restorePromise=(async()=>{
   try{
     const response=await fetch('./lessons.json');if(!response.ok)throw Error('lessons not found');
     pilotLessons=await response.json();if(!pilotLessons.length)throw Error('empty lessons');
-    const personal=Array.isArray(saved.bookLessons)?saved.bookLessons.filter(l=>l.privateBook&&l.target?.format==='pronunciada-target'&&typeof l.text==='string'&&l.audio?.startsWith('https://sdl.inll.lu/')):[];saved.bookLessons=personal;lessons=[...pilotLessons,...personal];
+    const personal=Array.isArray(saved.bookLessons)?saved.bookLessons.filter(l=>l.privateBook&&l.target?.format==='pronunciada-target'&&typeof l.text==='string'&&l.audio?.startsWith('https://sdl.inll.lu/')):[];saved.bookLessons=personal;lessons=[...pilotLessons,...personal];if(saved.bookAuto?.length){try{autoLex=await loadLexicon();rebuildAuto(autoLex)}catch(e){console.warn('Local cards unavailable',e)}}
     index=Math.max(0,Math.min(lessons.length-1,Number(saved.index)||0));buildLessonList();
     await restoreJobs();render();
   }catch(e){restored=true;setControls();$('sentence').textContent='تعذر تحميل الدروس';$('record-status').textContent=e.message}

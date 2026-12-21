@@ -1,4 +1,5 @@
 import {readOfficialPdf} from './book-import.mjs';
+import {setupAuto} from './book-auto-ui.mjs';
 const $=id=>document.getElementById(id);
 const KEY='letz-drill-book-a1-01-v05';
 const kindText={appendix:'نص في ملحق الكتاب',lesson:'نص مطبوع في الدرس',vocabulary:'تدريب مفردات / أبجدية',context:'نص ناقص أو أسماء مختلطة — راجع الصوت',audio:'صورة / صوت — يتطلب تفريغًا'};
@@ -6,17 +7,17 @@ const duration=s=>`${Math.floor(Math.round(s)/60)}:${String(Math.round(s)%60).pa
 export async function setupBook(callbacks){
  const response=await fetch('./a1-k1.json');if(!response.ok)throw Error('فهرس الفصل غير متاح');const cat=await response.json();
  let data={track:1,texts:{}};try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved?.texts)data={...data,...saved}}catch{}
- let t=cat.tracks[0],localFile=null,localUrl=null,locked=false;
+ let t=cat.tracks[0],localFile=null,localUrl=null,locked=false,auto=null;
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{$('book-status').textContent='لم يكفِ التخزين؛ احتفظ بالنص أو صدّره.'}};
  const active=()=>data.texts[t.id]||{text:'',source:'',reviewed:false};
  const storeText=(text,source,reviewed=false)=>{data.texts[t.id]={text,source,reviewed};save();updateStatus();};
  const player=$('book-player');
- function pause(){player.pause()}
+ function pause(){player.pause();auto?.pause()}
  function lock(v){locked=v;for(const id of ['book-pdf','book-audio-file','book-track','book-prev','book-next','book-transcribe','book-draft','book-reviewed','book-practice','book-suggest','book-export'])$(id).disabled=v; if(!v){$('book-prev').disabled=t.n===1;$('book-next').disabled=t.n===cat.tracks.length; $('book-transcribe').disabled=!localFile}}
  function updateStatus(){const a=active();$('book-text-state').textContent=a.source?(a.reviewed?'✓ راجعت النص على التسجيل':'مسودة: '+a.source):kindText[t.kind];$('book-count').textContent=Object.values(data.texts).filter(v=>v.reviewed).length+' من 32 نصًا راجعها المتعلم';$('book-reviewed').checked=!!a.reviewed;}
  const fill=()=>{$('book-draft').value=active().text;$('book-reviewed').checked=!!active().reviewed;updateStatus()};
  function resetLocal(){pause();if(localUrl)URL.revokeObjectURL(localUrl);localUrl=null;localFile=null;$('book-audio-file').value='';$('book-transcribe').disabled=true;}
- function select(n){if(locked)return;t=cat.tracks[n-1]||cat.tracks[0];data.track=t.n;save();resetLocal();$('book-track').value=String(t.n);$('book-topic').textContent=t.topic;$('book-identifier').textContent=t.id+' · '+duration(t.seconds);$('book-progress').style.width=t.n/32*100+'%';$('book-page').textContent='الدرس: ص. '+t.lessonPage;$('book-page').href=cat.bookUrl+'#page='+(t.lessonPage+1);$('book-appendix').hidden=!t.appendixPage;if(t.appendixPage){$('book-appendix').textContent='النص: ص. '+t.appendixPage;$('book-appendix').href=cat.bookUrl+'#page='+(t.appendixPage+1)}$('book-link').href=t.audio;player.src=t.audio;player.playbackRate=Number($('book-speed').value||1);$('book-phrase').value='';$('book-ipa').value='';$('book-ar').value='';$('book-start').value='0';$('book-end').value='';$('book-status').textContent='';fill();lock(false)}
+ function select(n){if(locked)return;t=cat.tracks[n-1]||cat.tracks[0];data.track=t.n;save();resetLocal();$('book-track').value=String(t.n);$('book-topic').textContent=t.topic;$('book-identifier').textContent=t.id+' · '+duration(t.seconds);$('book-progress').style.width=t.n/32*100+'%';$('book-page').textContent='الدرس: ص. '+t.lessonPage;$('book-page').href=cat.bookUrl+'#page='+(t.lessonPage+1);$('book-appendix').hidden=!t.appendixPage;if(t.appendixPage){$('book-appendix').textContent='النص: ص. '+t.appendixPage;$('book-appendix').href=cat.bookUrl+'#page='+(t.appendixPage+1)}$('book-link').href=t.audio;player.src=t.audio;player.playbackRate=Number($('book-speed').value||1);$('book-phrase').value='';$('book-ipa').value='';$('book-ar').value='';$('book-start').value='0';$('book-end').value='';$('book-status').textContent='';fill();lock(false);auto?.showTrack(t.n)}
  for(const track of cat.tracks){const o=document.createElement('option');o.value=String(track.n);o.textContent=String(track.n).padStart(2,'0')+' · '+track.topic;$('book-track').append(o)}
  $('book-pdf-link').href=cat.bookUrl;for(const m of cat.materials){const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.href=m.url;a.textContent=m.label==='Download Audio'?'تنزيل ملفات الفصل ZIP':m.label==='Léisungen (Léierbuch)'?'حلول التمارين':'مواد إضافية';$('book-materials').append(a)}
  $('book-track').onchange=()=>select(Number($('book-track').value));$('book-prev').onclick=()=>select(t.n-1);$('book-next').onclick=()=>select(t.n+1);$('book-speed').onchange=()=>{player.playbackRate=Number($('book-speed').value)};$('book-loop').onchange=()=>{player.loop=$('book-loop').checked};
@@ -29,6 +30,8 @@ export async function setupBook(callbacks){
  $('book-get-start').onclick=()=>{$('book-start').value=Number(player.currentTime||0).toFixed(2)};$('book-get-end').onclick=()=>{$('book-end').value=Number(player.currentTime||0).toFixed(2)};
  $('book-suggest').onclick=()=>{const str=callbacks.suggest($('book-phrase').value);if(str){$('book-ipa').value=str;$('book-status').textContent='اقتراح مبني على نطق الكلمات في الدروس السابقة؛ تحقق منه.'}else $('book-status').textContent='بعض الكلمات ليست في قاموس النسخة التجريبية؛ أدخل IPA الموثوق لكل كلمة بالترتيب.'};
  $('book-practice').onclick=()=>{if(!active().reviewed){$('book-status').textContent='راجع النص مع التسجيل أولًا وضع علامة تأكيد المراجعة.';return}try{const text=$('book-phrase').value.trim(),ipa=$('book-ipa').value.trim(),start=Number($('book-start').value),end=Number($('book-end').value);if(!text||!ipa)throw Error('أدخل جملة محددة ونطقها IPA.');if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>t.seconds+.1||end-start>20)throw Error('حدد بداية ونهاية صحيحتين للجملة (بحد أقصى 20 ثانية).');pause();callbacks.practice({text,ipa,ar:$('book-ar').value.trim(),start,end,track:t,source:cat.sectionUrl});$('book-status').textContent='أضيفت الجملة الخاصة إلى التدريب المحلي.'}catch(e){$('book-status').textContent=e.message}};
- $('book-export').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,chapter:'A1.1-1',texts:data.texts},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='A1.1-Chapter1-Private-Notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
- select(Math.max(1,Math.min(32,Number(data.track)||1)));return {pause};
+ $('book-export').onclick=()=>{const blob=new Blob([JSON.stringify({version:2,chapter:'A1.1-1',texts:data.texts,automation:auto?.snapshot()||null},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='A1.1-Chapter1-Private-Notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ select(Math.max(1,Math.min(32,Number(data.track)||1)));
+ auto=await setupAuto(cat,callbacks,{select,lock,getDraft:id=>data.texts[id]?.text||'',hasDrafts:()=>Object.values(data.texts).some(x=>x.text?.trim())});auto.showTrack(t.n);
+ return {pause};
 }

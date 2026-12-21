@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#122b38"><title>Lëtzebuergesch Drill – V0.5</title>
-<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=05">
+<meta name="theme-color" content="#122b38"><title>Lëtzebuergesch Drill – V0.6</title>
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=06">
 </head>
 <body>
-<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.5</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
+<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.6</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
 <main class="wrap">
 <nav aria-label="أقسام التطبيق"><button data-tab="practice" class="selected">التدريب</button><button data-tab="library">الدروس</button><button data-tab="book">A1.1</button><button data-tab="test">اختبار المحرك</button></nav>
 <section id="engine-panel" class="engine" aria-live="polite"><div><strong id="engine-state">تهيئة المحرك…</strong><small id="engine-detail">يمكن الاستماع خلال التحميل.</small></div><button id="load-engine" hidden>إعادة المحاولة</button></section>
@@ -20,7 +20,7 @@
 <section id="practice" class="tab">
 <div class="panel lesson"><div class="lesson-head"><div><small id="group"></small><strong id="lesson-index"></strong></div><div class="script-label">الصوت البشري الأصلي</div></div>
 <div class="progress"><div id="progress"></div></div>
-<h2 id="sentence" lang="lb" dir="ltr">…</h2><p id="ipa" dir="ltr" class="ipa"></p><p id="translation" class="translation"></p>
+<h2 id="sentence" lang="lb" dir="ltr">…</h2><p id="ipa" dir="ltr" class="ipa"></p><p id="translation" class="translation"></p><p id="auto-notice" class="note muted" hidden></p><div id="auto-word-popup" class="auto-word-popup" hidden></div>
 <div class="sound-line"><a id="source" target="_blank" rel="noopener noreferrer">المصدر: LOD</a><div class="controls"><label>السرعة <select id="speed"><option value="1">عادية</option><option value=".8">بطيئة</option><option value=".65">أبطأ</option></select></label><label>التكرار <select id="repeat"><option>1</option><option>2</option><option>3</option><option>5</option></select></label></div></div>
 </div>
 <div class="panel results" id="result-panel">
@@ -53,12 +53,12 @@
 <div class="lesson-head"><div><small>Schwätzt Dir Lëtzebuergesch? · الفصل الأول</small><h2>المستوى A1.1</h2></div><div class="script-label">32 تسجيلًا أصليًا</div></div>
 <p class="note">استماع من مصدر INLL الرسمي. الكتاب والنصوص التي تستوردها تبقى للاستخدام الشخصي على جهازك؛ لا تُرفع إلى GitHub.</p>
 <details class="book-details"><summary>الكتاب والمصادر والاستيراد الشخصي</summary><div class="book-links"><a id="book-pdf-link" target="_blank" rel="noopener">كتاب A1 الرسمي PDF</a><span id="book-materials"></span></div><label class="book-field">اختر نسخة الكتاب الرسمية (ديسمبر 2026) التي نزّلتها <input id="book-pdf" type="file" accept="application/pdf,.pdf"></label><small>يستخرج التطبيق مواضع النصوص محليًا، ويحتفظ بمسوداتك دون رفع الكتاب أو الكتابة إلى أي خادم.</small><button id="book-export">تصدير ملاحظاتي الخاصة</button></details>
-<p id="book-count" class="note muted" role="status">0 من 32 نصًا راجعها المتعلم</p><label class="book-field">التسجيل <select id="book-track"></select></label>
+<div class="auto-panel"><h3>إعداد الفصل تلقائيًا</h3><p class="note">اختر أرشيف ZIP الرسمي مرة واحدة. يحفظ التطبيق الأصوات الخاصة ويحلل التسجيلات الـ32 بالتتابع، مع إمكانية التوقف والاستئناف.</p><label class="book-field">أرشيف الفصل الأول (ZIP)<input id="auto-zip" type="file" accept=".zip,application/zip"></label><p id="auto-state" role="status" class="note"></p><div class="progress"><div id="auto-progress"></div></div><div class="row"><button id="auto-run" disabled>ابدأ الإعداد / استأنف</button><button id="auto-pause" disabled>توقف بعد التسجيل الحالي</button></div><p id="auto-summary" class="note"></p><button id="auto-approve" disabled>أضف جميع البطاقات المطابقة الجاهزة</button><details><summary>حالة كل تسجيل</summary><div id="auto-tracks"></div></details><p class="muted note">النص غير المطابق أو IPA الناقص أو التوقيت غير المؤكد يبقى للمراجعة؛ لا تُعطى درجة لبطاقة غير صالحة. المعاني العربية قاموسية عند غياب ترجمة كاملة.</p></div><p id="book-count" class="note muted" role="status">0 من 32 نصًا راجعها المتعلم</p><label class="book-field">التسجيل <select id="book-track"></select></label>
 <div class="progress"><div id="book-progress"></div></div><div class="lesson-head"><h2 id="book-topic"></h2><strong id="book-identifier" dir="ltr"></strong></div>
 <div class="book-links"><a id="book-page" target="_blank" rel="noopener">صفحة الدرس</a><a id="book-appendix" target="_blank" rel="noopener" hidden>صفحة النص</a><a id="book-link" target="_blank" rel="noopener">MP3 الأصلي</a></div>
 <audio id="book-player" controls preload="none"></audio><div class="controls"><label>السرعة <select id="book-speed"><option value="1">عادية</option><option value=".8">بطيئة</option><option value=".65">أبطأ</option></select></label><label><input id="book-loop" type="checkbox"> تكرار تلقائي</label></div>
 <label class="book-field">تسجيل محلي (اختياري، للتشغيل والتفريغ دون رفعه) <input id="book-audio-file" type="file" accept="audio/*,.mp3"></label><button id="book-transcribe" disabled>أنشئ مسودة تفريغ بـ LuxASR</button>
-<p id="book-status" class="note" role="status"></p><h3>النص الشخصي</h3><p id="book-text-state" class="note muted"></p><textarea id="book-draft" rows="8" dir="ltr" lang="lb" placeholder="يظهر النص المستخرج أو التفريغ الآلي هنا. يمكنك تصحيحه."></textarea><label class="book-check"><input id="book-reviewed" type="checkbox"> راجعت النص بالمقارنة مع الصوت الأصلي</label>
+<p id="book-status" class="note" role="status"></p><div id="auto-cards"></div><h3>النص الشخصي</h3><p id="book-text-state" class="note muted"></p><textarea id="book-draft" rows="8" dir="ltr" lang="lb" placeholder="يظهر النص المستخرج أو التفريغ الآلي هنا. يمكنك تصحيحه."></textarea><label class="book-check"><input id="book-reviewed" type="checkbox"> راجعت النص بالمقارنة مع الصوت الأصلي</label>
 <div class="row"><button id="book-prev">السابق</button><button id="book-next">التالي</button></div></div>
 <div class="panel book-panel"><h2>حوّل جملة مراجَعة إلى تدريب شخصي</h2><p class="note muted">حدد جملة قصيرة من التسجيل، وحدد بدايتها ونهايتها من المشغّل، ثم أدخل نطقها IPA. التقييم لا يعمل على النص الكامل غير المراجع.</p>
 <label class="book-field">الجملة <textarea id="book-phrase" rows="2" dir="ltr" lang="lb"></textarea></label><label class="book-field">IPA — نطق كل كلمة مفصول بفراغ <input id="book-ipa" dir="ltr" placeholder="mɔjən …"></label><button id="book-suggest">اقتراح IPA من الدروس السابقة إن أمكن</button><label class="book-field">الترجمة العربية (اختيارية) <textarea id="book-ar" rows="2"></textarea></label>
@@ -67,5 +67,5 @@
 <div class="panel"><h2>نتائج الاختبار المخبري</h2><div id="lab-results">تحميل النتائج…</div><div id="asr-lab-results"></div><p><a href="./asr-test-report.json" target="_blank" rel="noopener noreferrer">اختبار LuxASR بالتفصيل</a></p><p><a href="./test-report.json" target="_blank" rel="noopener noreferrer">النتائج المفصلة</a></p></div>
 <div class="panel"><h2>حفظ محاولات الجهاز</h2><p>تحفظ المؤشرات العددية محليًا. تحفظ التسجيلات غير المكتمل تحققها محليًا لإعادة المحاولة، وتحذف بعد نجاح التحقق. لا تُرسل أصوات الميكروفون إلى خادم.</p><button id="export-data">تصدير نتائج هذا الجهاز (JSON)</button><p id="storage-status" role="status"></p></div></section>
 <footer>التسجيلات: <a href="https://lod.lu" target="_blank" rel="noopener">LOD / Zenter fir d’Lëtzebuerger Sprooch</a> · IPA آلي تجريبي من <a href="https://engelmann.uni.lu/transcription/" target="_blank" rel="noopener">جامعة لوكسمبورغ</a> · Pronunciada 1.4.0 (IPA) · <a href="https://luxasr.uni.lu/" target="_blank" rel="noopener">LuxASR – جامعة لوكسمبورغ</a> (نموذج محلي مفتوح الأوزان)</footer>
-</main><script type="module" src="./app.mjs?v=05"></script>
+</main><script type="module" src="./app.mjs?v=06"></script>
 </body></html>

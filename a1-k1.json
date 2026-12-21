@@ -33,7 +33,11 @@
       "lessonPage": 9,
       "appendixPage": null,
       "kind": "audio",
-      "regions": []
+      "regions": [],
+      "zipBytes": 929167,
+      "zipSeconds": 58.07,
+      "sha256": "d06c70ab1cdd4905d6415d00c81684b1c0af2bf499f49c54518f27213d073d70",
+      "zipSha256": "d06c70ab1cdd4905d6415d00c81684b1c0af2bf499f49c54518f27213d073d70"
     },
     {
       "id": "A1-002",
@@ -54,7 +58,11 @@
           298,
           640
         ]
-      ]
+      ],
+      "zipBytes": 1078870,
+      "zipSeconds": 67.42,
+      "sha256": "c72a22f11ebb53b25f6129d3f9338632abf9b9db48ef7e3da75ecda968e20501",
+      "zipSha256": "1bec26ae491d3728586ea0e8422fd76221398e71bdcce059b5ab6cce72072a9a"
     },
     {
       "id": "A1-003",
@@ -82,7 +90,11 @@
           565,
           300
         ]
-      ]
+      ],
+      "zipBytes": 696064,
+      "zipSeconds": 43.5,
+      "sha256": "af0d01f03ef9bb3194ceb8b7a3f486692a5ae821d6a35e3af1addaa74e4d531f",
+      "zipSha256": "af0d01f03ef9bb3194ceb8b7a3f486692a5ae821d6a35e3af1addaa74e4d531f"
     },
     {
       "id": "A1-004",
@@ -103,7 +115,11 @@
           565,
           623
         ]
-      ]
+      ],
+      "zipBytes": 803233,
+      "zipSeconds": 50.2,
+      "sha256": "323168ee3572f9548953ae18aab5e41631ad123b2069ccb7d4801ddd3baf6ca7",
+      "zipSha256": "323168ee3572f9548953ae18aab5e41631ad123b2069ccb7d4801ddd3baf6ca7"
     },
     {
       "id": "A1-005",
@@ -124,7 +140,11 @@
           245,
           467
         ]
-      ]
+      ],
+      "zipBytes": 292408,
+      "zipSeconds": 18.27,
+      "sha256": "5ba2f7bc2f6fb8051b0e3d2cbdce91455ede6a92e245cf1c0e87c984620662bd",
+      "zipSha256": "5ba2f7bc2f6fb8051b0e3d2cbdce91455ede6a92e245cf1c0e87c984620662bd"
     },
     {
       "id": "A1-006",
@@ -145,7 +165,11 @@
           245,
           626
         ]
-      ]
+      ],
+      "zipBytes": 342031,
+      "zipSeconds": 21.37,
+      "sha256": "01bbd8b52aeca90ef4e94f579d556fc33856bb0ad70f3e9d930b6c8dd2656eb0",
+      "zipSha256": "01bbd8b52aeca90ef4e94f579d556fc33856bb0ad70f3e9d930b6c8dd2656eb0"
     },
     {
       "id": "A1-007",
@@ -166,7 +190,11 @@
           550,
           450
         ]
-      ]
+      ],
+      "zipBytes": 126025,
+      "zipSeconds": 7.87,
+      "sha256": "918bee8b4dfbf7b83c6e24781b1223ff9eb1633b2690bf6b1df1a588ef9e0233",
+      "zipSha256": "918bee8b4dfbf7b83c6e24781b1223ff9eb1633b2690bf6b1df1a588ef9e0233"
     },
     {
       "id": "A1-008",
@@ -187,7 +215,11 @@
           555,
           572
         ]
-      ]
+      ],
+      "zipBytes": 397909,
+      "zipSeconds": 24.86,
+      "sha256": "1e9d2a52786c6b481cab684aa8cad321a25f506c585255ae7ad79c9b90455d36",
+      "zipSha256": "1e9d2a52786c6b481cab684aa8cad321a25f506c585255ae7ad79c9b90455d36"
     },
     {
       "id": "A1-009",
@@ -208,7 +240,11 @@
           550,
           660
         ]
-      ]
+      ],
+      "zipBytes": 219433,
+      "zipSeconds": 13.71,
+      "sha256": "581e8b09b8fc4e53eb26f79e2fed7e731b2a10b818169ed4368935971ffdec59",
+      "zipSha256": "581e8b09b8fc4e53eb26f79e2fed7e731b2a10b818169ed4368935971ffdec59"
     },
     {
       "id": "A1-010",
@@ -229,7 +265,11 @@
           545,
           377
         ]
-      ]
+      ],
+      "zipBytes": 770707,
+      "zipSeconds": 48.16,
+      "sha256": "b11f26c51e984c56633278bde407d2cc82e1b16d87aede54ce012e0396611e7b",
+      "zipSha256": "b11f26c51e984c56633278bde407d2cc82e1b16d87aede54ce012e0396611e7b"
     },
     {
       "id": "A1-011",
@@ -250,7 +290,11 @@
           545,
           377
         ]
-      ]
+      ],
+      "zipBytes": 1416223,
+      "zipSeconds": 88.51,
+      "sha256": "bb5abb8f0f92c128df3c8cefb71e9f7773eca2738cb983b49d668861f9d46445",
+      "zipSha256": "55faa633e996bfff084d382642fd8d20d40ab7a322fa093a0c5b3b883cfe2a6b"
     },
     {
       "id": "A1-012",
@@ -278,7 +322,11 @@
           298,
           95
         ]
-      ]
+      ],
+      "zipBytes": 556786,
+      "zipSeconds": 34.79,
+      "sha256": "65f1e8065a2898544059d375da5bb137766cbdb92227a56b2fd10e72e2d017e4",
+      "zipSha256": "65f1e8065a2898544059d375da5bb137766cbdb92227a56b2fd10e72e2d017e4"
     },
     {
       "id": "A1-013",
@@ -299,7 +347,11 @@
           298,
           258
         ]
-      ]
+      ],
+      "zipBytes": 598903,
+      "zipSeconds": 37.43,
+      "sha256": "d6c9be8c084d16aa2c1e5ccf01de9c1248e3f59fc4f813cd0da7e0c263091b07",
+      "zipSha256": "d6c9be8c084d16aa2c1e5ccf01de9c1248e3f59fc4f813cd0da7e0c263091b07"
     },
     {
       "id": "A1-014",
@@ -320,7 +372,11 @@
           298,
           380
         ]
-      ]
+      ],
+      "zipBytes": 468799,
+      "zipSeconds": 29.29,
+      "sha256": "daf1c9e038eb0b78bf054605dddba581b4eae6c506838d747067578fa95fd60b",
+      "zipSha256": "daf1c9e038eb0b78bf054605dddba581b4eae6c506838d747067578fa95fd60b"
     },
     {
       "id": "A1-015",
@@ -341,7 +397,11 @@
           298,
           554
         ]
-      ]
+      ],
+      "zipBytes": 631429,
+      "zipSeconds": 39.46,
+      "sha256": "e345c1744b97d18961c9ecc08a01c1b299abbbe34c33044e2ab87d8872786aae",
+      "zipSha256": "e345c1744b97d18961c9ecc08a01c1b299abbbe34c33044e2ab87d8872786aae"
     },
     {
       "id": "A1-016",
@@ -354,7 +414,11 @@
       "lessonPage": 13,
       "appendixPage": null,
       "kind": "audio",
-      "regions": []
+      "regions": [],
+      "zipBytes": 399577,
+      "zipSeconds": 24.97,
+      "sha256": "78bcd7199acb7e00c75c4d705f897f0d1c1718b85e5c2b98d63cea426c72c40d",
+      "zipSha256": "78bcd7199acb7e00c75c4d705f897f0d1c1718b85e5c2b98d63cea426c72c40d"
     },
     {
       "id": "A1-017",
@@ -382,7 +446,11 @@
           565,
           200
         ]
-      ]
+      ],
+      "zipBytes": 1153930,
+      "zipSeconds": 72.11,
+      "sha256": "532f629b669d518b1b0c7253dd47eac4fa097ea26f6781934cf05b6b412f6efb",
+      "zipSha256": "f8d43cf3b62ee55bd8bb0456ed68e363580dc8cdc1c63b5963138525c1c1642f"
     },
     {
       "id": "A1-018",
@@ -403,7 +471,11 @@
           550,
           561
         ]
-      ]
+      ],
+      "zipBytes": 833674,
+      "zipSeconds": 52.1,
+      "sha256": "36597e223d9b0b755ec8b936f0f1e2a9a1c5f85f047fff52a2d6ed25c18e42b2",
+      "zipSha256": "36597e223d9b0b755ec8b936f0f1e2a9a1c5f85f047fff52a2d6ed25c18e42b2"
     },
     {
       "id": "A1-019",
@@ -424,7 +496,11 @@
           565,
           465
         ]
-      ]
+      ],
+      "zipBytes": 927499,
+      "zipSeconds": 57.96,
+      "sha256": "32726892caa6bbd39213d3f6982d948222cfc2e075892de9fa8e809a9128c575",
+      "zipSha256": "32726892caa6bbd39213d3f6982d948222cfc2e075892de9fa8e809a9128c575"
     },
     {
       "id": "A1-020",
@@ -445,7 +521,11 @@
           565,
           654
         ]
-      ]
+      ],
+      "zipBytes": 381229,
+      "zipSeconds": 23.82,
+      "sha256": "0341f97ba1f091244a73d371c7b99a76dc6860dde741e116a776daac78cbd3e7",
+      "zipSha256": "0341f97ba1f091244a73d371c7b99a76dc6860dde741e116a776daac78cbd3e7"
     },
     {
       "id": "A1-021",
@@ -466,7 +546,11 @@
           565,
           791
         ]
-      ]
+      ],
+      "zipBytes": 260716,
+      "zipSeconds": 16.29,
+      "sha256": "251303508761fa45c400b0e379391ca97e2c7831c41b93b151508422f7b91da8",
+      "zipSha256": "251303508761fa45c400b0e379391ca97e2c7831c41b93b151508422f7b91da8"
     },
     {
       "id": "A1-022",
@@ -487,7 +571,11 @@
           298,
           150
         ]
-      ]
+      ],
+      "zipBytes": 290740,
+      "zipSeconds": 18.17,
+      "sha256": "6dd75568e2d29c215e22d0ba7d1d5abe385382a189296a9acbcc3e69820ba7d2",
+      "zipSha256": "6dd75568e2d29c215e22d0ba7d1d5abe385382a189296a9acbcc3e69820ba7d2"
     },
     {
       "id": "A1-023",
@@ -508,7 +596,11 @@
           230,
           221
         ]
-      ]
+      ],
+      "zipBytes": 355375,
+      "zipSeconds": 22.21,
+      "sha256": "0c316001aa8497874127a274b6434a6f3c0cd833eff7623148be0b4eadfb9a95",
+      "zipSha256": "0c316001aa8497874127a274b6434a6f3c0cd833eff7623148be0b4eadfb9a95"
     },
     {
       "id": "A1-024",
@@ -529,7 +621,11 @@
           400,
           210
         ]
-      ]
+      ],
+      "zipBytes": 181486,
+      "zipSeconds": 11.34,
+      "sha256": "ea6b2b0f8b25957cbdcbb141a96e23dd0ef4c6882deb0ffbadb232647816a648",
+      "zipSha256": "ea6b2b0f8b25957cbdcbb141a96e23dd0ef4c6882deb0ffbadb232647816a648"
     },
     {
       "id": "A1-025",
@@ -550,7 +646,11 @@
           551,
           221
         ]
-      ]
+      ],
+      "zipBytes": 185239,
+      "zipSeconds": 11.57,
+      "sha256": "2a5c475b696d74ba8c4a85c39ff49815d696967902d17fc11555143e4d91d934",
+      "zipSha256": "2a5c475b696d74ba8c4a85c39ff49815d696967902d17fc11555143e4d91d934"
     },
     {
       "id": "A1-026",
@@ -571,7 +671,11 @@
           276,
           295
         ]
-      ]
+      ],
+      "zipBytes": 204421,
+      "zipSeconds": 12.77,
+      "sha256": "f61072cf4c9ba1e2e4268aa798efdd97cba8d2730c9e63206624df7a02990dc0",
+      "zipSha256": "f61072cf4c9ba1e2e4268aa798efdd97cba8d2730c9e63206624df7a02990dc0"
     },
     {
       "id": "A1-027",
@@ -592,7 +696,11 @@
           529,
           295
         ]
-      ]
+      ],
+      "zipBytes": 170227,
+      "zipSeconds": 10.63,
+      "sha256": "5a360528a3354cd5b8493a5b5eab534ced5b9a1b5732b7f8093be5aac509087d",
+      "zipSha256": "5a360528a3354cd5b8493a5b5eab534ced5b9a1b5732b7f8093be5aac509087d"
     },
     {
       "id": "A1-028",
@@ -613,7 +721,11 @@
           298,
           410
         ]
-      ]
+      ],
+      "zipBytes": 675631,
+      "zipSeconds": 42.22,
+      "sha256": "7fd3d8890297e9af03c48e18f48295331a8d75041ea21ce6800c17dae83f9776",
+      "zipSha256": "7fd3d8890297e9af03c48e18f48295331a8d75041ea21ce6800c17dae83f9776"
     },
     {
       "id": "A1-029",
@@ -634,7 +746,11 @@
           400,
           353
         ]
-      ]
+      ],
+      "zipBytes": 774043,
+      "zipSeconds": 48.37,
+      "sha256": "7a759213bf4da47ea1723b9e13c7f60983c8b824da15ca4e0132d555df8ea8dc",
+      "zipSha256": "7a759213bf4da47ea1723b9e13c7f60983c8b824da15ca4e0132d555df8ea8dc"
     },
     {
       "id": "A1-030",
@@ -655,7 +771,11 @@
           529,
           240
         ]
-      ]
+      ],
+      "zipBytes": 887884,
+      "zipSeconds": 55.49,
+      "sha256": "e8511890a2f06b144745fcca63d78b89c5b7c06191f86b73f2a7b45420854095",
+      "zipSha256": "e8511890a2f06b144745fcca63d78b89c5b7c06191f86b73f2a7b45420854095"
     },
     {
       "id": "A1-031",
@@ -676,7 +796,11 @@
           530,
           253
         ]
-      ]
+      ],
+      "zipBytes": 795310,
+      "zipSeconds": 49.7,
+      "sha256": "e96579f8af3de40f6142a82b3270f605aba174b0f5bc75472e23ae0d491de1ac",
+      "zipSha256": "e96579f8af3de40f6142a82b3270f605aba174b0f5bc75472e23ae0d491de1ac"
     },
     {
       "id": "A1-032",
@@ -697,7 +821,11 @@
           560,
           515
         ]
-      ]
+      ],
+      "zipBytes": 789055,
+      "zipSeconds": 49.31,
+      "sha256": "420231b4773c5935fa94845f28e655cbffa8ce3ba5fa442ff6c67e945406e368",
+      "zipSha256": "420231b4773c5935fa94845f28e655cbffa8ce3ba5fa442ff6c67e945406e368"
     }
   ]
 }

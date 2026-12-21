@@ -26,12 +26,12 @@ self.onmessage=async({data})=>{
    }
    initializing=false;
    postMessage({id,kind:'ready',model:repo});
-  }else if(data.kind==='transcribe'){
+  }else if(data.kind==='transcribe'||data.kind==='timed-transcribe'){
    if(!engine)throw Error('LuxASR is not ready');
    const a=new Float32Array(data.samples);
    // No expected sentence, no prompt or forced text passed into ASR.
-   const output=await engine(a,{language:'luxembourgish',task:'transcribe',max_new_tokens:64,do_sample:false,return_timestamps:false});
-   postMessage({id,kind:'result',text:String(output.text??'').trim()});
+   const output=await engine(a,{language:'luxembourgish',task:'transcribe',max_new_tokens:data.kind==='timed-transcribe'?128:64,do_sample:false,return_timestamps:data.kind==='timed-transcribe'});
+   postMessage({id,kind:'result',text:String(output.text??'').trim(),chunks:data.kind==='timed-transcribe'?output.chunks||[]:undefined});
   }
  }catch(e){initializing=false;postMessage({id,kind:'error',message:String(e.message||e)});}
 };
