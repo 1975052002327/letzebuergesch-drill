@@ -71,3 +71,12 @@ html:not(.admin-unlocked) [data-admin-only],html:not(.admin-unlocked) .discard-j
 .compare-card{padding:10px;border:1px solid var(--edge);border-radius:10px;overflow-wrap:anywhere;min-width:0}
 .compare-card p{font-size:.85rem}.compare-card .transcript{font-size:1rem}
 @media(max-width:450px){.compare-grid{grid-template-columns:1fr}}
+
+/* V0.15: return to the sentence or the counters without moving the fixed controls. */
+#sentence,#result-panel{scroll-margin-top:12px}
+.comparison-sections{display:grid;gap:12px;margin-top:12px}
+.compare-section{padding:10px;border:1px solid #446477;border-radius:12px;min-width:0}
+.compare-section h3{margin:0 0 6px;font-size:1rem;color:#9be7e0}
+.compare-section>.note{margin:0 0 10px}
+#recheck-other{border-color:#549c9c;background:#22515b}
+#compare-status:empty{display:none}

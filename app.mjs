@@ -24,6 +24,27 @@ const CLIP_LIMIT=12,QUEUE_LIMIT=2,INFLIGHT_KEY='letz-drill-pilot-asr-inflight-v0
 const clips=createPendingAudioStore(),jobs=new Map();
 let activeJob=null,restored=false,shownAttempt=null,viewGeneration=0,restorePromise,asrSwitching=false;
 let crashNote='',compareRunning=false,comparisonSample=null;
+const COMPARE_KEY='letz-drill-pilot-comparisons-v15';
+let comparisons=Object.create(null),comparisonSaveFailed=false;
+try{
+ const stored=JSON.parse(localStorage.getItem(COMPARE_KEY)||'null');
+ if(stored&&typeof stored==='object'&&!Array.isArray(stored))Object.assign(comparisons,stored);
+}catch{}
+function saveComparison(l,kind,result){
+ comparisons[l.id]={...comparisons[l.id],[kind]:result};
+ try{localStorage.setItem(COMPARE_KEY,JSON.stringify(comparisons));comparisonSaveFailed=false}
+ catch{comparisonSaveFailed=true}
+}
+const comparisonIdentity=l=>JSON.stringify([l.id,l.text,l.hash||l.audio,l.start??null,l.end??null,l.reviewV13?.ranges??null]);
+function ownComparisonAvailable(l=current()){
+ return !!(l&&comparisonSample?.lessonId===l.id&&comparisonSample.attemptId===shownAttempt);
+}
+function alternateReference(l=current()){
+ if(!ownComparisonAvailable(l))return null;
+ const row=(saved.history[l.id]||[]).find(x=>x.id===shownAttempt),v=row?.lexical;
+ return row&&!legacyAttempt(l,row)&&v?.status==='done'&&v.comparison&&['tiny','base','small'].includes(v.model)?v:null;
+}
+const alternateModel=v=>v?.model==='base'?'small':'base';
 try{
  const marker=JSON.parse(localStorage.getItem(INFLIGHT_KEY)||'null');
  if(marker?.model==='small'){
@@ -103,9 +124,12 @@ function recordUnavailable(l){return Boolean(!canRecordReference(l)||(!ready&&!m
 
 function setControls(){
   const blocked=busy||recording||starting||preparing;
-  const comparisonBlocked=!isAdmin()||blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!showWords(current());
-  $('compare-reference').disabled=comparisonBlocked||!!(current()?.privateBook&&!current()?.autoCard);
-  $('compare-own').disabled=comparisonBlocked||!comparisonSample||comparisonSample.lessonId!==current()?.id||comparisonSample.attemptId!==shownAttempt;
+  const comparisonBlocked=blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!showWords(current());
+  $('compare-reference').disabled=!isAdmin()||comparisonBlocked||!!(current()?.privateBook&&!current()?.autoCard);
+  $('compare-own').disabled=!isAdmin()||comparisonBlocked||!ownComparisonAvailable();
+  const prior=alternateReference();
+  $('recheck-other').disabled=comparisonBlocked||!prior;
+  $('recheck-other').textContent=prior?'تحقق من التسجيل نفسه باستخدام '+modelName(alternateModel(prior)):'تحقق بالمحرك الآخر';
   $('record').disabled=recordUnavailable(current());
   $('record').textContent=starting||preparing?'⏳ تهيئة…':recording?'⏹ أوقف التسجيل':manualMode(current())?'🎙 سجّل للمقارنة':invalidMode(current())?'مرجع غير صالح':current()?.asrOnly?'🎙 تحقق من الكلمات':'🎙 سجّل';
   $('native-test').disabled=!isAdmin()||blocked||!ready||!restored||!current()?.autoCard||invalidMode(current())||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0;
@@ -126,6 +150,11 @@ function setControls(){
 }
 function clearRef(){playToken++;referenceAudio.pause();referenceAudio.onended=null;referenceAudio.ontimeupdate=null;$('listen').textContent='🔊 استمع'}
 function clearOwn(){if(ownURL){$('own-audio').pause();$('own-audio').removeAttribute('src');$('own-audio').load();URL.revokeObjectURL(ownURL);ownURL=null}$('own-audio').hidden=true}
+function scrollToElement(id){
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ $(id).scrollIntoView({block:'start',behavior:reduced?'auto':'smooth'});
+}
+function scrollToSentence(){scrollToElement('sentence')}
 function showTab(name){if(name==='test'&&!isAdmin())return;if(busy||recording||starting||preparing)return;feedback.stopSound();clearRef();bookModule?.pause();if(name==='book'&&!bookModule&&!bookLoading){bookLoading=true;import('./book-study.mjs?v=13').then(m=>m.setupBook(bookCallbacks)).then(v=>{bookModule=v}).catch(e=>{$('book-status').textContent='تعذر تحميل الدرس: '+e.message}).finally(()=>{bookLoading=false})}for(const t of document.querySelectorAll('.tab'))t.hidden=t.id!==name;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('selected',b.dataset.tab===name);window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function displayResult(result,verification=null,keepGauge=false){
@@ -147,6 +176,7 @@ function displayResult(result,verification=null,keepGauge=false){
     lv.append(badge);
   }
   configureGauges(current(),result,verification,keepGauge);
+  renderComparisons();
   $('completeness').textContent=result?pct(result.completeness):'—';
   const w=$('words');w.replaceChildren();
   for(const [wordIndex,word] of (result?.words||[]).entries()){
@@ -221,7 +251,7 @@ function viewJob(id){
  const j=jobs.get(id);if(!j)return;
  const i=lessons.findIndex(x=>x.id===j.lessonId);if(i<0)return;
  index=i;render();showTab('practice');clearOwn();showStoredAttempt(j.row);
- $('result-panel').scrollIntoView({block:'start',behavior:'smooth'});
+ scrollToElement('result-panel');
 }
 async function discardJob(id){
  if(!isAdmin())return;
@@ -304,12 +334,13 @@ function render(){
   for(const b of document.querySelectorAll('.list-item'))b.classList.toggle('current',Number(b.dataset.index)===index);
   saved.index=index;persist();setControls();
 }
-function select(i){if(busy||recording||starting||i<0||i>=lessons.length)return;index=i;render();showTab('practice')}
+function select(i){if(busy||recording||starting||i<0||i>=lessons.length)return;index=i;render();showTab('practice');scrollToSentence()}
 $('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);
 $('listen').onclick=async()=>{
   if(invalidMode(current()))return;
   feedback.stopSound();
   if(!referenceAudio.paused){clearRef();return}
+  scrollToSentence();
   $('own-audio').pause();clearRef();const token=playToken,count=Number($('repeat').value);let remaining=count;
   referenceAudio.playbackRate=Number($('speed').value);
   const l=current(),start=l.autoCard?0:l.start||0,end=l.autoCard?undefined:l.end;
@@ -442,8 +473,7 @@ async function finishRecording(l,mime){
   clearRecordingTimers();const blob=new Blob(chunks,{type:mime||'audio/webm'});
   stream?.getTracks().forEach(t=>t.stop());stream=null;recording=false;preparing=false;busy=true;cueStatus('جاري التحليل…');setControls();
   try{
-    const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    $('result-panel').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+    scrollToElement('result-panel');
     if(!blob.size)throw Error('لم يُلتقط أي صوت');
     $('record-status').textContent='جاري تحليل التسجيل…';
     const raw=await pcm(await blob.arrayBuffer());
@@ -482,6 +512,7 @@ async function finishRecording(l,mime){
 $('record').onclick=async()=>{if(!canRecordReference(current()))return;
   if(recording){if(!preparing&&rec?.state==='recording'){if(context?.state==='suspended')context.resume().catch(()=>{});rec.stop()}return}
   if(recordUnavailable(current()))return;
+  scrollToSentence();
   clearRef();clearOwn();comparisonSample=null;resetComparison();shownAttempt=null;++viewGeneration;displayResult(null);starting=true;cueStatus('تهيئة الميكروفون…');setControls();const l=current();
   try{
     if([4,5].includes(l.reviewRevision)){const source=await getChapterAudio(l.trackId);if(!source||source.hash!==l.hash)throw Error('المرجع الصوتي المحلي غير مطابق؛ لم يبدأ التسجيل.');}
@@ -556,7 +587,7 @@ $('native-test').onclick=async()=>{
 };
 async function clip(l){const r=await fetch(l.audio);if(!r.ok)throw Error('التسجيل غير متاح');return pcm(await r.arrayBuffer())}
 function resetComparison(){
- $('compare-status').textContent='';$('compare-results').replaceChildren();$('compare-results').hidden=true;
+ $('compare-status').textContent='';
 }
 async function comparisonReference(l){
  if(l.autoCard){
@@ -575,26 +606,53 @@ async function switchForComparison(model){
  await initASR(model,true,true);
  return asrReady&&asrModel===model;
 }
-function showComparisonResult(v){
+function showComparisonResult(v,parent){
  const box=document.createElement('div');box.className='compare-card';
  const title=document.createElement('strong');title.dir='ltr';title.textContent='LuxASR '+modelName(v.model);
  const detail=document.createElement('p'),transcript=document.createElement('p');transcript.className='transcript';transcript.dir='ltr';
  const c=v.comparison;
- detail.textContent=c?c.matched+' من '+c.expectedWords+' كلمة · '+pct(wordRatio(v))+' — التعديلات: '+c.edits+' ؛ زمن التعرف: '+(v.elapsedMs/1000).toFixed(1)+' ثانية':(v.error||'تعذر التحقق');
+ detail.textContent=c?c.matched+' من '+c.expectedWords+' كلمة · '+pct(wordRatio(v))+' — التعديلات: '+c.edits+' ؛ زمن التعرف: '+(Number.isFinite(v.elapsedMs)?(v.elapsedMs/1000).toFixed(1)+' ثانية':'—'):(v.error||'تعذر التحقق');
  transcript.textContent=v.text||'';
  box.append(title,detail,transcript);
- if(c){const list=document.createElement('div');list.className='lex-words';for(const op of c.ops){const b=document.createElement('span');b.className='lex-word'+(op.type==='match'?'':' different');b.textContent=op.type==='match'?'✓ '+op.expected:op.type==='extra'?'+'+op.recognized:op.type==='missing'?op.expected+' (غير موجودة)':op.expected+' → '+op.recognized;list.append(b)}box.append(list)}
- $('compare-results').append(box);$('compare-results').hidden=false;
+ if(c){const list=document.createElement('div');list.className='lex-words';for(const op of c.ops||[]){const b=document.createElement('span');b.className='lex-word'+(op.type==='match'?'':' different');b.textContent=op.type==='match'?'✓ '+op.expected:op.type==='extra'?'+'+op.recognized:op.type==='missing'?op.expected+' (غير موجودة)':op.expected+' → '+op.recognized;list.append(b)}box.append(list)}
+ parent.append(box);
 }
-async function compareModels(own=false){
+function renderComparisons(){
+ const l=current();if(!l)return;
+ const entry=comparisons[l.id]||{};
+ const root=$('compare-results');root.replaceChildren();
+ for(const kind of ['native','own']){
+  const r=entry[kind];if(!r||!Array.isArray(r.results))continue;
+  const section=document.createElement('section');section.className='compare-section';section.id='comparison-'+kind;
+  const title=document.createElement('h3');title.textContent=kind==='native'?'الصوت البشري الأصلي':'تسجيل المتعلم';
+  const date=document.createElement('p');date.className='note muted';
+  const stamp=Date.parse(r.date);
+  const labels=[Number.isFinite(stamp)?new Date(stamp).toLocaleString('ar'):null,kind==='own'?(r.attemptId===shownAttempt?'المحاولة المعروضة':'مقارنة محفوظة لمحاولة سابقة'):null,r.reference!==comparisonIdentity(l)?'مرجع سابق — لا يقارن مباشرة بالمرجع الحالي':null,r.alternate?'إعادة تحقق مستقلة دون تغيير الدرجة':null].filter(Boolean);
+  date.textContent=labels.join(' · ');
+  const grid=document.createElement('div');grid.className='compare-grid';
+  for(const v of r.results)if(v&&typeof v==='object')showComparisonResult(v,grid);
+  section.append(title,date,grid);root.append(section);
+ }
+ root.hidden=!root.children.length;
+ $('compare-storage-note').hidden=!comparisonSaveFailed;
+}
+async function recheckOther(){
+ return compareModels(true,true);
+
+}
+async function compareModels(own=false,alternateOnly=false){
  const l=current();
- if(!isAdmin()||!showWords(l)||busy||recording||starting||preparing||!ready||!restored||!asrReady||asrLoading||asrSwitching||activeJob||queueCount()>0)return;
- if(own&&(!comparisonSample||comparisonSample.lessonId!==l.id||comparisonSample.attemptId!==shownAttempt))return;
- const initialModel=asrModel,order=initialModel==='small'?['small','base']:['base','small'];
+ if((!alternateOnly&&!isAdmin())||!showWords(l)||busy||recording||starting||preparing||!ready||!restored||!asrReady||asrLoading||asrSwitching||activeJob||queueCount()>0)return;
+ if(own&&!ownComparisonAvailable(l))return;
+ const prior=alternateOnly?alternateReference(l):null;
+ if(alternateOnly&&(!own||!prior))return;
+ const initialModel=asrModel,order=alternateOnly?[alternateModel(prior)]:initialModel==='small'?['small','base']:['base','small'];
+ if(alternateOnly&&order[0]==='small'&&!window.confirm('قد يحتاج Small تنزيلًا أوليًا يقارب 295 MB ويستغرق وقتًا أطول. إعادة التحقق لا تغيّر محاولتك أو نتيجتها المحفوظة. هل تتابع؟'))return;
+ const comparedAttempt=own?shownAttempt:null;
  clearRef();$('own-audio').pause();feedback.stopSound();resetComparison();
  busy=true;compareRunning=true;setControls();
  $('compare-status').textContent='تهيئة '+(own?'تسجيلك الأخير':'الصوت الأصلي')+' للمقارنة…';
- const results=[];
+ const results=prior?[prior]:[];
  let restoreOK=true, failure='';
  try{
   const samples=own?comparisonSample.samples:await comparisonReference(l);
@@ -603,7 +661,7 @@ async function compareModels(own=false){
    $('compare-status').textContent='اختبار '+modelName(model)+'… قد يستغرق تنزيل Small الأول عدة دقائق.';
    const loaded=await switchForComparison(model);
    const v=loaded?await verify(samples.slice(),l.text):{model,error:'تعذر تحميل النموذج؛ راجع حالة المحرك والذاكرة.'};
-   results.push(v);showComparisonResult(v);
+   results.push(v);
   }
  }catch(e){failure=e.message||String(e)}
  finally{
@@ -615,13 +673,20 @@ async function compareModels(own=false){
    $('asr-model').value=asrModel;$('asr-state').textContent='LuxASR — بانتظار التشغيل';$('asr-detail').textContent='تعذرت استعادة المحرك. اختر النموذج واضغط تشغيل.';
    $('load-asr').hidden=false;$('load-asr').textContent='تشغيل '+modelName(asrModel);
   }
-  compareRunning=false;busy=false;setControls();void pump();
   const ok=results.filter(v=>v.comparison).length;
-  $('compare-status').textContent=(failure?'تعذرت المقارنة: '+failure:ok===2?'انتهت المقارنة على الصوت نفسه ('+(own?'تسجيلك الأخير':'الصوت الأصلي')+').': 'اكتمل '+ok+' من اختبارين؛ راجع حالة المحركات.')+' لم تتغير محاولات التدريب أو العدادات.'+(restoreOK?'':' تعذرت استعادة المحرك السابق؛ يمكنك تشغيل Base يدويًا.');
+  // Never replace a complete saved comparison with an incomplete retry.
+  const kind=own?'own':'native',previous=comparisons[l.id]?.[kind];
+  if(ok===2||(!previous&&results.length)){
+   saveComparison(l,kind,{date:new Date().toISOString(),reference:comparisonIdentity(l),attemptId:comparedAttempt,alternate:alternateOnly,results});
+  }
+  renderComparisons();
+  compareRunning=false;busy=false;setControls();void pump();
+  $('compare-status').textContent=(failure?'تعذرت المقارنة: '+failure:ok===2?'انتهت المقارنة على الصوت نفسه ('+(own?'تسجيلك الأخير':'الصوت الأصلي')+').': 'اكتمل '+ok+' من اختبارين؛ راجع حالة المحركات.')+(ok<2&&previous?' تم الاحتفاظ بالمقارنة المحفوظة السابقة.':'')+' لم تتغير محاولات التدريب أو العدادات.'+(restoreOK?'':' تعذرت استعادة المحرك السابق؛ يمكنك تشغيل Base يدويًا.');
  }
 }
 $('compare-reference').onclick=()=>compareModels(false);
 $('compare-own').onclick=()=>compareModels(true);
+$('recheck-other').onclick=recheckOther;
 $('run-test').onclick=async()=>{
  if(!isAdmin())return;
   if(!ready||busy||asrLoading||asrSwitching||activeJob||queueCount()>0||current()?.privateBook)return;
@@ -649,7 +714,7 @@ $('run-test').onclick=async()=>{
 };
 $('export-data').onclick=()=>{
  if(!isAdmin())return;
-  const data={version:'0.14',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
+  const data={version:'0.15',modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
   const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 
