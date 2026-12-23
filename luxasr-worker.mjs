@@ -1,6 +1,6 @@
 import {env,pipeline} from './luxasr-runtime.mjs';
 let engine=null,initializing=false;
-const MODELS={base:{repo:'Valnivo-labs/whisper-base-lb-onnx',rev:'b42579ef4c55733d3c50c75d2c4f925165873403'},tiny:{repo:'Valnivo-labs/whisper-tiny-lb-onnx',rev:'fb450a1d19fdc015633e1efaf793bbd374abbf50'}};
+const MODELS={small:{repo:'Valnivo-labs/whisper-small-lb-onnx',rev:'894847b4dea63a335188f1ee414585a047cc03f6'},base:{repo:'Valnivo-labs/whisper-base-lb-onnx',rev:'b42579ef4c55733d3c50c75d2c4f925165873403'},tiny:{repo:'Valnivo-labs/whisper-tiny-lb-onnx',rev:'fb450a1d19fdc015633e1efaf793bbd374abbf50'}};
 env.allowLocalModels=false;
 env.useFS=false;
 env.useFSCache=false;

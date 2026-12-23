@@ -9,6 +9,7 @@ import {getChapterAudio} from './book-archive.mjs';
 import {loadLexicon,lookup} from './book-language.mjs';
 import {chunkBounds,normalizeSegments} from './book-auto-core.mjs';
 import {compareWords} from './word-check.mjs';
+import {jointSignals,signals} from './word-feedback.mjs?v=14';
 import {playReadyCue,stripCapturedCue,wavBlob} from './record-audio.mjs';
 const $=id=>document.getElementById(id);
 const KEY='letz-drill-pilot-v01';
@@ -16,15 +17,19 @@ let saved={index:0,history:{}};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object'&&v.history&&typeof v.history==='object')saved={...saved,...v}}catch{}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{$('storage-status').textContent='تعذر الحفظ المحلي؛ يمكنك تصدير النتائج قبل الإغلاق.'}}
 let lessons=[],index=0,worker,ready=false,loading=false,busy=false,recording=false,starting=false,seq=0,pending=new Map(),rec,stream,chunks=[],timer,context,ownURL;
-let asrModel=saved.asrModel==='base'?'base':'tiny',asrWorker,asrReady=false,asrLoading=false,asrSeq=0,asrPending=new Map(),preparing=false,readyTimer,cueTimer,startWatchdog;
+const normalizeModel=m=>['tiny','base','small'].includes(m)?m:'tiny';
+let asrModel=normalizeModel(saved.asrModel),asrWorker,asrReady=false,asrLoading=false,asrSeq=0,asrPending=new Map(),preparing=false,readyTimer,cueTimer,startWatchdog;
 let referenceAudio=new Audio(),playToken=0,bookModule=null,bookLoading=false,pilotLessons=[],autoLex=null,refBlobURL=null;
 const CLIP_LIMIT=12,QUEUE_LIMIT=2,INFLIGHT_KEY='letz-drill-pilot-asr-inflight-v04';
 const clips=createPendingAudioStore(),jobs=new Map();
 let activeJob=null,restored=false,shownAttempt=null,viewGeneration=0,restorePromise,asrSwitching=false;
-let crashNote='';
+let crashNote='',compareRunning=false,comparisonSample=null;
 try{
  const marker=JSON.parse(localStorage.getItem(INFLIGHT_KEY)||'null');
- if(marker?.model==='base'){
+ if(marker?.model==='small'){
+  asrModel='base';saved.asrModel='base';saved.asrPaused=true;
+  crashNote='توقف سابق أثناء تشغيل Small؛ تم اختيار Base وإيقاف التشغيل التلقائي لحماية الجهاز. اضغط تشغيل عند الاستعداد.';
+ }else if(marker?.model==='base'){
   asrModel='tiny';saved.asrModel='tiny';saved.asrPaused=false;
   crashNote='توقف سابق أثناء تشغيل Base؛ تم اختيار Tiny لحماية الجهاز.';
  }else if(marker?.model==='tiny'){
@@ -45,7 +50,7 @@ function markInflight(stage,model){
 function clearInflight(token){
  try{const x=JSON.parse(localStorage.getItem(INFLIGHT_KEY)||'null');if(x?.token===token)localStorage.removeItem(INFLIGHT_KEY)}catch{}
 }
-const modelName=model=>model==='base'?'Base':'Tiny';
+const modelName=model=>({tiny:'Tiny',base:'Base',small:'Small'})[model]||'—';
 const queueCount=()=>[...jobs.values()].filter(j=>['queued','running'].includes(j.row.lexical?.status)).length;
 const full=()=>queueCount()>=QUEUE_LIMIT||jobs.size>=CLIP_LIMIT;
 function attemptId(){return globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2)}
@@ -98,6 +103,9 @@ function recordUnavailable(l){return Boolean(!canRecordReference(l)||(!ready&&!m
 
 function setControls(){
   const blocked=busy||recording||starting||preparing;
+  const comparisonBlocked=!isAdmin()||blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!showWords(current());
+  $('compare-reference').disabled=comparisonBlocked||!!(current()?.privateBook&&!current()?.autoCard);
+  $('compare-own').disabled=comparisonBlocked||!comparisonSample||comparisonSample.lessonId!==current()?.id||comparisonSample.attemptId!==shownAttempt;
   $('record').disabled=recordUnavailable(current());
   $('record').textContent=starting||preparing?'⏳ تهيئة…':recording?'⏹ أوقف التسجيل':manualMode(current())?'🎙 سجّل للمقارنة':invalidMode(current())?'مرجع غير صالح':current()?.asrOnly?'🎙 تحقق من الكلمات':'🎙 سجّل';
   $('native-test').disabled=!isAdmin()||blocked||!ready||!restored||!current()?.autoCard||invalidMode(current())||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0;
@@ -130,9 +138,12 @@ function displayResult(result,verification=null,keepGauge=false){
 
   $('transcript').textContent=verification?.text||'';
   const lv=$('lex-words');lv.replaceChildren();
+  const joint=result&&current()?jointSignals(referenceTarget(current(),result),result.words,verification?.comparison):new Map();
+  $('joint-legend').hidden=!joint.size;
   for(const op of verification?.comparison?.ops||[]){
     const badge=document.createElement('span');badge.className='lex-word'+(op.type==='match'?'':' different');
     badge.textContent=op.type==='match'?'✓ '+op.expected:op.type==='substitution'?op.expected+' → '+op.recognized:op.type==='missing'?op.expected+' (غير متعرّف عليها)':'+'+op.recognized;
+    if(op.type!=='extra'&&joint.has(op.index)){const signal=joint.get(op.index);badge.className='lex-word joint-'+signal;badge.title=signals[signal].label;badge.setAttribute('aria-label',badge.textContent+' — '+signals[signal].label)}
     lv.append(badge);
   }
   configureGauges(current(),result,verification,keepGauge);
@@ -145,6 +156,7 @@ function displayResult(result,verification=null,keepGauge=false){
     const phones=document.createElement('div');phones.className='phones';
     for(const ph of word.phones||[]){const pill=document.createElement('span');pill.className='phone';pill.textContent=(ph.ipa??'')+' '+pct(ph.prob);phones.append(pill)}
     row.append(label,mark,phones);
+    if(joint.has(wordIndex)){const signal=joint.get(wordIndex);row.className+=' joint-row-'+signal;const note=document.createElement('p');note.className='joint-note joint-'+signal;note.dir='rtl';note.textContent=signals[signal].label;row.append(note)}
     const ref=old||current()?.reviewV13?.referenceChanged?null:current()?.audit?.native?.words?.[wordIndex];if(Number.isFinite(ref)){const native=document.createElement('p');native.className='asr-note';native.dir='rtl';native.textContent='مؤشر الكلمة نفسها في الصوت الأصلي: '+pct(ref)+' — للمقارنة فقط';row.append(native)}
     const diff=verification?.comparison?.ops.find(op=>op.index===wordIndex&&['substitution','missing'].includes(op.type));
     if(diff){const msg=document.createElement('p');msg.className='asr-note';msg.dir='rtl';msg.textContent=diff.type==='substitution'?'التعرّف الآلي سمع: '+diff.recognized:'التعرّف الآلي لم يجد هذه الكلمة';row.append(msg)}
@@ -278,6 +290,8 @@ function showWord(w){if(!autoLex)return;const d=lookup(w,autoLex,pilotLessons),l
 function render(){
   const l=current();if(!l)return;
   clearRef();clearOwn();clearBlob();
+  comparisonSample=null;resetComparison();
+  $('model-compare').open=false;
   $('group').textContent=l.group;$('lesson-index').textContent='الجملة '+(index+1)+' من '+lessons.length+(l.reviewV13?' · رقمها السابق '+l.reviewV13.number:'');
   $('progress').style.width=((index+1)/lessons.length*100)+'%';
   $('sentence').textContent=(l.text||'مقطع يحتاج مراجعة');$('auto-notice').hidden=!l.autoCard;$('auto-word-popup').hidden=true;if(l.autoCard){$('auto-notice').textContent='بطاقة محلية · '+l.translationKind+(l.autoCard&&![2,3,4,5].includes(l.reviewRevision)?' · استورد المراجعة الخاصة قبل التقييم':invalidMode(l)?' · مرجع غير صالح؛ البطاقة محفوظة بلا تسجيل أو تقييم':manualMode(l)?' · تسجيل ومقارنة سمعية دون درجة':l.ipaOnly?' · تقييم IPA تجريبي بعد فرز محلي؛ دون مطابقة الكلمات':l.asrOnly?' · تدريب الكلمات فقط (LuxASR) دون درجة IPA':l.listeningOnly?' · للاستماع فقط؛ النطق أو الحدود يحتاجان تحققًا':l.provisional?' · IPA مقترح غير محقق':'')+' · '+(l.localIPA?'اختُبر IPA محليًا وفعّله المتعلم؛ مؤشر تجريبي غير معاير.':l.reviewV13?.reason||l.reviewV11?.reason||l.timingNote||'التوقيت آلي تقريبي؛ التقييم تجريبي.');$('sentence').replaceChildren();for(const w of (l.text||'مقطع يحتاج مراجعة').split(/\s+/u)){const b=document.createElement('button');b.className='auto-word';b.textContent=w;b.onclick=()=>showWord(w);$('sentence').append(b,document.createTextNode(' '))}}$('ipa').textContent=l.ipa?(l.listeningOnly?'IPA مقترح: ':'')+'['+l.ipa+']':l.ipaDraft?'IPA جزئي: '+l.ipaDraft:'IPA غير محقق';$('translation').textContent=l.ar;$('source').href=l.source;$('source').textContent=l.privateBook?'المصدر: INLL · تدريب شخصي':'المصدر: LOD';referenceAudio.src=l.autoCard?'':l.audio;
@@ -311,7 +325,7 @@ function failed(error){ready=false;for(const p of pending.values())p.reject(erro
 function asrRequest(kind,extra={},transfer=[]){
  return new Promise((resolve,reject)=>{
   const id=++asrSeq;
-  const timeout=setTimeout(()=>{if(asrPending.has(id)){asrPending.delete(id);reject(Error('انتهت مهلة المحرك الثاني'));asrFail('انتهت مهلة المحرك الثاني')}},kind==='init'?300000:90000);
+  const timeout=setTimeout(()=>{if(asrPending.has(id)){asrPending.delete(id);reject(Error('انتهت مهلة المحرك الثاني'));asrFail('انتهت مهلة المحرك الثاني')}},kind==='init'?(asrModel==='small'?600000:300000):(asrModel==='small'?180000:90000));
   asrPending.set(id,{resolve,reject,timeout});
   try{asrWorker.postMessage({id,kind,...extra},transfer)}catch(e){clearTimeout(timeout);asrPending.delete(id);reject(e)}
  });
@@ -322,27 +336,28 @@ function stopASR(message){
  asrWorker?.terminate();asrWorker=null;
 }
 function asrFail(message){
- stopASR(message);asrLoading=false;saved.asrPaused=true;persist();
+ stopASR(message);asrLoading=false;
+ if(!compareRunning){saved.asrPaused=true;persist()}
  $('asr-state').textContent='LuxASR غير جاهز';
  $('asr-detail').textContent=message+' — تُحفظ محاولاتك لإعادة التحقق.';
  $('load-asr').hidden=false;$('load-asr').textContent='إعادة تشغيل '+modelName(asrModel);
- for(const j of jobs.values())if(j.row.lexical?.status==='queued')updateJob(j,{status:'failed',error:'المحرك غير جاهز؛ أعد التحقق من التسجيل.'});
+ if(!compareRunning)for(const j of jobs.values())if(j.row.lexical?.status==='queued')updateJob(j,{status:'failed',error:'المحرك غير جاهز؛ أعد التحقق من التسجيل.'});
  refreshJobs();
 }
-async function initASR(model=asrModel,manual=false){
- if(asrReady||asrLoading||asrSwitching||!ready||busy||recording||starting||preparing||activeJob)return;
+async function initASR(model=asrModel,manual=false,temporary=false){
+ if(asrReady||asrLoading||asrSwitching||!ready||(busy&&!(temporary&&compareRunning))||recording||starting||preparing||activeJob)return;
  if(saved.asrPaused&&!manual){
   $('asr-state').textContent='LuxASR — بانتظار التشغيل';
   $('asr-detail').textContent=crashNote||'لم يكتمل التشغيل السابق. اختر النموذج واضغط تشغيل.';
   $('load-asr').hidden=false;$('load-asr').textContent='تشغيل '+modelName(asrModel);setControls();return;
  }
- asrModel=model==='base'?'base':'tiny';saved.asrModel=asrModel;saved.asrPaused=false;persist();
+ asrModel=normalizeModel(model);if(!temporary){saved.asrModel=asrModel;saved.asrPaused=false;persist()}
  $('asr-model').value=asrModel;asrLoading=true;$('load-asr').hidden=true;setControls();
  $('asr-state').textContent='تحميل محرك LuxASR '+modelName(asrModel)+'…';
- $('asr-detail').textContent=(asrModel==='base'?'تحميل النموذج Base (106 MB تقريبًا)، مرة واحدة.':'تحميل النموذج Tiny (64 MB تقريبًا)، مرة واحدة.')+(crashNote?' '+crashNote:'');
+ $('asr-detail').textContent=('تحميل النموذج '+modelName(asrModel)+' ('+({tiny:64,base:106,small:295})[asrModel]+' MB تقريبًا)، مرة واحدة.')+(crashNote?' '+crashNote:'');
  const marker=markInflight('init',asrModel);
  try{
-  const instance=new Worker(new URL('./luxasr-worker.mjs',import.meta.url),{type:'module'});
+  const instance=new Worker(new URL('./luxasr-worker.mjs?v=14',import.meta.url),{type:'module'});
   asrWorker=instance;
   instance.onerror=()=>{if(asrWorker===instance)asrFail('تعذر تشغيل المحرك الثاني؛ قد تكون الذاكرة غير كافية')};
   instance.onmessage=({data})=>{
@@ -359,7 +374,7 @@ async function initASR(model=asrModel,manual=false){
   };
   await asrRequest('init',{model:asrModel});
   if(asrWorker!==instance)throw Error('توقف محرك LuxASR');
-  asrReady=true;saved.asrPaused=false;persist();
+  asrReady=true;if(!temporary){saved.asrPaused=false;persist()}
   $('asr-state').textContent='✓ LuxASR '+modelName(asrModel)+' جاهز';
   $('asr-detail').textContent='محرك مستقل للوكسمبورغية يعمل محليًا؛ التحقق تجريبي.';
  }catch(e){asrFail('تعذر تشغيل LuxASR: '+String(e.message).slice(0,120))}
@@ -368,7 +383,7 @@ async function initASR(model=asrModel,manual=false){
 async function changeModel(){
  if(!isAdmin()){$('asr-model').value=asrModel;return}
  if(busy||recording||starting||preparing||asrLoading||asrSwitching||activeJob||!ready){$('asr-model').value=asrModel;return}
- const model=$('asr-model').value==='base'?'base':'tiny';
+ const model=normalizeModel($('asr-model').value);
  if(model===asrModel){if(!asrReady)void initASR(model,true);return}
  asrSwitching=true;stopASR('تم تغيير النموذج');
  asrModel=model;saved.asrModel=model;saved.asrPaused=false;persist();setControls();
@@ -451,6 +466,7 @@ async function finishRecording(l,mime){
       displayResult(row,row.lexical,true);$('record-status').textContent=messageFor(row);
       await feedback.animate(row.prob,context,saved.feedbackSound!==false);return;
     }
+    comparisonSample={lessonId:l.id,attemptId:row.id,samples:second.slice()};
     const j={row,lessonId:l.id,target:l.text};jobs.set(row.id,j);
     shownAttempt=row.id;++viewGeneration;
     displayResult(row,row.lexical,true);
@@ -466,7 +482,7 @@ async function finishRecording(l,mime){
 $('record').onclick=async()=>{if(!canRecordReference(current()))return;
   if(recording){if(!preparing&&rec?.state==='recording'){if(context?.state==='suspended')context.resume().catch(()=>{});rec.stop()}return}
   if(recordUnavailable(current()))return;
-  clearRef();clearOwn();shownAttempt=null;++viewGeneration;displayResult(null);starting=true;cueStatus('تهيئة الميكروفون…');setControls();const l=current();
+  clearRef();clearOwn();comparisonSample=null;resetComparison();shownAttempt=null;++viewGeneration;displayResult(null);starting=true;cueStatus('تهيئة الميكروفون…');setControls();const l=current();
   try{
     if([4,5].includes(l.reviewRevision)){const source=await getChapterAudio(l.trackId);if(!source||source.hash!==l.hash)throw Error('المرجع الصوتي المحلي غير مطابق؛ لم يبدأ التسجيل.');}
     if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('التسجيل يتطلب Chrome حديثًا وصفحة HTTPS');
@@ -539,6 +555,73 @@ $('native-test').onclick=async()=>{
  finally{busy=false;setControls();void pump()}
 };
 async function clip(l){const r=await fetch(l.audio);if(!r.ok)throw Error('التسجيل غير متاح');return pcm(await r.arrayBuffer())}
+function resetComparison(){
+ $('compare-status').textContent='';$('compare-results').replaceChildren();$('compare-results').hidden=true;
+}
+async function comparisonReference(l){
+ if(l.autoCard){
+  const local=await getChapterAudio(l.trackId);
+  if(!local||local.hash!==l.hash)throw Error('الصوت المحلي المطابق غير متاح. تحقق من أرشيف الفصل.');
+  const blob=await makeClip(local.blob,l.start,l.end,l.reviewV13?.ranges);
+  return pcm(await blob.arrayBuffer());
+ }
+ if(l.privateBook)throw Error('المقارنة غير متاحة لهذا المقطع الخاص.');
+ return clip(l);
+}
+async function switchForComparison(model){
+ if(asrReady&&asrModel===model)return true;
+ stopASR('تبديل المحرك للاختبار');
+ await new Promise(resolve=>setTimeout(resolve,300));
+ await initASR(model,true,true);
+ return asrReady&&asrModel===model;
+}
+function showComparisonResult(v){
+ const box=document.createElement('div');box.className='compare-card';
+ const title=document.createElement('strong');title.dir='ltr';title.textContent='LuxASR '+modelName(v.model);
+ const detail=document.createElement('p'),transcript=document.createElement('p');transcript.className='transcript';transcript.dir='ltr';
+ const c=v.comparison;
+ detail.textContent=c?c.matched+' من '+c.expectedWords+' كلمة · '+pct(wordRatio(v))+' — التعديلات: '+c.edits+' ؛ زمن التعرف: '+(v.elapsedMs/1000).toFixed(1)+' ثانية':(v.error||'تعذر التحقق');
+ transcript.textContent=v.text||'';
+ box.append(title,detail,transcript);
+ if(c){const list=document.createElement('div');list.className='lex-words';for(const op of c.ops){const b=document.createElement('span');b.className='lex-word'+(op.type==='match'?'':' different');b.textContent=op.type==='match'?'✓ '+op.expected:op.type==='extra'?'+'+op.recognized:op.type==='missing'?op.expected+' (غير موجودة)':op.expected+' → '+op.recognized;list.append(b)}box.append(list)}
+ $('compare-results').append(box);$('compare-results').hidden=false;
+}
+async function compareModels(own=false){
+ const l=current();
+ if(!isAdmin()||!showWords(l)||busy||recording||starting||preparing||!ready||!restored||!asrReady||asrLoading||asrSwitching||activeJob||queueCount()>0)return;
+ if(own&&(!comparisonSample||comparisonSample.lessonId!==l.id||comparisonSample.attemptId!==shownAttempt))return;
+ const initialModel=asrModel,order=initialModel==='small'?['small','base']:['base','small'];
+ clearRef();$('own-audio').pause();feedback.stopSound();resetComparison();
+ busy=true;compareRunning=true;setControls();
+ $('compare-status').textContent='تهيئة '+(own?'تسجيلك الأخير':'الصوت الأصلي')+' للمقارنة…';
+ const results=[];
+ let restoreOK=true, failure='';
+ try{
+  const samples=own?comparisonSample.samples:await comparisonReference(l);
+  if(!samples||samples.length<800)throw Error('الصوت قصير جدًا أو غير متاح.');
+  for(const model of order){
+   $('compare-status').textContent='اختبار '+modelName(model)+'… قد يستغرق تنزيل Small الأول عدة دقائق.';
+   const loaded=await switchForComparison(model);
+   const v=loaded?await verify(samples.slice(),l.text):{model,error:'تعذر تحميل النموذج؛ راجع حالة المحرك والذاكرة.'};
+   results.push(v);showComparisonResult(v);
+  }
+ }catch(e){failure=e.message||String(e)}
+ finally{
+  $('compare-status').textContent='إعادة المحرك الذي كان مختارًا قبل الاختبار…';
+  try{restoreOK=await switchForComparison(initialModel)}catch{restoreOK=false}
+  if(!restoreOK){
+   stopASR('تعذر استعادة المحرك بعد المقارنة');asrModel=initialModel==='small'?'base':initialModel;
+   saved.asrModel=asrModel;saved.asrPaused=true;persist();
+   $('asr-model').value=asrModel;$('asr-state').textContent='LuxASR — بانتظار التشغيل';$('asr-detail').textContent='تعذرت استعادة المحرك. اختر النموذج واضغط تشغيل.';
+   $('load-asr').hidden=false;$('load-asr').textContent='تشغيل '+modelName(asrModel);
+  }
+  compareRunning=false;busy=false;setControls();void pump();
+  const ok=results.filter(v=>v.comparison).length;
+  $('compare-status').textContent=(failure?'تعذرت المقارنة: '+failure:ok===2?'انتهت المقارنة على الصوت نفسه ('+(own?'تسجيلك الأخير':'الصوت الأصلي')+').': 'اكتمل '+ok+' من اختبارين؛ راجع حالة المحركات.')+' لم تتغير محاولات التدريب أو العدادات.'+(restoreOK?'':' تعذرت استعادة المحرك السابق؛ يمكنك تشغيل Base يدويًا.');
+ }
+}
+$('compare-reference').onclick=()=>compareModels(false);
+$('compare-own').onclick=()=>compareModels(true);
 $('run-test').onclick=async()=>{
  if(!isAdmin())return;
   if(!ready||busy||asrLoading||asrSwitching||activeJob||queueCount()>0||current()?.privateBook)return;
@@ -566,7 +649,7 @@ $('run-test').onclick=async()=>{
 };
 $('export-data').onclick=()=>{
  if(!isAdmin())return;
-  const data={version:'0.13',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
+  const data={version:'0.14',language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
   const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 
