@@ -1,4 +1,5 @@
 import {tokens} from './word-check.mjs';
+import {validEquivalentOp} from './smart-language.mjs';
 // Display-only heuristic. Do not combine scores, change the ASR comparison,
 // or treat a disagreement as evidence of a learner's pronunciation mistake.
 export const signals={
@@ -33,7 +34,7 @@ function alignedOps(expected,comparison){
   if(op.type==='extra')continue;
   if(!Number.isInteger(op.index)||op.index<0||op.index>=expected.length||op.expected!==expected[op.index]||byIndex.has(op.index))return null;
   if(!['match','substitution','missing'].includes(op.type))return null;
-  if(op.type==='match'&&op.recognized!==op.expected)return null;
+  if(op.type==='match'&&op.recognized!==op.expected&&!validEquivalentOp(op,comparison,expected))return null;
   byIndex.set(op.index,op);
  }
  return byIndex.size===expected.length?byIndex:null;

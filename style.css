@@ -91,3 +91,6 @@ html:not(.admin-unlocked) [data-admin-only],html:not(.admin-unlocked) .discard-j
 .advance-banner{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:0 0 6px;padding:8px;background:#1d4940;border:1px solid #509f85;border-radius:12px;color:#b5f5d6;font-size:.84rem;text-align:right}
 .advance-banner span{flex:1;min-width:0}
 .advance-banner button{flex:none;padding:7px 10px;background:#234252;color:var(--text);font-size:.82rem;min-height:40px}
+
+.language-analysis{margin-top:12px;padding:12px;border:1px solid rgba(88,190,180,.35);border-radius:12px;background:rgba(15,55,66,.5)}.language-analysis strong{display:block;color:#9be2d7}.language-analysis p{margin:8px 0 0}.language-analysis[hidden],#original-track-player[hidden],#original-track-panel[hidden]{display:none!important}
+#original-track-player{width:100%;margin-top:8px}
