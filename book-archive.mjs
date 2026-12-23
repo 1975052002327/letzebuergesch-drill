@@ -5,7 +5,15 @@ async function db(){if(!opened)opened=new Promise((res,rej)=>{const r=indexedDB.
 async function tx(mode,act){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(STORE,mode),r=act(t.objectStore(STORE));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error||r.error);t.onabort=()=>rej(t.error||Error('تعذر الحفظ'))})}
 export async function getChapterAudio(id){try{return await tx('readonly',s=>s.get(id))||null}catch{return null}}
 export async function saveChapterAudio(id,record){return tx('readwrite',s=>s.put(record,id))}
-export async function listChapterAudio(){try{return (await tx('readonly',s=>s.getAllKeys())).filter(k=>!String(k).startsWith('A1-K2-'))}catch{return []}}
+// Never overwrite archived audio, including simultaneous imports from another tab.
+export async function saveChapterAudioIfAbsent(id,record){
+ const d=await db();return new Promise((resolve,reject)=>{
+  const t=d.transaction(STORE,'readwrite'),s=t.objectStore(STORE),r=s.get(id);let problem;
+  r.onsuccess=()=>{const old=r.result;if(!old)s.add(record,id);else if(old.hash!==record.hash||old.blob?.size!==record.blob?.size||old.seconds!==record.seconds){problem=Error('تعارض في الصوت المحلي؛ لم يُستبدل');t.abort()}};
+  t.oncomplete=()=>resolve();t.onabort=()=>reject(problem||t.error||Error('تعذر حفظ الصوت'));t.onerror=()=>reject(problem||t.error||r.error);
+ });
+}
+export async function listChapterAudio(){try{return (await tx('readonly',s=>s.getAllKeys())).filter(k=>!/^A1-K[23]-/.test(String(k)))}catch{return []}}
 const digest=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export async function verifyAudio(blob,t){if(![t.bytes,t.zipBytes].includes(blob.size))throw Error('حجم غير مطابق: '+t.file);const hash=await digest(await blob.arrayBuffer());if(![t.sha256,t.zipSha256].includes(hash))throw Error('بصمة الصوت غير مطابقة: '+t.file);return {blob,hash,seconds:hash===t.zipSha256?t.zipSeconds:t.seconds}}
 export async function unpackChapter(file,tracks,onProgress=()=>{},save=saveChapterAudio){
