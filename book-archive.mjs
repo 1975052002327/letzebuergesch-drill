@@ -5,11 +5,11 @@ async function db(){if(!opened)opened=new Promise((res,rej)=>{const r=indexedDB.
 async function tx(mode,act){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(STORE,mode),r=act(t.objectStore(STORE));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error||r.error);t.onabort=()=>rej(t.error||Error('تعذر الحفظ'))})}
 export async function getChapterAudio(id){try{return await tx('readonly',s=>s.get(id))||null}catch{return null}}
 export async function saveChapterAudio(id,record){return tx('readwrite',s=>s.put(record,id))}
-export async function listChapterAudio(){try{return await tx('readonly',s=>s.getAllKeys())}catch{return []}}
+export async function listChapterAudio(){try{return (await tx('readonly',s=>s.getAllKeys())).filter(k=>!String(k).startsWith('A1-K2-'))}catch{return []}}
 const digest=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export async function verifyAudio(blob,t){if(![t.bytes,t.zipBytes].includes(blob.size))throw Error('حجم غير مطابق: '+t.file);const hash=await digest(await blob.arrayBuffer());if(![t.sha256,t.zipSha256].includes(hash))throw Error('بصمة الصوت غير مطابقة: '+t.file);return {blob,hash,seconds:hash===t.zipSha256?t.zipSeconds:t.seconds}}
 export async function unpackChapter(file,tracks,onProgress=()=>{},save=saveChapterAudio){
- if(file.size>35*1024*1024)throw Error('اختر أرشيف الفصل الأول فقط (أقل من 35 MB)');
+ if(file.size>35*1024*1024)throw Error('اختر أرشيف الفصل الصحيح (أقل من 35 MB)');
  const a=await file.arrayBuffer(),v=new DataView(a),n=a.byteLength;
  const u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true);
  let e=-1;for(let i=n-22;i>=Math.max(0,n-65557);i--)if(u32(i)===0x06054b50&&i+22+u16(i+20)===n){e=i;break}
