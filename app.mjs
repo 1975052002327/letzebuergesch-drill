@@ -4,6 +4,7 @@ import {REVISION,stagePracticeV11,validateV11Card} from './book-review-v11.mjs';
 import {REVISION13,stagePracticeV13,validateV13Card,isLegacyReference,attemptReferenceText,screenSignature,passesLocalScreen,activeLocalIPA} from './book-review-v13.mjs';
 import {makeClip} from './book-clip.mjs?v=17.1';
 import {originalPlayback} from './original-playback.mjs';
+import {playbackLead} from './playback-lead.mjs';
 import {createScoreFeedback} from './score-feedback.mjs?v=13';
 import {createPendingAudioStore} from './pending-audio.mjs?v=04';
 import {makeBookTarget,suggestIPA} from './book-target.mjs';
@@ -37,9 +38,10 @@ $('original-track').onclick=async()=>{
  const l=current();if(!l?.autoCard)return;cancelAutoAdvance();clearRef();clearOriginalTrack();
  const token=originalTrackToken,out=$('original-track-status'),a=$('original-track-player');
  try{const local=await getChapterAudio(l.trackId);if(token!==originalTrackToken)return;if(!local||local.hash!==l.hash)throw Error('الصوت الأصلي غير متاح');
+  const pos=await playbackLead(l);if(token!==originalTrackToken)return;
   originalTrackURL=URL.createObjectURL(local.blob);a.hidden=false;
-  a.onloadedmetadata=()=>{if(token===originalTrackToken){if(Number.isFinite(a.duration))a.currentTime=Math.min(l.start,a.duration);a.play().catch(()=>{out.textContent='اضغط تشغيل في المشغّل.'})}};
-  a.src=originalTrackURL;out.textContent='ملف MP3 الأصلي الكامل. موضع البطاقة: '+l.start.toFixed(2)+' ثانية؛ لا يُستخدم هذا المشغّل في التقييم.';
+  a.onloadedmetadata=()=>{if(token===originalTrackToken){if(Number.isFinite(a.duration))a.currentTime=Math.min(pos,a.duration);a.play().catch(()=>{out.textContent='اضغط تشغيل في المشغّل.'})}};
+  a.src=originalTrackURL;out.textContent='ملف MP3 الأصلي الكامل. موضع البطاقة: '+pos.toFixed(2)+' ثانية؛ قبل بداية الصوت إن توفر صمت أصلي. لا يُستخدم هذا المشغّل في التقييم.';
   a.load();
  }catch(e){if(token===originalTrackToken)out.textContent=e.message}
 };
@@ -499,9 +501,9 @@ $('listen').onclick=async()=>{
   if(l.autoCard){
    try{
     if(!refBlobURL){const local=await getChapterAudio(l.trackId);if(token!==playToken)return;if(!local||local.hash!==l.hash)throw Error('الصوت المحلي المطابق للبطاقة غير متاح');refBlobURL=URL.createObjectURL(local.blob);referenceAudio.src=refBlobURL}
-    if(token!==playToken)return;
+    const playbackStart=await playbackLead(l);if(token!==playToken||document.hidden)return;
     $('listen').textContent='⏹ أوقف الصوت';
-    directPlayback=originalPlayback(referenceAudio,{start:l.start,end:l.end,ranges:l.reviewV13?.ranges,repeat:count,speed:Number($('speed').value),onDone:()=>{if(token===playToken)clearRef()},onError:e=>{if(token===playToken){$('record-status').textContent='تعذر تشغيل الصوت الأصلي: '+e.message;clearRef()}}});
+    directPlayback=originalPlayback(referenceAudio,{start:playbackStart,end:l.end,ranges:l.reviewV13?.ranges,repeat:count,speed:Number($('speed').value),onDone:()=>{if(token===playToken)clearRef()},onError:e=>{if(token===playToken){$('record-status').textContent='تعذر تشغيل الصوت الأصلي: '+e.message;clearRef()}}});
     directPlayback.start();
    }catch(e){if(token===playToken){$('record-status').textContent=e.message;clearRef()}}
    return;
@@ -885,7 +887,7 @@ $('run-test').onclick=async()=>{
 };
 $('export-data').onclick=()=>{
  if(!isAdmin())return;
-  const data={version:'0.17.1',autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...(l.chapter===2?{chapter:2,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
+  const data={version:'0.17.2',autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...(l.chapter===2?{chapter:2,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
   const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 

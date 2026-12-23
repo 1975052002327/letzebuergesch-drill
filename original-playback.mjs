@@ -8,10 +8,10 @@ export function originalPlayback(audio,{start,end,ranges,repeat=1,speed=1,onDone
        r.some(x=>!Number.isFinite(x))||r[0]<start||r[1]>end||r[1]<=r[0]||i>0&&r[0]<=spans[i-1][1])||
     !Number.isInteger(repeat)||repeat<1||repeat>5||!Number.isFinite(speed)||speed<=0)
   throw Error('حدود التشغيل غير صالحة');
- let active=false,serial=0,part=0,left=repeat,timer=null,metadataTimer=null,waiting=false;
+ let active=false,serial=0,part=0,left=repeat,timer=null,metadataTimer=null,seekTimer=null,waiting=false;
  function stop(){
-  active=false;serial++;waiting=false;clearTimeout(timer);clearTimeout(metadataTimer);
-  audio.pause();audio.onended=null;audio.ontimeupdate=null;audio.onloadedmetadata=null;audio.onerror=null;
+  active=false;serial++;waiting=false;clearTimeout(timer);clearTimeout(metadataTimer);clearTimeout(seekTimer);
+  audio.pause();audio.onended=null;audio.ontimeupdate=null;audio.onloadedmetadata=null;audio.onseeked=null;audio.onerror=null;
  }
  function fail(e){if(!active)return;stop();onError(e instanceof Error?e:Error('تعذر تشغيل التسجيل الأصلي'))}
  function finish(){if(!active)return;stop();onDone()}
@@ -38,11 +38,20 @@ export function originalPlayback(audio,{start,end,ranges,repeat=1,speed=1,onDone
   waiting=false;
   try{
    if(Number.isFinite(audio.duration)&&spans[part][0]>=audio.duration)throw Error('المقطع خارج التسجيل');
-   audio.currentTime=spans[part][0];
    audio.playbackRate=speed;
    audio.onended=()=>{if(active&&ticket===serial)advance()};
-   audio.ontimeupdate=()=>{if(active&&ticket===serial)watch()};
-   Promise.resolve(audio.play()).then(()=>{if(active&&ticket===serial)watch()}).catch(e=>{if(active&&ticket===serial)fail(e)});
+   audio.ontimeupdate=()=>{if(active&&ticket===serial&&!audio.paused)watch()};
+   const beginSound=()=>{
+    if(!active||ticket!==serial)return;
+    clearTimeout(seekTimer);audio.onseeked=null;
+    try{Promise.resolve(audio.play()).then(()=>{if(active&&ticket===serial)watch()}).catch(e=>{if(active&&ticket===serial)fail(e)})}catch(e){fail(e)}
+   };
+   audio.currentTime=spans[part][0];
+   if(audio.seeking){
+    // Avoid starting sound while the device is still seeking in the MP3.
+    audio.onseeked=beginSound;
+    seekTimer=setTimeout(()=>{if(active&&ticket===serial)fail(Error('لم يكتمل تحديد بداية المقطع'))},12000);
+   }else beginSound();
   }catch(e){fail(e)}
  }
  function begin(){
