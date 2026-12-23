@@ -15,8 +15,9 @@ export function validateK2Card(c,pilot,lex){
  return {id:c.id,n:c.n,seq:c.seq,chapter:2,text:c.text,ar:c.ar,ipa:c.ipa,glosses:[...c.glosses],start:c.start,end:c.end,hash:t.sha256,seconds:t.seconds,trackId:t.id,page:c.page,reviewRevision:5,reviewV13:{mode:'words',reason:'حدود المقطع مستخرجة من فترات الصمت؛ راجع الصوت الأصلي قبل الاعتماد.'},approved:true,listeningOnly:true,asrOnly:true,translationKind:'ترجمة عربية خاصة · دفعة للمراجعة السمعية'};
 }
 function ensureNonOverlap(cards){
- const sorted=[...cards].sort((a,b)=>a.n-b.n||a.start-b.start);
- for(let i=1;i<sorted.length;i++)if(sorted[i].n===sorted[i-1].n&&(sorted[i].start<sorted[i-1].end||sorted[i].seq<=sorted[i-1].seq))throw Error('مقاطع متداخلة أو أرقام غير مرتبة');
+ const identity=c=>c.trackId||String(c.chapter)+":"+String(c.n);
+ const sorted=[...cards].sort((a,b)=>identity(a).localeCompare(identity(b))||a.start-b.start);
+ for(let i=1;i<sorted.length;i++)if(identity(sorted[i])===identity(sorted[i-1])&&(sorted[i].start<sorted[i-1].end||sorted[i].seq<=sorted[i-1].seq))throw Error('مقاطع متداخلة أو أرقام غير مرتبة');
 }
 export function parseK2Pack(p,pilot,lex){
  if(p?.kind!=='letz-drill-private-chapter2'||p.version!==1||p.chapter!==2||!/^K2-B\d{2,3}$/.test(p.batch)||!Array.isArray(p.cards)||p.cards.length<1||p.cards.length>300)throw Error('اختر ملف دفعة الفصل الثاني الخاصة');
