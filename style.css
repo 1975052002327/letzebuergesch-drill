@@ -62,7 +62,7 @@ html:not(.admin-unlocked) [data-admin-only],html:not(.admin-unlocked) .discard-j
 .joint-weak{background:#552e39!important;border-color:#c66c7b!important;color:#ffd2d9!important}
 .joint-neutral{background:#283e4a!important;border-color:#6b8897!important;color:#dae8ef!important}
 .joint-legend{margin-top:16px;padding:12px;border:1px solid var(--edge);border-radius:12px;font-size:.81rem}
-.joint-legend>div{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.joint-legend>div,.joint-legend section>div{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .joint-legend span,.joint-note{border:1px solid;border-radius:8px;padding:4px 8px;font-size:.8rem}
 .joint-note{width:100%;margin:0;text-align:right}
 .joint-row-good> b{color:#b5f5d6}.joint-row-review>b{color:#ffe0a2}.joint-row-weak>b{color:#ffd2d9}.joint-row-neutral>b{color:#dae8ef}
@@ -80,3 +80,14 @@ html:not(.admin-unlocked) [data-admin-only],html:not(.admin-unlocked) .discard-j
 .compare-section>.note{margin:0 0 10px}
 #recheck-other{border-color:#549c9c;background:#22515b}
 #compare-status:empty{display:none}
+
+/* V0.16: compact and clearly labeled, display-only three-signal evidence. */
+#joint-comparison-note{color:#9be7e0;text-align:right}
+
+/* Optional advance — settings remain accessible, cancellation beside sticky controls. */
+.advance-settings{background:var(--panel);margin:0 0 14px}
+.advance-options{margin:8px 0}
+.advance-options label{flex-wrap:wrap}
+.advance-banner{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:0 0 6px;padding:8px;background:#1d4940;border:1px solid #509f85;border-radius:12px;color:#b5f5d6;font-size:.84rem;text-align:right}
+.advance-banner span{flex:1;min-width:0}
+.advance-banner button{flex:none;padding:7px 10px;background:#234252;color:var(--text);font-size:.82rem;min-height:40px}
