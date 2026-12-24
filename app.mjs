@@ -37,7 +37,7 @@ import {compareWords} from './word-check.mjs';
 import {compareSmart,languageHints,SMART_VERSION} from './smart-language.mjs';
 import {chapter2Proposal} from './chapter2-ipa.mjs';
 import {createIPAAuditor,auditLabel} from './ipa-audit-v43.mjs';
-import {upgradeIPAAuditor,prioritizeAudit,assertPriorityConsistency} from './ipa-context-v481.mjs';
+import {upgradeIPAAuditor,prioritizeAudit,assertPriorityConsistency,categoryLabels49,makeListeningQueue} from './ipa-context-v49.mjs';
 import {prepareAcousticSample,screenAcousticSample} from './ipa-acoustic-v44.mjs';
 import {prepareDiagnostic,runDiagnostic} from './ipa-diagnostic-v45.mjs';
 import {disagreement,disagreementText,BOUNDARY_CASES,boundaryWindows} from './ipa-review-v46.mjs';
@@ -55,6 +55,8 @@ let lessons=[],index=0,worker,ready=false,loading=false,busy=false,recording=fal
 const normalizeModel=m=>['tiny','base','small'].includes(m)?m:'tiny';
 let asrModel=normalizeModel(saved.asrModel),asrWorker,asrReady=false,asrLoading=false,asrSeq=0,asrPending=new Map(),preparing=false,readyTimer,cueTimer,startWatchdog;
 let boundaryAudio=null,boundaryPlayback=null,boundaryURL=null,boundaryToken=0,boundaryPending=false;
+let priorityAudio=null,priorityPlayback=null,priorityAudioURL=null,priorityToken=0,priorityPending=false,priorityStarted=false;
+let listeningQueue=[],listeningFiltered=[],listeningIndex=0,priorityNotes=new Map(),listeningLessons=new Map();
 let referenceAudio=new Audio(),playToken=0,bookModule=null,bookLoading=false,pilotLessons=[],autoLex=null,refBlobURL=null;
 const CLIP_LIMIT=12,QUEUE_LIMIT=2,INFLIGHT_KEY='letz-drill-pilot-asr-inflight-v04';
 const clips=createPendingAudioStore(),jobs=new Map();
@@ -62,7 +64,7 @@ let activeJob=null,restored=false,shownAttempt=null,viewGeneration=0,restoreProm
 let crashNote='',compareRunning=false,comparisonSample=null,k3Checking=false,k4Checking=false,k5Checking=false,k6Checking=false,k7Checking=false,k8Checking=false,k9Checking=false,k10Checking=false,k11Checking=false,k12Checking=false,k13Checking=false,k14Checking=false,k15Checking=false,k16Checking=false,k17Checking=false,k18Checking=false,k19Checking=false,k20Checking=false,k21Checking=false,k22Checking=false,k23Checking=false,k24Checking=false;
 let directPlayback=null,originalTrackURL=null,originalTrackToken=0,k6InterviewURL=null,k8FullURL=null,k9FullURL=null,k10FullURL=null,k11FullURL=null,k12FullURL=null,k13FullURL=null,k14FullURL=null,k15FullURL=null,k16FullURL=null,k17FullURL=null,k18FullURL=null,k19FullURL=null,k20FullURL=null,k21FullURL=null,k22FullURL=null,k23FullURL=null,k24FullURL=null;
 // The previous optional audio enhancement preference is deliberately ignored.
-function clearOriginalTrack(){clearBoundaryPlayback();originalTrackToken++;const b1wk56=$('k24-full-player');b1wk56.pause();b1wk56.removeAttribute('src');b1wk56.load();b1wk56.hidden=true;if(k24FullURL){URL.revokeObjectURL(k24FullURL);k24FullURL=null}const b1k6=$('k23-full-player');b1k6.pause();b1k6.removeAttribute('src');b1k6.load();b1k6.hidden=true;if(k23FullURL){URL.revokeObjectURL(k23FullURL);k23FullURL=null}const b1k5=$('k22-full-player');b1k5.pause();b1k5.removeAttribute('src');b1k5.load();b1k5.hidden=true;if(k22FullURL){URL.revokeObjectURL(k22FullURL);k22FullURL=null}const b1wk34=$('k21-full-player');b1wk34.pause();b1wk34.removeAttribute('src');b1wk34.load();b1wk34.hidden=true;if(k21FullURL){URL.revokeObjectURL(k21FullURL);k21FullURL=null}const b1k4=$('k20-full-player');b1k4.pause();b1k4.removeAttribute('src');b1k4.load();b1k4.hidden=true;if(k20FullURL){URL.revokeObjectURL(k20FullURL);k20FullURL=null}const b1wk12=$('k19-full-player');b1wk12.pause();b1wk12.removeAttribute('src');b1wk12.load();b1wk12.hidden=true;if(k19FullURL){URL.revokeObjectURL(k19FullURL);k19FullURL=null}const b1k3=$('k18-full-player');b1k3.pause();b1k3.removeAttribute('src');b1k3.load();b1k3.hidden=true;if(k18FullURL){URL.revokeObjectURL(k18FullURL);k18FullURL=null}const b1k2=$('k17-full-player');b1k2.pause();b1k2.removeAttribute('src');b1k2.load();b1k2.hidden=true;if(k17FullURL){URL.revokeObjectURL(k17FullURL);k17FullURL=null}const b1k1=$('k16-full-player');b1k1.pause();b1k1.removeAttribute('src');b1k1.load();b1k1.hidden=true;if(k16FullURL){URL.revokeObjectURL(k16FullURL);k16FullURL=null}const a2k8=$('k15-full-player');a2k8.pause();a2k8.removeAttribute('src');a2k8.load();a2k8.hidden=true;if(k15FullURL){URL.revokeObjectURL(k15FullURL);k15FullURL=null}const a2k7=$('k14-full-player');a2k7.pause();a2k7.removeAttribute('src');a2k7.load();a2k7.hidden=true;if(k14FullURL){URL.revokeObjectURL(k14FullURL);k14FullURL=null}const a2k6=$('k13-full-player');a2k6.pause();a2k6.removeAttribute('src');a2k6.load();a2k6.hidden=true;if(k13FullURL){URL.revokeObjectURL(k13FullURL);k13FullURL=null}const a2k5=$('k12-full-player');a2k5.pause();a2k5.removeAttribute('src');a2k5.load();a2k5.hidden=true;if(k12FullURL){URL.revokeObjectURL(k12FullURL);k12FullURL=null}const a2k4=$('k11-full-player');a2k4.pause();a2k4.removeAttribute('src');a2k4.load();a2k4.hidden=true;if(k11FullURL){URL.revokeObjectURL(k11FullURL);k11FullURL=null}const a2k3=$('k10-full-player');a2k3.pause();a2k3.removeAttribute('src');a2k3.load();a2k3.hidden=true;if(k10FullURL){URL.revokeObjectURL(k10FullURL);k10FullURL=null}const a2k2=$('k9-full-player');a2k2.pause();a2k2.removeAttribute('src');a2k2.load();a2k2.hidden=true;if(k9FullURL){URL.revokeObjectURL(k9FullURL);k9FullURL=null}const a2=$('k8-full-player');a2.pause();a2.removeAttribute('src');a2.load();a2.hidden=true;if(k8FullURL){URL.revokeObjectURL(k8FullURL);k8FullURL=null}const interview=$('k6-interview-player');interview.pause();interview.removeAttribute('src');interview.load();interview.hidden=true;if(k6InterviewURL){URL.revokeObjectURL(k6InterviewURL);k6InterviewURL=null}const a=$('original-track-player');a.pause();a.onloadedmetadata=null;a.removeAttribute('src');a.load();a.hidden=true;if(originalTrackURL){URL.revokeObjectURL(originalTrackURL);originalTrackURL=null}}
+function clearOriginalTrack(){clearPriorityAudio();clearBoundaryPlayback();originalTrackToken++;const b1wk56=$('k24-full-player');b1wk56.pause();b1wk56.removeAttribute('src');b1wk56.load();b1wk56.hidden=true;if(k24FullURL){URL.revokeObjectURL(k24FullURL);k24FullURL=null}const b1k6=$('k23-full-player');b1k6.pause();b1k6.removeAttribute('src');b1k6.load();b1k6.hidden=true;if(k23FullURL){URL.revokeObjectURL(k23FullURL);k23FullURL=null}const b1k5=$('k22-full-player');b1k5.pause();b1k5.removeAttribute('src');b1k5.load();b1k5.hidden=true;if(k22FullURL){URL.revokeObjectURL(k22FullURL);k22FullURL=null}const b1wk34=$('k21-full-player');b1wk34.pause();b1wk34.removeAttribute('src');b1wk34.load();b1wk34.hidden=true;if(k21FullURL){URL.revokeObjectURL(k21FullURL);k21FullURL=null}const b1k4=$('k20-full-player');b1k4.pause();b1k4.removeAttribute('src');b1k4.load();b1k4.hidden=true;if(k20FullURL){URL.revokeObjectURL(k20FullURL);k20FullURL=null}const b1wk12=$('k19-full-player');b1wk12.pause();b1wk12.removeAttribute('src');b1wk12.load();b1wk12.hidden=true;if(k19FullURL){URL.revokeObjectURL(k19FullURL);k19FullURL=null}const b1k3=$('k18-full-player');b1k3.pause();b1k3.removeAttribute('src');b1k3.load();b1k3.hidden=true;if(k18FullURL){URL.revokeObjectURL(k18FullURL);k18FullURL=null}const b1k2=$('k17-full-player');b1k2.pause();b1k2.removeAttribute('src');b1k2.load();b1k2.hidden=true;if(k17FullURL){URL.revokeObjectURL(k17FullURL);k17FullURL=null}const b1k1=$('k16-full-player');b1k1.pause();b1k1.removeAttribute('src');b1k1.load();b1k1.hidden=true;if(k16FullURL){URL.revokeObjectURL(k16FullURL);k16FullURL=null}const a2k8=$('k15-full-player');a2k8.pause();a2k8.removeAttribute('src');a2k8.load();a2k8.hidden=true;if(k15FullURL){URL.revokeObjectURL(k15FullURL);k15FullURL=null}const a2k7=$('k14-full-player');a2k7.pause();a2k7.removeAttribute('src');a2k7.load();a2k7.hidden=true;if(k14FullURL){URL.revokeObjectURL(k14FullURL);k14FullURL=null}const a2k6=$('k13-full-player');a2k6.pause();a2k6.removeAttribute('src');a2k6.load();a2k6.hidden=true;if(k13FullURL){URL.revokeObjectURL(k13FullURL);k13FullURL=null}const a2k5=$('k12-full-player');a2k5.pause();a2k5.removeAttribute('src');a2k5.load();a2k5.hidden=true;if(k12FullURL){URL.revokeObjectURL(k12FullURL);k12FullURL=null}const a2k4=$('k11-full-player');a2k4.pause();a2k4.removeAttribute('src');a2k4.load();a2k4.hidden=true;if(k11FullURL){URL.revokeObjectURL(k11FullURL);k11FullURL=null}const a2k3=$('k10-full-player');a2k3.pause();a2k3.removeAttribute('src');a2k3.load();a2k3.hidden=true;if(k10FullURL){URL.revokeObjectURL(k10FullURL);k10FullURL=null}const a2k2=$('k9-full-player');a2k2.pause();a2k2.removeAttribute('src');a2k2.load();a2k2.hidden=true;if(k9FullURL){URL.revokeObjectURL(k9FullURL);k9FullURL=null}const a2=$('k8-full-player');a2.pause();a2.removeAttribute('src');a2.load();a2.hidden=true;if(k8FullURL){URL.revokeObjectURL(k8FullURL);k8FullURL=null}const interview=$('k6-interview-player');interview.pause();interview.removeAttribute('src');interview.load();interview.hidden=true;if(k6InterviewURL){URL.revokeObjectURL(k6InterviewURL);k6InterviewURL=null}const a=$('original-track-player');a.pause();a.onloadedmetadata=null;a.removeAttribute('src');a.load();a.hidden=true;if(originalTrackURL){URL.revokeObjectURL(originalTrackURL);originalTrackURL=null}}
 $('original-track-player').addEventListener('play',()=>{cancelAutoAdvance();clearRef();$('own-audio').pause()});
 $('original-track').onclick=async()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
@@ -474,6 +476,7 @@ function setControls(){
   $('ipa-diagnostic-export').disabled=diagnosticRunning||!diagnosticReport?.rows.length||!isAdmin();
   renderBoundaryChoice();
   $('ipa-audit-export').disabled=blocked||!isAdmin()||!ipaPriorityReport;
+  setListeningControls();
   $('k2-import').disabled=!isAdmin()||blocked||!restored||asrLoading||loading||asrSwitching||!!activeJob||queueCount()>0;
   for(const id of ['k3-archive','k3-import','k3-refresh','k4-archive','k4-import','k4-refresh','k5-archive','k5-import','k5-refresh','k6-archive','k6-import','k6-refresh','k7-archive','k7-import','k7-refresh','k8-archive','k8-import','k8-refresh','k9-archive','k9-import','k9-refresh','k10-archive','k10-import','k10-refresh','k11-archive','k11-import','k11-refresh','k12-archive','k12-import','k12-refresh','k13-archive','k13-import','k13-refresh','k14-archive','k14-import','k14-refresh','k15-archive','k15-import','k15-refresh','k16-archive','k16-import','k16-refresh','k17-archive','k17-import','k17-refresh','k18-archive','k18-import','k18-refresh','k19-archive','k19-import','k19-refresh','k20-archive','k20-import','k20-refresh','k21-archive','k21-import','k21-refresh','k22-archive','k22-import','k22-refresh','k23-archive','k23-import','k23-refresh','k24-archive','k24-import','k24-refresh'])$(id).disabled=$('k2-import').disabled||k3Checking||k4Checking||k5Checking||k6Checking||k7Checking||k8Checking||k9Checking||k10Checking||k11Checking||k12Checking||k13Checking||k14Checking||k15Checking||k16Checking||k17Checking||k18Checking||k19Checking||k20Checking||k21Checking||k22Checking||k23Checking||k24Checking;
   const comparisonBlocked=blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!showWords(current());
@@ -501,8 +504,8 @@ function setControls(){
   const count=queueCount();
   $('queue-status').textContent=jobs.size>=CLIP_LIMIT?'بلغت قائمة التسجيلات المعلقة الحد الآمن؛ أعد التحقق أو احذف تسجيلًا معلقًا قبل تسجيل جديد.':count>=QUEUE_LIMIT?'يوجد تسجيلان في دور التحقق. يمكنك متابعة الاستماع والتنقل الآن؛ انتظر قبل تسجيل جديد.':count>0?'التحقق مستمر في الخلفية. يمكنك متابعة التدريب.':jobs.size?'توجد تسجيلات محفوظة لإعادة التحقق.':'';
 }
-function clearRef(){clearBoundaryPlayback();playToken++;const playback=directPlayback;directPlayback=null;playback?.stop();referenceAudio.pause();referenceAudio.onended=null;referenceAudio.ontimeupdate=null;$('listen').textContent='🔊 استمع'}
-document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&(directPlayback?.active||boundaryPlayback||boundaryPending))clearRef()});
+function clearRef(){clearPriorityAudio();clearBoundaryPlayback();playToken++;const playback=directPlayback;directPlayback=null;playback?.stop();referenceAudio.pause();referenceAudio.onended=null;referenceAudio.ontimeupdate=null;$('listen').textContent='🔊 استمع'}
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&(directPlayback?.active||boundaryPlayback||boundaryPending||priorityAudio||priorityPending))clearRef()});
 function clearOwn(){if(ownURL){$('own-audio').pause();$('own-audio').removeAttribute('src');$('own-audio').load();URL.revokeObjectURL(ownURL);ownURL=null}$('own-audio').hidden=true}
 function scrollToElement(id){
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -737,7 +740,7 @@ function getIPAAuditor(legacy=false){
  if(!ipaReviewCache||inputs.some((x,i)=>x!==ipaReviewCache.inputs[i])){
   const baseline=createIPAAuditor(autoLex,pilotLessons,[...(saved.bookAuto||[]),...(saved.chapterCards||[]),...(saved.bookLessons||[])]);
   ipaReviewCache={inputs,baseline,auditor:upgradeIPAAuditor(baseline,autoLex)};
-  ipaReviewReport=null;ipaReviewCursor=-1;ipaPriorityReport=null;$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';$('ipa-v48-status').textContent='';
+  ipaReviewReport=null;ipaReviewCursor=-1;ipaPriorityReport=null;resetListeningQueue();$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';$('ipa-v48-status').textContent='';$('ipa-v49-status').textContent='';
   $('ipa-audit-next').disabled=true;$('ipa-audit-status').textContent='أعد الفحص بعد تحديث البطاقات.';$('ipa-audit-terms').hidden=true;
  }
  return legacy?ipaReviewCache.baseline:ipaReviewCache.auditor;
@@ -876,12 +879,128 @@ function renderIPAAudit(l){
  // never the lesson's IPA field or scoring target.
  if(!l.ipa&&!l.ipaDraft&&a.n)$('ipa').textContent=(a.status==='unresolved'?'IPA لغوي جزئي: ':'IPA لغوي مقترح: ')+'['+a.draft+']';
  for(const w of a.words.filter(w=>w.status!=='nonword')){
-  const p=document.createElement('p');p.className='note';p.dir='auto';p.textContent=reviewLine(w);if(w.v48?.source){const a=document.createElement('a');a.textContent=' · مرجع V0.48';a.href=w.v48.source;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}$('ipa-audit-word-list').append(p);
+  const p=document.createElement('p');p.className='note';p.dir='auto';p.textContent=reviewLine(w);if(w.v49?.source||w.v48?.source){const a=document.createElement('a');a.textContent=w.v49?.source?' · مرجع V0.49':' · مرجع V0.48';a.href=w.v49?.source||w.v48.source;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}$('ipa-audit-word-list').append(p);
  }
 }
+// V0.49: local, read-only listening queue. Manual observations are kept in
+// memory for this session and exported separately from learner attempts.
+function listeningItem(){return listeningFiltered[listeningIndex]||null}
+function listeningSignature(o,l){return JSON.stringify([o.cardId,o.wordIndex,o.word,o.values,l?.hash||l?.audio,l?.start??null,l?.end??null,l?.reviewV13?.ranges??null])}
+function listeningNote(o){return o?priorityNotes.get(listeningSignature(o,listeningLessons.get(o.cardId))):null}
+function clearPriorityAudio(message=''){
+ const active=!!priorityAudio||priorityPending;
+ priorityToken++;priorityPending=false;priorityStarted=false;
+ priorityPlayback?.stop();priorityPlayback=null;
+ if(priorityAudio){priorityAudio.pause();priorityAudio.removeAttribute('src');priorityAudio.load();priorityAudio=null}
+ if(priorityAudioURL){URL.revokeObjectURL(priorityAudioURL);priorityAudioURL=null}
+ if(active&&message)$('ipa-listen-status').textContent=message;
+ if(active)$('ipa-listen-stop').disabled=true;
+}
+function resetListeningQueue(){
+ clearPriorityAudio();listeningQueue=[];listeningFiltered=[];listeningLessons=new Map();listeningIndex=0;
+ $('ipa-listen-panel').hidden=true;
+}
+function setListeningControls(){
+ const blocked=!isAdmin()||!restored||busy||recording||starting||preparing;
+ const item=listeningItem(),l=item&&listeningLessons.get(item.cardId);
+ $('ipa-listen-category').disabled=blocked||!listeningQueue.length;
+ $('ipa-listen-prev').disabled=blocked||listeningIndex===0;
+ $('ipa-listen-next').disabled=blocked||listeningIndex>=listeningFiltered.length-1;
+ $('ipa-listen-play').disabled=blocked||priorityPending||!l||invalidMode(l)||(!l.autoCard&&!l.audio);
+ $('ipa-listen-stop').disabled=!priorityAudio&&!priorityPending;
+ $('ipa-listen-open').disabled=blocked||!l;
+ $('ipa-listen-answer').disabled=blocked||!item;
+ $('ipa-listen-save').disabled=blocked||!item||!priorityStarted;
+}
+function showListeningItem(){
+ clearPriorityAudio();
+ const o=listeningItem(),l=o&&listeningLessons.get(o.cardId);
+ $('ipa-listen-position').textContent=o?'الموضع '+(listeningIndex+1)+' من '+listeningFiltered.length+' · '+(categoryLabels49[o.category]||'مراجعة')+' · الكلمة في '+o.affectedCards+' بطاقة':'لا توجد مواضع في هذه الفئة.';
+ $('ipa-listen-word').textContent=o?o.word+' · '+(o.values.length?o.values.join(' / '):'لا يوجد IPA مرجعي حاسم'):'';
+ $('ipa-listen-sentence').replaceChildren();
+ if(l)for(const [i,t] of l.text.trim().split(/\s+/u).entries()){
+  const b=document.createElement(i===o.wordIndex?'strong':'span');b.textContent=t+' ';
+  if(i===o.wordIndex)b.style.textDecoration='underline';$('ipa-listen-sentence').append(b);
+ }
+ $('ipa-listen-hint').textContent=o?[o.review49?.hint,o.reason].filter(Boolean).join(' · '):'';
+ $('ipa-listen-status').textContent=l&&invalidMode(l)?'المرجع مؤرشف بصفته غير صالح؛ لا يمكن إثبات النطق منه.':'استمع إلى الجملة؛ لا توجد حدود مستقلة للكلمة.';
+ const answer=$('ipa-listen-answer');answer.replaceChildren();
+ const add=(value,label)=>{const opt=document.createElement('option');opt.value=value;opt.textContent=label;answer.append(opt)};
+ add('','اختر ملاحظة بعد الاستماع');if(o)for(const [i,v] of o.values.entries())add('candidate-'+i,'سمعت ما أظنه مطابقًا لـ '+v);
+ add('different','سمعت نطقًا مختلفًا / لم يوجد بديل');add('unclear','غير واضح / الحدود غير مناسبة');
+ answer.value=listeningNote(o)?.choice||'';
+ $('ipa-listen-note-count').textContent='ملاحظات هذه الجلسة: '+listeningQueue.filter(x=>listeningNote(x)).length+' — صدّر التقرير قبل إغلاق التطبيق.';
+ setListeningControls();
+}
+function filterListeningQueue(){
+ const cat=$('ipa-listen-category').value||'all';
+ listeningFiltered=listeningQueue.filter(x=>cat==='all'||x.category===cat);
+ listeningIndex=0;showListeningItem();
+}
+function installListeningQueue(terms){
+ listeningQueue=makeListeningQueue(terms);listeningLessons=new Map(lessons.map(l=>[l.id,l]));
+ const category=$('ipa-listen-category'),used=new Map();
+ for(const x of listeningQueue)used.set(x.category,(used.get(x.category)||0)+1);
+ category.replaceChildren();
+ const add=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;category.append(o)};
+ add('all','جميع المواضع ('+listeningQueue.length+')');
+ for(const [k,n] of [...used.entries()].sort((a,b)=>b[1]-a[1]))add(k,(categoryLabels49[k]||k)+' ('+n+')');
+ category.value='all';$('ipa-listen-panel').hidden=!listeningQueue.length;filterListeningQueue();
+}
+async function playListeningOriginal(){
+ const o=listeningItem(),l=o&&listeningLessons.get(o.cardId);
+ if(!l||invalidMode(l)||!isAdmin()||!restored||busy||recording||starting||preparing)return;
+ cancelAutoAdvance();feedback.stopSound();clearRef();clearOriginalTrack();bookModule?.pause();$('own-audio').pause();
+ const token=++priorityToken,ticket=adminTicket();
+ priorityPending=true;$('ipa-listen-status').textContent='جارٍ قراءة المرجع الأصلي…';setListeningControls();
+ const failed=e=>{if(token===priorityToken){clearPriorityAudio('تعذر الاستماع: '+e.message);setListeningControls()}};
+ const ended=()=>{if(token===priorityToken){const heard=priorityStarted;clearPriorityAudio('انتهى الاستماع؛ يمكن تدوين ملاحظة دون تعديل النطق.');priorityStarted=heard;setListeningControls()}};
+ try{
+  let local=null;
+  if(l.autoCard){
+   local=await getChapterAudio(l.trackId);
+   if(token!==priorityToken)return;
+   requireAdmin(ticket);
+   if(!local||local.hash!==l.hash||!(local.blob instanceof Blob))throw Error('الأرشيف المطابق غير متاح؛ تحقق من أرشيف الفصل.');
+  }
+  if(token!==priorityToken)return;requireAdmin(ticket);
+  if(busy||recording||starting||preparing)throw Error('انتظر انتهاء المهمة الحالية.');
+  priorityAudio=new Audio();
+  if(local){priorityAudioURL=URL.createObjectURL(local.blob);priorityAudio.src=priorityAudioURL}
+  else {if(!l.audio)throw Error('الصوت المرجعي غير متاح');priorityAudio.src=l.audio}
+  const audio=priorityAudio;
+  // Only enable a listening observation after actual playback, not after loading
+  // a Blob or pressing a button. Pause/seek failures cannot mark a word heard.
+  audio.onplaying=()=>{if(token===priorityToken){priorityStarted=true;setListeningControls()}};
+  priorityPending=false;
+  if(l.autoCard||Number.isFinite(l.end)){
+   priorityPlayback=originalPlayback(audio,{start:l.start||0,end:l.end,ranges:l.reviewV13?.ranges,speed:1,repeat:1,onDone:ended,onError:failed});priorityPlayback.start();
+  }else{
+   audio.onended=ended;audio.onerror=()=>failed(Error('تعذر تشغيل التسجيل الأصلي'));audio.playbackRate=1;
+   await audio.play();
+  }
+  if(token===priorityToken){$('ipa-listen-status').textContent='الصوت الأصلي — حدود البطاقة المحفوظة، دون قص أو توسعة.';setListeningControls()}
+ }catch(e){failed(e)}
+}
+$('ipa-listen-category').onchange=()=>{if(isAdmin())filterListeningQueue()};
+$('ipa-listen-prev').onclick=()=>{if(isAdmin()&&!busy&&!recording&&!starting&&!preparing&&listeningIndex>0){listeningIndex--;showListeningItem()}};
+$('ipa-listen-next').onclick=()=>{if(isAdmin()&&!busy&&!recording&&!starting&&!preparing&&listeningIndex<listeningFiltered.length-1){listeningIndex++;showListeningItem()}};
+$('ipa-listen-play').onclick=playListeningOriginal;
+$('ipa-listen-stop').onclick=()=>{const heard=priorityStarted;clearPriorityAudio('توقف الاستماع.');priorityStarted=heard;setListeningControls()};
+$('ipa-listen-open').onclick=()=>{if(!isAdmin()||busy||recording||starting||preparing)return;const o=listeningItem(),i=o?lessons.findIndex(l=>l.id===o.cardId):-1;if(i>=0){select(i);$('ipa-audit-details').open=true}};
+$('ipa-listen-save').onclick=()=>{
+ if(!isAdmin()||busy||recording||starting||preparing||!priorityStarted)return;
+ const o=listeningItem(),l=o&&listeningLessons.get(o.cardId),choice=$('ipa-listen-answer').value;
+ if(!o||!l||!choice)return;
+ const i=/^candidate-(\d+)$/u.exec(choice),candidate=i?o.values[Number(i[1])]:null;
+ if(i&&!candidate||!i&&!['different','unclear'].includes(choice))return;
+ priorityNotes.set(listeningSignature(o,l),{cardId:o.cardId,wordIndex:o.wordIndex,word:o.word,category:o.category,choice,candidate,kind:'manual-listening-observation',date:new Date().toISOString()});
+ $('ipa-listen-note-count').textContent='ملاحظات هذه الجلسة: '+listeningQueue.filter(x=>listeningNote(x)).length+' — صدّر التقرير قبل إغلاق التطبيق.';
+ $('ipa-listen-status').textContent='سُجلت الملاحظة في هذه الجلسة فقط؛ لم تُعدّل البطاقة أو IPA أو النتيجة.';
+};
 $('ipa-audit-run').onclick=async()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
- const out=$('ipa-audit-status');out.textContent='جارٍ فحص البطاقات…';$('ipa-audit-run').disabled=true;ipaPriorityReport=null;$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';$('ipa-v48-status').textContent='';
+ resetListeningQueue();const out=$('ipa-audit-status');out.textContent='جارٍ فحص البطاقات…';$('ipa-audit-run').disabled=true;ipaPriorityReport=null;$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';$('ipa-v48-status').textContent='';$('ipa-v49-status').textContent='';
  try{
   if(!autoLex)autoLex=await loadLexicon();
   if(!isAdmin())return;
@@ -892,8 +1011,10 @@ $('ipa-audit-run').onclick=async()=>{
   const terms=$('ipa-audit-term-list');terms.replaceChildren();
   const priorities=prioritizeAudit(lessons,auditor,a);
   assertPriorityConsistency(a,priorities);
-  ipaPriorityReport={kind:'letz-drill-ipa-priority-v481',date:new Date().toISOString(),summary:{total:a.total,dictionary:a.dictionary,tentative:a.tentative,unresolved:a.unresolved,words:a.words,ambiguous:a.ambiguous,missing:a.missing,emptyUnresolvedCards:a.emptyUnresolvedCards,v48:a.v48},terms:priorities};
-  $('ipa-v48-status').textContent='V0.48.1 — الملخص والقائمة متطابقان. '+a.v48.proposals+' موضعًا باقتراحات سياقية جديدة في '+a.v48.proposalCards+' بطاقة. '+a.v48.annotated+' موضعًا في '+a.v48.annotatedCards+' بطاقة مع توضيح سبب الحاجة إلى السماع؛ لا تُعتمد اقتراحات IPA تلقائيًا.';
+  ipaPriorityReport={kind:'letz-drill-ipa-priority-v49',date:new Date().toISOString(),summary:{total:a.total,dictionary:a.dictionary,tentative:a.tentative,unresolved:a.unresolved,words:a.words,ambiguous:a.ambiguous,missing:a.missing,emptyUnresolvedCards:a.emptyUnresolvedCards,v48:a.v48,v49:a.v49},terms:priorities};
+  $('ipa-v48-status').textContent='V0.48 — الملخص والقائمة متطابقان. '+a.v48.proposals+' موضعًا باقتراحات سياقية جديدة في '+a.v48.proposalCards+' بطاقة. '+a.v48.annotated+' موضعًا في '+a.v48.annotatedCards+' بطاقة مع توضيح سبب الحاجة إلى السماع؛ لا تُعتمد اقتراحات IPA تلقائيًا.';
+  $('ipa-v49-status').textContent='V0.49: '+a.v49.proposals+' اقتراحًا معجميًا سياقيًا جديدًا في '+a.v49.proposalCards+' بطاقة؛ '+a.v49.remaining+' موضعًا للاستماع أو مراجعة مرجع، موزعة حسب الفئات. ليست نتيجة تحقق سمعي.';
+  installListeningQueue(priorities);
   $('ipa-priority-status').textContent=priorities.length+' كلمة مكتوبة مختلفة تحتاج مراجعة · '+(a.ambiguous+a.missing)+' موضعًا. ترتيب الأولوية بحسب عدد البطاقات المتأثرة، لا بحسب صحة النطق.';
   for(const w of priorities.slice(0,30)){
    const section=document.createElement('div');section.className='reference-audit';
@@ -907,14 +1028,14 @@ $('ipa-audit-run').onclick=async()=>{
   }
   $('ipa-audit-terms').hidden=!priorities.length;
   renderIPAAudit(current());
- }catch(e){ipaPriorityReport=null;ipaReviewReport=null;$('ipa-audit-next').disabled=true;out.textContent='تعذر الفحص: '+e.message}
+ }catch(e){ipaPriorityReport=null;ipaReviewReport=null;resetListeningQueue();$('ipa-v49-status').textContent='';$('ipa-audit-next').disabled=true;out.textContent='تعذر الفحص: '+e.message}
  finally{$('ipa-audit-run').disabled=false;setControls()}
 };
 $('ipa-audit-export').onclick=()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
  getIPAAuditor();if(!ipaPriorityReport)return;
- const url=URL.createObjectURL(new Blob([JSON.stringify(ipaPriorityReport,null,2)],{type:'application/json'}));
- const a=document.createElement('a');a.href=url;a.download='Letz-Drill-IPA-Priority-V0481.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ const url=URL.createObjectURL(new Blob([JSON.stringify({...ipaPriorityReport,observations:listeningQueue.map(listeningNote).filter(Boolean)},null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='Letz-Drill-IPA-Priority-V049.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };
 $('ipa-audit-next').onclick=()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
