@@ -14,7 +14,7 @@ const pieces={
  'honnertdausend':['honnert','dausend']
 };
 export function chapter2Proposal(c,lex,pilot){
- if(![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].includes(c.chapter)||c.ipa||!lex)return c;
+ if(![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(c.chapter)||c.ipa||!lex)return c;
  const words=c.text.split(/\s+/u),items=words.map(w=>{
   const direct=lookup(w,lex,pilot).ipa;if(direct)return direct;
   const parts=pieces[key(w)];if(!parts)return null;
