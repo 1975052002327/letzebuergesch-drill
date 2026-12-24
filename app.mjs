@@ -1,3 +1,4 @@
+import {K23_TRACKS,validateK23Card,parseK23Pack,stageK23Cards,archiveStatus as archiveStatus23,archiveK23,requireK23Audio} from './b1-chapter6-import.mjs';
 import {K22_TRACKS,validateK22Card,parseK22Pack,stageK22Cards,archiveStatus as archiveStatus22,archiveK22,requireK22Audio} from './b1-chapter5-import.mjs';
 import {K21_TRACKS,validateK21Card,parseK21Pack,stageK21Cards,archiveStatus as archiveStatus21,archiveK21,requireK21Audio} from './b1-review34-import.mjs';
 import {K20_TRACKS,validateK20Card,parseK20Pack,stageK20Cards,archiveStatus as archiveStatus20,archiveK20,requireK20Audio} from './b1-chapter4-import.mjs';
@@ -48,10 +49,10 @@ let referenceAudio=new Audio(),playToken=0,bookModule=null,bookLoading=false,pil
 const CLIP_LIMIT=12,QUEUE_LIMIT=2,INFLIGHT_KEY='letz-drill-pilot-asr-inflight-v04';
 const clips=createPendingAudioStore(),jobs=new Map();
 let activeJob=null,restored=false,shownAttempt=null,viewGeneration=0,restorePromise,asrSwitching=false;
-let crashNote='',compareRunning=false,comparisonSample=null,k3Checking=false,k4Checking=false,k5Checking=false,k6Checking=false,k7Checking=false,k8Checking=false,k9Checking=false,k10Checking=false,k11Checking=false,k12Checking=false,k13Checking=false,k14Checking=false,k15Checking=false,k16Checking=false,k17Checking=false,k18Checking=false,k19Checking=false,k20Checking=false,k21Checking=false,k22Checking=false;
-let directPlayback=null,originalTrackURL=null,originalTrackToken=0,k6InterviewURL=null,k8FullURL=null,k9FullURL=null,k10FullURL=null,k11FullURL=null,k12FullURL=null,k13FullURL=null,k14FullURL=null,k15FullURL=null,k16FullURL=null,k17FullURL=null,k18FullURL=null,k19FullURL=null,k20FullURL=null,k21FullURL=null,k22FullURL=null;
+let crashNote='',compareRunning=false,comparisonSample=null,k3Checking=false,k4Checking=false,k5Checking=false,k6Checking=false,k7Checking=false,k8Checking=false,k9Checking=false,k10Checking=false,k11Checking=false,k12Checking=false,k13Checking=false,k14Checking=false,k15Checking=false,k16Checking=false,k17Checking=false,k18Checking=false,k19Checking=false,k20Checking=false,k21Checking=false,k22Checking=false,k23Checking=false;
+let directPlayback=null,originalTrackURL=null,originalTrackToken=0,k6InterviewURL=null,k8FullURL=null,k9FullURL=null,k10FullURL=null,k11FullURL=null,k12FullURL=null,k13FullURL=null,k14FullURL=null,k15FullURL=null,k16FullURL=null,k17FullURL=null,k18FullURL=null,k19FullURL=null,k20FullURL=null,k21FullURL=null,k22FullURL=null,k23FullURL=null;
 // The previous optional audio enhancement preference is deliberately ignored.
-function clearOriginalTrack(){originalTrackToken++;const b1k5=$('k22-full-player');b1k5.pause();b1k5.removeAttribute('src');b1k5.load();b1k5.hidden=true;if(k22FullURL){URL.revokeObjectURL(k22FullURL);k22FullURL=null}const b1wk34=$('k21-full-player');b1wk34.pause();b1wk34.removeAttribute('src');b1wk34.load();b1wk34.hidden=true;if(k21FullURL){URL.revokeObjectURL(k21FullURL);k21FullURL=null}const b1k4=$('k20-full-player');b1k4.pause();b1k4.removeAttribute('src');b1k4.load();b1k4.hidden=true;if(k20FullURL){URL.revokeObjectURL(k20FullURL);k20FullURL=null}const b1wk12=$('k19-full-player');b1wk12.pause();b1wk12.removeAttribute('src');b1wk12.load();b1wk12.hidden=true;if(k19FullURL){URL.revokeObjectURL(k19FullURL);k19FullURL=null}const b1k3=$('k18-full-player');b1k3.pause();b1k3.removeAttribute('src');b1k3.load();b1k3.hidden=true;if(k18FullURL){URL.revokeObjectURL(k18FullURL);k18FullURL=null}const b1k2=$('k17-full-player');b1k2.pause();b1k2.removeAttribute('src');b1k2.load();b1k2.hidden=true;if(k17FullURL){URL.revokeObjectURL(k17FullURL);k17FullURL=null}const b1k1=$('k16-full-player');b1k1.pause();b1k1.removeAttribute('src');b1k1.load();b1k1.hidden=true;if(k16FullURL){URL.revokeObjectURL(k16FullURL);k16FullURL=null}const a2k8=$('k15-full-player');a2k8.pause();a2k8.removeAttribute('src');a2k8.load();a2k8.hidden=true;if(k15FullURL){URL.revokeObjectURL(k15FullURL);k15FullURL=null}const a2k7=$('k14-full-player');a2k7.pause();a2k7.removeAttribute('src');a2k7.load();a2k7.hidden=true;if(k14FullURL){URL.revokeObjectURL(k14FullURL);k14FullURL=null}const a2k6=$('k13-full-player');a2k6.pause();a2k6.removeAttribute('src');a2k6.load();a2k6.hidden=true;if(k13FullURL){URL.revokeObjectURL(k13FullURL);k13FullURL=null}const a2k5=$('k12-full-player');a2k5.pause();a2k5.removeAttribute('src');a2k5.load();a2k5.hidden=true;if(k12FullURL){URL.revokeObjectURL(k12FullURL);k12FullURL=null}const a2k4=$('k11-full-player');a2k4.pause();a2k4.removeAttribute('src');a2k4.load();a2k4.hidden=true;if(k11FullURL){URL.revokeObjectURL(k11FullURL);k11FullURL=null}const a2k3=$('k10-full-player');a2k3.pause();a2k3.removeAttribute('src');a2k3.load();a2k3.hidden=true;if(k10FullURL){URL.revokeObjectURL(k10FullURL);k10FullURL=null}const a2k2=$('k9-full-player');a2k2.pause();a2k2.removeAttribute('src');a2k2.load();a2k2.hidden=true;if(k9FullURL){URL.revokeObjectURL(k9FullURL);k9FullURL=null}const a2=$('k8-full-player');a2.pause();a2.removeAttribute('src');a2.load();a2.hidden=true;if(k8FullURL){URL.revokeObjectURL(k8FullURL);k8FullURL=null}const interview=$('k6-interview-player');interview.pause();interview.removeAttribute('src');interview.load();interview.hidden=true;if(k6InterviewURL){URL.revokeObjectURL(k6InterviewURL);k6InterviewURL=null}const a=$('original-track-player');a.pause();a.onloadedmetadata=null;a.removeAttribute('src');a.load();a.hidden=true;if(originalTrackURL){URL.revokeObjectURL(originalTrackURL);originalTrackURL=null}}
+function clearOriginalTrack(){originalTrackToken++;const b1k6=$('k23-full-player');b1k6.pause();b1k6.removeAttribute('src');b1k6.load();b1k6.hidden=true;if(k23FullURL){URL.revokeObjectURL(k23FullURL);k23FullURL=null}const b1k5=$('k22-full-player');b1k5.pause();b1k5.removeAttribute('src');b1k5.load();b1k5.hidden=true;if(k22FullURL){URL.revokeObjectURL(k22FullURL);k22FullURL=null}const b1wk34=$('k21-full-player');b1wk34.pause();b1wk34.removeAttribute('src');b1wk34.load();b1wk34.hidden=true;if(k21FullURL){URL.revokeObjectURL(k21FullURL);k21FullURL=null}const b1k4=$('k20-full-player');b1k4.pause();b1k4.removeAttribute('src');b1k4.load();b1k4.hidden=true;if(k20FullURL){URL.revokeObjectURL(k20FullURL);k20FullURL=null}const b1wk12=$('k19-full-player');b1wk12.pause();b1wk12.removeAttribute('src');b1wk12.load();b1wk12.hidden=true;if(k19FullURL){URL.revokeObjectURL(k19FullURL);k19FullURL=null}const b1k3=$('k18-full-player');b1k3.pause();b1k3.removeAttribute('src');b1k3.load();b1k3.hidden=true;if(k18FullURL){URL.revokeObjectURL(k18FullURL);k18FullURL=null}const b1k2=$('k17-full-player');b1k2.pause();b1k2.removeAttribute('src');b1k2.load();b1k2.hidden=true;if(k17FullURL){URL.revokeObjectURL(k17FullURL);k17FullURL=null}const b1k1=$('k16-full-player');b1k1.pause();b1k1.removeAttribute('src');b1k1.load();b1k1.hidden=true;if(k16FullURL){URL.revokeObjectURL(k16FullURL);k16FullURL=null}const a2k8=$('k15-full-player');a2k8.pause();a2k8.removeAttribute('src');a2k8.load();a2k8.hidden=true;if(k15FullURL){URL.revokeObjectURL(k15FullURL);k15FullURL=null}const a2k7=$('k14-full-player');a2k7.pause();a2k7.removeAttribute('src');a2k7.load();a2k7.hidden=true;if(k14FullURL){URL.revokeObjectURL(k14FullURL);k14FullURL=null}const a2k6=$('k13-full-player');a2k6.pause();a2k6.removeAttribute('src');a2k6.load();a2k6.hidden=true;if(k13FullURL){URL.revokeObjectURL(k13FullURL);k13FullURL=null}const a2k5=$('k12-full-player');a2k5.pause();a2k5.removeAttribute('src');a2k5.load();a2k5.hidden=true;if(k12FullURL){URL.revokeObjectURL(k12FullURL);k12FullURL=null}const a2k4=$('k11-full-player');a2k4.pause();a2k4.removeAttribute('src');a2k4.load();a2k4.hidden=true;if(k11FullURL){URL.revokeObjectURL(k11FullURL);k11FullURL=null}const a2k3=$('k10-full-player');a2k3.pause();a2k3.removeAttribute('src');a2k3.load();a2k3.hidden=true;if(k10FullURL){URL.revokeObjectURL(k10FullURL);k10FullURL=null}const a2k2=$('k9-full-player');a2k2.pause();a2k2.removeAttribute('src');a2k2.load();a2k2.hidden=true;if(k9FullURL){URL.revokeObjectURL(k9FullURL);k9FullURL=null}const a2=$('k8-full-player');a2.pause();a2.removeAttribute('src');a2.load();a2.hidden=true;if(k8FullURL){URL.revokeObjectURL(k8FullURL);k8FullURL=null}const interview=$('k6-interview-player');interview.pause();interview.removeAttribute('src');interview.load();interview.hidden=true;if(k6InterviewURL){URL.revokeObjectURL(k6InterviewURL);k6InterviewURL=null}const a=$('original-track-player');a.pause();a.onloadedmetadata=null;a.removeAttribute('src');a.load();a.hidden=true;if(originalTrackURL){URL.revokeObjectURL(originalTrackURL);originalTrackURL=null}}
 $('original-track-player').addEventListener('play',()=>{cancelAutoAdvance();clearRef();$('own-audio').pause()});
 $('original-track').onclick=async()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
@@ -256,6 +257,18 @@ $('k22-full').onclick=async()=>{
  }catch(e){if(token===originalTrackToken)out.textContent=e.message}
 };
 $('k22-full-player').addEventListener('play',()=>{cancelAutoAdvance();clearRef();$('own-audio').pause()});
+$('k23-full').onclick=async()=>{
+ if(busy||recording||starting||preparing)return;
+ cancelAutoAdvance();clearRef();clearOriginalTrack();bookModule?.pause();
+ const token=originalTrackToken,a=$('k23-full-player'),out=$('k23-full-status'),t=K23_TRACKS.find(x=>x.n===Number($('k23-full-number').value));
+ if(!t)return;
+ try{const local=await getChapterAudio(t.id);if(token!==originalTrackToken)return;
+  if(!local||local.hash!==t.sha256||local.blob?.size!==t.bytes)throw Error('أرشف sdlb1_k6.zip أولًا.');
+  k23FullURL=URL.createObjectURL(local.blob);a.src=k23FullURL;a.hidden=false;a.load();
+  out.textContent='التسجيل '+t.n+' الأصلي الكامل. اضغط تشغيل؛ لا تُحتسب محاولة.';
+ }catch(e){if(token===originalTrackToken)out.textContent=e.message}
+};
+$('k23-full-player').addEventListener('play',()=>{cancelAutoAdvance();clearRef();$('own-audio').pause()});
 const COMPARE_KEY='letz-drill-pilot-comparisons-v15';
 let comparisons=Object.create(null),comparisonSaveFailed=false;
 try{
@@ -432,7 +445,7 @@ function recordUnavailable(l){return Boolean(!canRecordReference(l)||(!ready&&!m
 function setControls(){
   const blocked=busy||recording||starting||preparing;
   $('k2-import').disabled=!isAdmin()||blocked||!restored||asrLoading||loading||asrSwitching||!!activeJob||queueCount()>0;
-  for(const id of ['k3-archive','k3-import','k3-refresh','k4-archive','k4-import','k4-refresh','k5-archive','k5-import','k5-refresh','k6-archive','k6-import','k6-refresh','k7-archive','k7-import','k7-refresh','k8-archive','k8-import','k8-refresh','k9-archive','k9-import','k9-refresh','k10-archive','k10-import','k10-refresh','k11-archive','k11-import','k11-refresh','k12-archive','k12-import','k12-refresh','k13-archive','k13-import','k13-refresh','k14-archive','k14-import','k14-refresh','k15-archive','k15-import','k15-refresh','k16-archive','k16-import','k16-refresh','k17-archive','k17-import','k17-refresh','k18-archive','k18-import','k18-refresh','k19-archive','k19-import','k19-refresh','k20-archive','k20-import','k20-refresh','k21-archive','k21-import','k21-refresh','k22-archive','k22-import','k22-refresh'])$(id).disabled=$('k2-import').disabled||k3Checking||k4Checking||k5Checking||k6Checking||k7Checking||k8Checking||k9Checking||k10Checking||k11Checking||k12Checking||k13Checking||k14Checking||k15Checking||k16Checking||k17Checking||k18Checking||k19Checking||k20Checking||k21Checking||k22Checking;
+  for(const id of ['k3-archive','k3-import','k3-refresh','k4-archive','k4-import','k4-refresh','k5-archive','k5-import','k5-refresh','k6-archive','k6-import','k6-refresh','k7-archive','k7-import','k7-refresh','k8-archive','k8-import','k8-refresh','k9-archive','k9-import','k9-refresh','k10-archive','k10-import','k10-refresh','k11-archive','k11-import','k11-refresh','k12-archive','k12-import','k12-refresh','k13-archive','k13-import','k13-refresh','k14-archive','k14-import','k14-refresh','k15-archive','k15-import','k15-refresh','k16-archive','k16-import','k16-refresh','k17-archive','k17-import','k17-refresh','k18-archive','k18-import','k18-refresh','k19-archive','k19-import','k19-refresh','k20-archive','k20-import','k20-refresh','k21-archive','k21-import','k21-refresh','k22-archive','k22-import','k22-refresh','k23-archive','k23-import','k23-refresh'])$(id).disabled=$('k2-import').disabled||k3Checking||k4Checking||k5Checking||k6Checking||k7Checking||k8Checking||k9Checking||k10Checking||k11Checking||k12Checking||k13Checking||k14Checking||k15Checking||k16Checking||k17Checking||k18Checking||k19Checking||k20Checking||k21Checking||k22Checking||k23Checking;
   const comparisonBlocked=blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!showWords(current());
   $('original-track').disabled=!isAdmin()||blocked||!restored;
   $('compare-reference').disabled=!isAdmin()||comparisonBlocked||!!(current()?.privateBook&&!current()?.autoCard);
@@ -466,7 +479,7 @@ function scrollToElement(id){
  $(id).scrollIntoView({block:'start',behavior:reduced?'auto':'smooth'});
 }
 function scrollToSentence(){scrollToElement('sentence')}
-function showTab(name){if(name==='test'&&!isAdmin())return;if(busy||recording||starting||preparing)return;cancelAutoAdvance();feedback.stopSound();clearRef();clearOriginalTrack();bookModule?.pause();if(name==='book'&&isAdmin()){void refreshK3Archive();void refreshK4Archive();void refreshK5Archive();void refreshK6Archive();void refreshK7Archive();void refreshK8Archive();void refreshK9Archive();void refreshK10Archive();void refreshK11Archive();void refreshK12Archive();void refreshK13Archive();void refreshK14Archive();void refreshK15Archive();void refreshK16Archive();void refreshK17Archive();void refreshK18Archive();void refreshK19Archive();void refreshK20Archive();void refreshK21Archive();void refreshK22Archive();}if(name==='book'&&!bookModule&&!bookLoading){bookLoading=true;import('./book-study.mjs?v=13').then(m=>m.setupBook(bookCallbacks)).then(v=>{bookModule=v}).catch(e=>{$('book-status').textContent='تعذر تحميل الدرس: '+e.message}).finally(()=>{bookLoading=false})}for(const t of document.querySelectorAll('.tab'))t.hidden=t.id!==name;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('selected',b.dataset.tab===name);window.scrollTo(0,0)}
+function showTab(name){if(name==='test'&&!isAdmin())return;if(busy||recording||starting||preparing)return;cancelAutoAdvance();feedback.stopSound();clearRef();clearOriginalTrack();bookModule?.pause();if(name==='book'&&isAdmin()){void refreshK3Archive();void refreshK4Archive();void refreshK5Archive();void refreshK6Archive();void refreshK7Archive();void refreshK8Archive();void refreshK9Archive();void refreshK10Archive();void refreshK11Archive();void refreshK12Archive();void refreshK13Archive();void refreshK14Archive();void refreshK15Archive();void refreshK16Archive();void refreshK17Archive();void refreshK18Archive();void refreshK19Archive();void refreshK20Archive();void refreshK21Archive();void refreshK22Archive();void refreshK23Archive();}if(name==='book'&&!bookModule&&!bookLoading){bookLoading=true;import('./book-study.mjs?v=13').then(m=>m.setupBook(bookCallbacks)).then(v=>{bookModule=v}).catch(e=>{$('book-status').textContent='تعذر تحميل الدرس: '+e.message}).finally(()=>{bookLoading=false})}for(const t of document.querySelectorAll('.tab'))t.hidden=t.id!==name;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('selected',b.dataset.tab===name);window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 // Only current-card comparisons of the same attempt and exact reference
 // qualify. Native comparisons and comparisons of earlier attempts never color
@@ -682,17 +695,17 @@ async function pump(){
  finally{activeJob=null;refreshShown(j.row);refreshJobs();considerAutoAdvance(lessons.find(l=>l.id===j.lessonId),j.row,j.row.lexical,advanceStored&&j.row.lexical?.status==='done');void pump()}
 }
 function clearBlob(){if(refBlobURL){URL.revokeObjectURL(refBlobURL);refBlobURL=null}}
-function showWord(w){if(!autoLex)return;cancelAutoAdvance();const d=lookup(w,autoLex,pilotLessons),l=current(),rec=l?.phonetics?.find(x=>x.w===w);if([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].includes(l?.chapter)){d.ar=l.glosses?.[l.text.split(/\s+/).indexOf(w)]||d.ar;d.ipaNote='معنى في سياق البطاقة';}if(l?.autoCard){d.ipa=rec?.ipa||(!l.listeningOnly&&[2,3,4,5].includes(l.reviewRevision)?l.ipa.split(/\s+/)[l.text.split(/\s+/).indexOf(w)]:null);if(rec?.src)d.ipaNote=rec.src}const p=$('auto-word-popup');p.replaceChildren();const close=document.createElement('button');close.textContent='إغلاق';close.onclick=()=>p.hidden=true;const title=document.createElement('strong');title.textContent=w;const q=document.createElement('p');q.textContent=(d.ar||'معنى عربي غير متاح')+(d.ipa?' · ['+d.ipa+']':'');const grammar=document.createElement('p');grammar.textContent=[d.pos,d.lemma].filter(Boolean).join(' · ');p.append(close,title,q,grammar);if(d.ipaNote)p.append(Object.assign(document.createElement('p'),{textContent:d.ipaNote}));if(d.fr){const f=document.createElement('p');f.textContent='Français : '+d.fr;p.append(f)}if(d.verb){const v=document.createElement('p');v.dir='ltr';v.textContent='Infinitiv: '+d.lemma+' · Präsens (hien): '+d.verb[1]+(d.verb[2]?' · Präteritum: '+d.verb[2]:'')+' · Perfekt: '+d.verb[3];p.append(v)}if(d.id){const a=document.createElement('a');a.textContent='LOD — تفاصيل وتصريف';a.target='_blank';a.rel='noopener';a.href='https://lod.lu/en/entry/'+encodeURIComponent(d.id);p.append(a)}p.hidden=false}
+function showWord(w){if(!autoLex)return;cancelAutoAdvance();const d=lookup(w,autoLex,pilotLessons),l=current(),rec=l?.phonetics?.find(x=>x.w===w);if([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].includes(l?.chapter)){d.ar=l.glosses?.[l.text.split(/\s+/).indexOf(w)]||d.ar;d.ipaNote='معنى في سياق البطاقة';}if(l?.autoCard){d.ipa=rec?.ipa||(!l.listeningOnly&&[2,3,4,5].includes(l.reviewRevision)?l.ipa.split(/\s+/)[l.text.split(/\s+/).indexOf(w)]:null);if(rec?.src)d.ipaNote=rec.src}const p=$('auto-word-popup');p.replaceChildren();const close=document.createElement('button');close.textContent='إغلاق';close.onclick=()=>p.hidden=true;const title=document.createElement('strong');title.textContent=w;const q=document.createElement('p');q.textContent=(d.ar||'معنى عربي غير متاح')+(d.ipa?' · ['+d.ipa+']':'');const grammar=document.createElement('p');grammar.textContent=[d.pos,d.lemma].filter(Boolean).join(' · ');p.append(close,title,q,grammar);if(d.ipaNote)p.append(Object.assign(document.createElement('p'),{textContent:d.ipaNote}));if(d.fr){const f=document.createElement('p');f.textContent='Français : '+d.fr;p.append(f)}if(d.verb){const v=document.createElement('p');v.dir='ltr';v.textContent='Infinitiv: '+d.lemma+' · Präsens (hien): '+d.verb[1]+(d.verb[2]?' · Präteritum: '+d.verb[2]:'')+' · Perfekt: '+d.verb[3];p.append(v)}if(d.id){const a=document.createElement('a');a.textContent='LOD — تفاصيل وتصريف';a.target='_blank';a.rel='noopener';a.href='https://lod.lu/en/entry/'+encodeURIComponent(d.id);p.append(a)}p.hidden=false}
 function render(){
   const l=current();if(!l)return;
   cancelAutoAdvance();clearRef();clearOriginalTrack();clearOwn();clearBlob();
   comparisonSample=null;resetComparison();
   $('model-compare').open=false;
-  $('group').textContent=l.group;$('lesson-index').textContent='الجملة '+(index+1)+' من '+lessons.length+(l.reviewV13&&![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].includes(l.chapter)?' · رقمها السابق '+l.reviewV13.number:'');
+  $('group').textContent=l.group;$('lesson-index').textContent='الجملة '+(index+1)+' من '+lessons.length+(l.reviewV13&&![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].includes(l.chapter)?' · رقمها السابق '+l.reviewV13.number:'');
   $('progress').style.width=((index+1)/lessons.length*100)+'%';
   $('sentence').textContent=(l.text||'مقطع يحتاج مراجعة');$('auto-notice').hidden=!l.autoCard;$('auto-word-popup').hidden=true;if(l.autoCard){$('auto-notice').textContent='بطاقة محلية · '+l.translationKind+(l.autoCard&&![2,3,4,5].includes(l.reviewRevision)?' · استورد المراجعة الخاصة قبل التقييم':invalidMode(l)?' · مرجع غير صالح؛ البطاقة محفوظة بلا تسجيل أو تقييم':manualMode(l)?' · تسجيل ومقارنة سمعية دون درجة':l.ipaOnly?' · تقييم IPA تجريبي بعد فرز محلي؛ دون مطابقة الكلمات':l.asrOnly?' · تدريب الكلمات فقط (LuxASR) دون درجة IPA':l.listeningOnly?' · للاستماع فقط؛ النطق أو الحدود يحتاجان تحققًا':l.provisional?' · IPA مقترح غير محقق':'')+' · '+(l.localIPA?'اختُبر IPA محليًا وفعّله المتعلم؛ مؤشر تجريبي غير معاير.':l.reviewV13?.reason||l.reviewV11?.reason||l.timingNote||'التوقيت آلي تقريبي؛ التقييم تجريبي.');$('sentence').replaceChildren();for(const w of (l.text||'مقطع يحتاج مراجعة').split(/\s+/u)){const b=document.createElement('button');b.className='auto-word';b.textContent=w;b.onclick=()=>showWord(w);$('sentence').append(b,document.createTextNode(' '))}}$('ipa').textContent=l.ipa?(l.listeningOnly?'IPA مقترح: ':'')+'['+l.ipa+']':l.ipaDraft?'IPA جزئي: '+l.ipaDraft:'IPA غير محقق';$('translation').textContent=l.ar;$('source').href=l.source;$('source').textContent=l.privateBook?'المصدر: INLL · تدريب شخصي':'المصدر: LOD';referenceAudio.src=l.autoCard?'':l.audio;$('original-track-panel').hidden=!l.autoCard;$('original-track-status').textContent='';
   const a=l.audit; $('reference-audit').hidden=!l.autoCard;$('native-test-result').textContent='';
-  $('reference-audit-summary').textContent=a?((a.native?'IPA للأصل: '+pct(a.native.prob)+' · الاكتمال '+pct(a.native.completeness)+(a.control?' · تسجيل مختلف: '+pct(a.control.prob):''):'IPA للأصل: لم يتوفر هدف كامل')+' · LuxASR Base: '+(a.expectedWords?a.matched+'/'+a.expectedWords+' كلمة':'نص غير محسوم')+' · '+(l.reviewV13?.referenceChanged?'مؤشرات المرجع السابق فقط (لم نعد اختبار المرجع الجديد)':l.reviewV13?.reason||l.reviewV11?.reason||a.reason)):[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].includes(l.chapter)?'لم يُراجع المرجع سمعيًا بعد. استمع إلى الصوت الأصلي ثم اختبره محليًا.':'لم تُستورد مراجعة المرجع V0.9 بعد.';
+  $('reference-audit-summary').textContent=a?((a.native?'IPA للأصل: '+pct(a.native.prob)+' · الاكتمال '+pct(a.native.completeness)+(a.control?' · تسجيل مختلف: '+pct(a.control.prob):''):'IPA للأصل: لم يتوفر هدف كامل')+' · LuxASR Base: '+(a.expectedWords?a.matched+'/'+a.expectedWords+' كلمة':'نص غير محسوم')+' · '+(l.reviewV13?.referenceChanged?'مؤشرات المرجع السابق فقط (لم نعد اختبار المرجع الجديد)':l.reviewV13?.reason||l.reviewV11?.reason||a.reason)):[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].includes(l.chapter)?'لم يُراجع المرجع سمعيًا بعد. استمع إلى الصوت الأصلي ثم اختبره محليًا.':'لم تُستورد مراجعة المرجع V0.9 بعد.';
   $('reference-audit-text').textContent=a?.asrText||'';
   const tiny=l.reviewV13?.referenceChanged?null:l.reviewV11?.tiny;$('reference-audit-tiny').hidden=!tiny;$('reference-audit-tiny').textContent=tiny?.skipped||('Tiny على المرجع: '+(tiny?.text||'لا نص')+' — فرضية آلية');
   $('test-target').textContent=l.text;$('test-result').hidden=true;$('test-state').textContent='';$('asr-test-results').hidden=true;
@@ -931,7 +944,7 @@ $('native-test').onclick=async()=>{
   const local=await getChapterAudio(l.trackId);if(!local||local.hash!==l.hash)throw Error('التسجيل المحلي غير مطابق');
   const blob=await makeClip(local.blob,l.start,l.end,l.reviewV13?.ranges),samples=await pcm(await blob.arrayBuffer());
   let ipaPart='IPA غير مكتمل؛ اختبار الكلمات فقط.',screen=null;
-  const storedRaw=[...(saved.bookAuto||[]),...(saved.chapterCards||[])].find(c=>c.id===l.id),raw=[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].includes(storedRaw?.chapter)?chapter2Proposal(storedRaw,autoLex,pilotLessons):storedRaw,draft=raw?.reviewRevision===5&&['words','manual'].includes(raw.reviewV13.mode)&&!l.localIPA;
+  const storedRaw=[...(saved.bookAuto||[]),...(saved.chapterCards||[])].find(c=>c.id===l.id),raw=[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].includes(storedRaw?.chapter)?chapter2Proposal(storedRaw,autoLex,pilotLessons):storedRaw,draft=raw?.reviewRevision===5&&['words','manual'].includes(raw.reviewV13.mode)&&!l.localIPA;
   const candidateIPA=draft?(raw.reviewV13.trialIPA||raw.ipa):l.ipa;
   if(candidateIPA&&l.text){
    try{
@@ -1099,15 +1112,15 @@ $('run-test').onclick=async()=>{
 };
 $('export-data').onclick=()=>{
  if(!isAdmin())return;
-  const data={version:'0.37',autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].includes(l.chapter)?{chapter:l.chapter,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
+  const data={version:'0.38',autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].includes(l.chapter)?{chapter:l.chapter,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
   const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 
 function makePrivateChapterLesson(raw,lex){
- const c=chapter2Proposal((raw.chapter===22?validateK22Card:raw.chapter===21?validateK21Card:raw.chapter===20?validateK20Card:raw.chapter===19?validateK19Card:raw.chapter===18?validateK18Card:raw.chapter===17?validateK17Card:raw.chapter===16?validateK16Card:raw.chapter===15?validateK15Card:raw.chapter===14?validateK14Card:raw.chapter===13?validateK13Card:raw.chapter===12?validateK12Card:raw.chapter===11?validateK11Card:raw.chapter===10?validateK10Card:raw.chapter===9?validateK9Card:raw.chapter===8?validateK8Card:raw.chapter===7?validateK7Card:raw.chapter===6?validateK6Card:raw.chapter===5?validateK5Card:raw.chapter===4?validateK4Card:raw.chapter===3?validateK3Card:validateK2Card)(raw,pilotLessons,lex),lex,pilotLessons),enabled=activeLocalIPA(c,saved.bookIPA13?.[c.id]),displayIPA=enabled||c.ipa||c.reviewV13.trialIPA||'';
+ const c=chapter2Proposal((raw.chapter===23?validateK23Card:raw.chapter===22?validateK22Card:raw.chapter===21?validateK21Card:raw.chapter===20?validateK20Card:raw.chapter===19?validateK19Card:raw.chapter===18?validateK18Card:raw.chapter===17?validateK17Card:raw.chapter===16?validateK16Card:raw.chapter===15?validateK15Card:raw.chapter===14?validateK14Card:raw.chapter===13?validateK13Card:raw.chapter===12?validateK12Card:raw.chapter===11?validateK11Card:raw.chapter===10?validateK10Card:raw.chapter===9?validateK9Card:raw.chapter===8?validateK8Card:raw.chapter===7?validateK7Card:raw.chapter===6?validateK6Card:raw.chapter===5?validateK5Card:raw.chapter===4?validateK4Card:raw.chapter===3?validateK3Card:validateK2Card)(raw,pilotLessons,lex),lex,pilotLessons),enabled=activeLocalIPA(c,saved.bookIPA13?.[c.id]),displayIPA=enabled||c.ipa||c.reviewV13.trialIPA||'';
  return {...c,ipa:displayIPA,...(enabled?{ipa:enabled,localIPA:true,listeningOnly:false,asrOnly:false}:{}),target:enabled?makeBookTarget(c.text,enabled,pilotLessons,lex.phones):null,
  phonetics:c.text.split(/\s+/).map((w,i)=>({w,ipa:displayIPA.split(/\s+/)[i]||null,src:enabled?'IPA مفعّل بعد الفرز المحلي':c.ipaProposalSource||'IPA مقترح من القاموس المحلي'})),
- group:c.chapter===22?'B1 — الفصل الخامس · التسجيل '+c.n:c.chapter===21?'B1 — مراجعة الفصلين الثالث والرابع · التسجيل '+c.n:c.chapter===20?'B1 — الفصل الرابع · التسجيل '+c.n:c.chapter===19?'B1 — مراجعة الفصلين الأول والثاني · التسجيل '+c.n:c.chapter===18?'B1 — الفصل الثالث · التسجيل '+c.n:c.chapter===17?'B1 — الفصل الثاني · التسجيل '+c.n:c.chapter===16?'B1 — الفصل الأول · التسجيل '+c.n:c.chapter===15?'A2.1 — الفصل الثامن · التسجيل '+c.n:c.chapter===14?'A2.1 — الفصل السابع · التسجيل '+c.n:c.chapter===13?'A2.1 — الفصل السادس · التسجيل '+c.n:c.chapter===12?'A2.1 — الفصل الخامس · التسجيل '+c.n:c.chapter===11?'A2.1 — الفصل الرابع · التسجيل '+c.n:c.chapter===10?'A2.1 — الفصل الثالث · التسجيل '+c.n:c.chapter===9?'A2.1 — الفصل الثاني · التسجيل '+c.n:c.chapter===8?'A2.1 — الفصل الأول · التسجيل '+c.n:c.chapter===7?'A1 — مراجعة '+(c.n===105?'الفصول 1–4 · التسجيل 105':'الفصلين 5–6 · التسجيل 156 (ملف 194)'):'A1 — الفصل '+(c.chapter===6?'السادس':c.chapter===5?'الخامس':c.chapter===4?'الرابع':c.chapter===3?'الثالث':'الثاني')+' · التسجيل '+c.n,privateBook:true,autoCard:true,source:c.chapter===22?'https://sdl.inll.lu/':c.chapter===21?'https://sdl.inll.lu/':c.chapter===20?'https://sdl.inll.lu/':c.chapter===19?'https://sdl.inll.lu/':c.chapter===18?'https://sdl.inll.lu/':c.chapter===17?'https://sdl.inll.lu/':c.chapter===16?'https://sdl.inll.lu/':c.chapter===15?'https://sdl.inll.lu/':c.chapter===14?'https://sdl.inll.lu/':c.chapter===13?'https://sdl.inll.lu/':c.chapter===12?'https://sdl.inll.lu/':c.chapter===11?'https://sdl.inll.lu/':c.chapter===10?'https://sdl.inll.lu/':c.chapter===9?'https://sdl.inll.lu/':c.chapter===8?'https://sdl.inll.lu/':c.chapter===7?'https://sdl.inll.lu/book-a1-2017-2018-2020-2021/':'https://sdl.inll.lu/book-a1-2017-2018-2020-2021/kapitel-'+c.chapter+'/',audio:''};
+ group:c.chapter===23?'B1 — الفصل السادس · التسجيل '+c.n:c.chapter===22?'B1 — الفصل الخامس · التسجيل '+c.n:c.chapter===21?'B1 — مراجعة الفصلين الثالث والرابع · التسجيل '+c.n:c.chapter===20?'B1 — الفصل الرابع · التسجيل '+c.n:c.chapter===19?'B1 — مراجعة الفصلين الأول والثاني · التسجيل '+c.n:c.chapter===18?'B1 — الفصل الثالث · التسجيل '+c.n:c.chapter===17?'B1 — الفصل الثاني · التسجيل '+c.n:c.chapter===16?'B1 — الفصل الأول · التسجيل '+c.n:c.chapter===15?'A2.1 — الفصل الثامن · التسجيل '+c.n:c.chapter===14?'A2.1 — الفصل السابع · التسجيل '+c.n:c.chapter===13?'A2.1 — الفصل السادس · التسجيل '+c.n:c.chapter===12?'A2.1 — الفصل الخامس · التسجيل '+c.n:c.chapter===11?'A2.1 — الفصل الرابع · التسجيل '+c.n:c.chapter===10?'A2.1 — الفصل الثالث · التسجيل '+c.n:c.chapter===9?'A2.1 — الفصل الثاني · التسجيل '+c.n:c.chapter===8?'A2.1 — الفصل الأول · التسجيل '+c.n:c.chapter===7?'A1 — مراجعة '+(c.n===105?'الفصول 1–4 · التسجيل 105':'الفصلين 5–6 · التسجيل 156 (ملف 194)'):'A1 — الفصل '+(c.chapter===6?'السادس':c.chapter===5?'الخامس':c.chapter===4?'الرابع':c.chapter===3?'الثالث':'الثاني')+' · التسجيل '+c.n,privateBook:true,autoCard:true,source:c.chapter===23?'https://sdl.inll.lu/':c.chapter===22?'https://sdl.inll.lu/':c.chapter===21?'https://sdl.inll.lu/':c.chapter===20?'https://sdl.inll.lu/':c.chapter===19?'https://sdl.inll.lu/':c.chapter===18?'https://sdl.inll.lu/':c.chapter===17?'https://sdl.inll.lu/':c.chapter===16?'https://sdl.inll.lu/':c.chapter===15?'https://sdl.inll.lu/':c.chapter===14?'https://sdl.inll.lu/':c.chapter===13?'https://sdl.inll.lu/':c.chapter===12?'https://sdl.inll.lu/':c.chapter===11?'https://sdl.inll.lu/':c.chapter===10?'https://sdl.inll.lu/':c.chapter===9?'https://sdl.inll.lu/':c.chapter===8?'https://sdl.inll.lu/':c.chapter===7?'https://sdl.inll.lu/book-a1-2017-2018-2020-2021/':'https://sdl.inll.lu/book-a1-2017-2018-2020-2021/kapitel-'+c.chapter+'/',audio:''};
 }
 $('k2-import').onclick=async()=>{
  const ticket=adminTicket(),json=$('k2-json').files?.[0],zip=$('k2-zip').files?.[0],out=$('k2-status');
@@ -1142,7 +1155,7 @@ async function refreshK3Archive(){
  finally{k3Checking=false;setControls()}
 }
 $('k3-refresh').onclick=refreshK3Archive;
-function canImportK3(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK3(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k3-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k3-zip').files?.[0],out=$('k3-status');
  if(!canImportK3(ticket))return;
@@ -1188,7 +1201,7 @@ async function refreshK4Archive(){
  finally{k4Checking=false;setControls()}
 }
 $('k4-refresh').onclick=refreshK4Archive;
-function canImportK4(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK4(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k4-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k4-zip').files?.[0],out=$('k4-status');
  if(!canImportK4(ticket))return;
@@ -1234,7 +1247,7 @@ async function refreshK5Archive(){
  finally{k5Checking=false;setControls()}
 }
 $('k5-refresh').onclick=refreshK5Archive;
-function canImportK5(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK5(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k5-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k5-zip').files?.[0],out=$('k5-status');
  if(!canImportK5(ticket))return;
@@ -1280,7 +1293,7 @@ async function refreshK6Archive(){
  finally{k6Checking=false;setControls()}
 }
 $('k6-refresh').onclick=refreshK6Archive;
-function canImportK6(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK6(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k6-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k6-zip').files?.[0],out=$('k6-status');
  if(!canImportK6(ticket))return;
@@ -1326,7 +1339,7 @@ async function refreshK7Archive(){
  finally{k7Checking=false;setControls()}
 }
 $('k7-refresh').onclick=refreshK7Archive;
-function canImportK7(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK7(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k7-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k7-zip').files?.[0],out=$('k7-status');
  if(!canImportK7(ticket))return;
@@ -1372,7 +1385,7 @@ async function refreshK8Archive(){
  finally{k8Checking=false;setControls()}
 }
 $('k8-refresh').onclick=refreshK8Archive;
-function canImportK8(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK8(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k8-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k8-zip').files?.[0],out=$('k8-status');
  if(!canImportK8(ticket))return;
@@ -1418,7 +1431,7 @@ async function refreshK9Archive(){
  finally{k9Checking=false;setControls()}
 }
 $('k9-refresh').onclick=refreshK9Archive;
-function canImportK9(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK9(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k9-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k9-zip').files?.[0],out=$('k9-status');
  if(!canImportK9(ticket))return;
@@ -1464,7 +1477,7 @@ async function refreshK10Archive(){
  finally{k10Checking=false;setControls()}
 }
 $('k10-refresh').onclick=refreshK10Archive;
-function canImportK10(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK10(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k10-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k10-zip').files?.[0],out=$('k10-status');
  if(!canImportK10(ticket))return;
@@ -1510,7 +1523,7 @@ async function refreshK11Archive(){
  finally{k11Checking=false;setControls()}
 }
 $('k11-refresh').onclick=refreshK11Archive;
-function canImportK11(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK11(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k11-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k11-zip').files?.[0],out=$('k11-status');
  if(!canImportK11(ticket))return;
@@ -1556,7 +1569,7 @@ async function refreshK12Archive(){
  finally{k12Checking=false;setControls()}
 }
 $('k12-refresh').onclick=refreshK12Archive;
-function canImportK12(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK12(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k12-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k12-zip').files?.[0],out=$('k12-status');
  if(!canImportK12(ticket))return;
@@ -1602,7 +1615,7 @@ async function refreshK13Archive(){
  finally{k13Checking=false;setControls()}
 }
 $('k13-refresh').onclick=refreshK13Archive;
-function canImportK13(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK13(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k13-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k13-zip').files?.[0],out=$('k13-status');
  if(!canImportK13(ticket))return;
@@ -1648,7 +1661,7 @@ async function refreshK14Archive(){
  finally{k14Checking=false;setControls()}
 }
 $('k14-refresh').onclick=refreshK14Archive;
-function canImportK14(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK14(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k14-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k14-zip').files?.[0],out=$('k14-status');
  if(!canImportK14(ticket))return;
@@ -1694,7 +1707,7 @@ async function refreshK15Archive(){
  finally{k15Checking=false;setControls()}
 }
 $('k15-refresh').onclick=refreshK15Archive;
-function canImportK15(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK15(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k15-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k15-zip').files?.[0],out=$('k15-status');
  if(!canImportK15(ticket))return;
@@ -1740,7 +1753,7 @@ async function refreshK16Archive(){
  finally{k16Checking=false;setControls()}
 }
 $('k16-refresh').onclick=refreshK16Archive;
-function canImportK16(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK16(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k16-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k16-zip').files?.[0],out=$('k16-status');
  if(!canImportK16(ticket))return;
@@ -1786,7 +1799,7 @@ async function refreshK17Archive(){
  finally{k17Checking=false;setControls()}
 }
 $('k17-refresh').onclick=refreshK17Archive;
-function canImportK17(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK17(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k17-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k17-zip').files?.[0],out=$('k17-status');
  if(!canImportK17(ticket))return;
@@ -1832,7 +1845,7 @@ async function refreshK18Archive(){
  finally{k18Checking=false;setControls()}
 }
 $('k18-refresh').onclick=refreshK18Archive;
-function canImportK18(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK18(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k18-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k18-zip').files?.[0],out=$('k18-status');
  if(!canImportK18(ticket))return;
@@ -1878,7 +1891,7 @@ async function refreshK19Archive(){
  finally{k19Checking=false;setControls()}
 }
 $('k19-refresh').onclick=refreshK19Archive;
-function canImportK19(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK19(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k19-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k19-zip').files?.[0],out=$('k19-status');
  if(!canImportK19(ticket))return;
@@ -1924,7 +1937,7 @@ async function refreshK20Archive(){
  finally{k20Checking=false;setControls()}
 }
 $('k20-refresh').onclick=refreshK20Archive;
-function canImportK20(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK20(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k20-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k20-zip').files?.[0],out=$('k20-status');
  if(!canImportK20(ticket))return;
@@ -1970,7 +1983,7 @@ async function refreshK21Archive(){
  finally{k21Checking=false;setControls()}
 }
 $('k21-refresh').onclick=refreshK21Archive;
-function canImportK21(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK21(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k21-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k21-zip').files?.[0],out=$('k21-status');
  if(!canImportK21(ticket))return;
@@ -2016,7 +2029,7 @@ async function refreshK22Archive(){
  finally{k22Checking=false;setControls()}
 }
 $('k22-refresh').onclick=refreshK22Archive;
-function canImportK22(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!bookLoading&&!$('auto-zip').disabled}
+function canImportK22(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
 $('k22-archive').onclick=async()=>{
  const ticket=adminTicket(),file=$('k22-zip').files?.[0],out=$('k22-status');
  if(!canImportK22(ticket))return;
@@ -2051,6 +2064,52 @@ $('k22-import').onclick=async()=>{
  }catch(e){out.textContent='تعذر استيراد الدفعة: '+e.message;try{$('k22-archive-state').textContent=k22StatusText(await archiveStatus22())}catch{}}
  finally{$('book').inert=false;busy=false;setControls();void pump()}
 };
+function k23StatusText(s){
+ return 'الأرشيف المحلي: '+s.count+'/20 تسجيل أصلي '+(s.complete?'✓ جاهز — يكفي ملف JSON في الدفعات التالية.':'· يلزم استكمال ZIP مرة واحدة.');
+}
+async function refreshK23Archive(){
+ if(!isAdmin()||k23Checking||busy)return;
+ k23Checking=true;setControls();
+ try{const s=await archiveStatus23();$('k23-archive-state').textContent=k23StatusText(s)}
+ catch(e){$('k23-archive-state').textContent='تعذر التحقق من الأرشيف: '+e.message}
+ finally{k23Checking=false;setControls()}
+}
+$('k23-refresh').onclick=refreshK23Archive;
+function canImportK23(ticket){return ticket!==null&&!busy&&!recording&&!starting&&!preparing&&restored&&!loading&&!asrLoading&&!asrSwitching&&!activeJob&&!queueCount()&&!k3Checking&&!k4Checking&&!k5Checking&&!k6Checking&&!k7Checking&&!k8Checking&&!k9Checking&&!k10Checking&&!k11Checking&&!k12Checking&&!k13Checking&&!k14Checking&&!k15Checking&&!k16Checking&&!k17Checking&&!k18Checking&&!k19Checking&&!k20Checking&&!k21Checking&&!k22Checking&&!k23Checking&&!bookLoading&&!$('auto-zip').disabled}
+$('k23-archive').onclick=async()=>{
+ const ticket=adminTicket(),file=$('k23-zip').files?.[0],out=$('k23-status');
+ if(!canImportK23(ticket))return;
+ cancelAutoAdvance();clearRef();clearOriginalTrack();bookModule?.pause();busy=true;$('book').inert=true;setControls();
+ try{
+  const prior=await archiveStatus23();requireAdmin(ticket);
+  if(prior.complete){$('k23-archive-state').textContent=k23StatusText(prior);out.textContent='الأرشيف جاهز مسبقًا؛ لا حاجة لإعادة الاستيراد.';$('k23-zip').value='';return}
+  if(!file)throw Error('اختر sdlb1_k6.zip الأصلي.');
+  if(!confirm('حفظ الأصوات الأصلية للفصل السادس من B1 مرة واحدة؟ تحتاج التسجيلات كلها نحو 20.53 MB من التخزين. لا تتغير البطاقات أو النتائج.')){out.textContent='أُلغيت الأرشفة.';return}
+  const result=await archiveK23(file,{guard:()=>requireAdmin(ticket),progress:(done,total,n)=>{$('k23-archive-state').textContent=done+'/'+total+' · التحقق من التسجيل '+n+'…'}});
+  $('k23-archive-state').textContent=k23StatusText(result);out.textContent='اكتملت الأرشفة. حُفظ '+result.added+' تسجيلًا جديدًا دون تغيير الصوت الأصلي. اختر ملف JSON عند إضافة البطاقات.';$('k23-zip').value='';
+ }catch(e){out.textContent='تعذر إكمال الأرشفة: '+e.message+' — يمكنك استئنافها دون إعادة حفظ التسجيلات المكتملة.';try{$('k23-archive-state').textContent=k23StatusText(await archiveStatus23())}catch{}}
+ finally{$('book').inert=false;busy=false;setControls();void pump()}
+};
+$('k23-import').onclick=async()=>{
+ const ticket=adminTicket(),file=$('k23-json').files?.[0],out=$('k23-status');
+ if(!canImportK23(ticket))return;
+ if(!file){out.textContent='اختر ملف JSON للدفعة.';return}
+ cancelAutoAdvance();clearRef();clearOriginalTrack();bookModule?.pause();busy=true;$('book').inert=true;setControls();
+ try{
+  if(file.size>1024*1024)throw Error('ملف دفعة كبير جدًا');
+  const status=await requireK23Audio();$('k23-archive-state').textContent=k23StatusText(status);
+  const lex=await loadLexicon(),cards=parseK23Pack(JSON.parse(await file.text()),pilotLessons,lex),next=stageK23Cards(saved,cards),count=next.length-(saved.chapterCards||[]).length;
+  cards.forEach(c=>makePrivateChapterLesson(c,lex));requireAdmin(ticket);
+  if(!count){out.textContent='البطاقات موجودة مسبقًا؛ لم تُكرر ولم تتغير النتائج.';$('k23-json').value='';return}
+  if(!confirm('إضافة '+count+' بطاقة جديدة للفصل السادس من B1 من الأرشيف المحلي؟ لن تتغير البطاقات أو النتائج السابقة.')){out.textContent='أُلغي الاستيراد.';return}
+  requireAdmin(ticket);
+  const oldId=current()?.id,updated={...saved,chapterCards:next};
+  try{localStorage.setItem(KEY,JSON.stringify(updated))}catch{throw Error('تعذر حفظ البطاقات. لم تتغير البطاقات السابقة.')}
+  saved=updated;autoLex=lex;rebuildAuto(lex);index=Math.max(0,lessons.findIndex(l=>l.id===oldId));buildLessonList();render();
+  out.textContent='أضيفت '+count+' بطاقة؛ الفصل السادس من B1: '+next.filter(c=>c.chapter===23).length+' بطاقة. البطاقات والنتائج السابقة محفوظة.';$('k23-json').value='';
+ }catch(e){out.textContent='تعذر استيراد الدفعة: '+e.message;try{$('k23-archive-state').textContent=k23StatusText(await archiveStatus23())}catch{}}
+ finally{$('book').inert=false;busy=false;setControls();void pump()}
+};
 function makeAutoLesson(c,lex){
  if(c.reviewRevision===5)validateV13Card(c,pilotLessons,lex);
  else if(c.reviewRevision===4)validateV11Card(c,pilotLessons,lex);
@@ -2062,7 +2121,7 @@ function makeAutoLesson(c,lex){
 }
 const privateChapterOrder=(a,b)=>(a.chapter>=7?a.chapter-6:0)-(b.chapter>=7?b.chapter-6:0)||a.n-b.n||a.start-b.start;
 function rebuildAuto(lex){const keep=lessons.filter(l=>!l.autoCard);let auto=[];for(const c of saved.bookAuto||[]){try{auto.push(makeAutoLesson(c,lex))}catch(e){console.warn('Invalid saved card',c.id)}}auto.sort((a,b)=>a.n-b.n||a.start-b.start);const chapter=[];for(const c of saved.chapterCards||[]){try{chapter.push(makePrivateChapterLesson(c,lex))}catch(e){console.warn('Invalid private chapter card',c.id)}}chapter.sort(privateChapterOrder);lessons=[...keep,...auto,...chapter]}
-function buildLessonList(){const list=$('lesson-list');list.replaceChildren();let group='';lessons.forEach((l,i)=>{if(group!==l.group){group=l.group;const h=document.createElement('h3');h.className='list-group';h.textContent=group;list.append(h)}const b=document.createElement('button');b.className='list-item';b.dataset.index=i;b.textContent=(i+1)+'. '+(l.text||'مقطع يحتاج مراجعة')+(l.reviewV13&&![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].includes(l.chapter)?' · ['+l.reviewV13.number+']':'');b.onclick=()=>select(i);list.append(b)})}
+function buildLessonList(){const list=$('lesson-list');list.replaceChildren();let group='';lessons.forEach((l,i)=>{if(group!==l.group){group=l.group;const h=document.createElement('h3');h.className='list-group';h.textContent=group;list.append(h)}const b=document.createElement('button');b.className='list-item';b.dataset.index=i;b.textContent=(i+1)+'. '+(l.text||'مقطع يحتاج مراجعة')+(l.reviewV13&&![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].includes(l.chapter)?' · ['+l.reviewV13.number+']':'');b.onclick=()=>select(i);list.append(b)})}
 const bookCallbacks={
  pilot(){return pilotLessons},
  hasCard(id){return (saved.bookAuto||[]).some(c=>c.id===id)},
@@ -2136,7 +2195,7 @@ restorePromise=(async()=>{
 mountAdmin();
 onAdminChange(v=>{
  if(!v)clearOriginalTrack();
- if(v&&!$('book').hidden){void refreshK3Archive();void refreshK4Archive();void refreshK5Archive();void refreshK6Archive();void refreshK7Archive();void refreshK8Archive();void refreshK9Archive();void refreshK10Archive();void refreshK11Archive();void refreshK12Archive();void refreshK13Archive();void refreshK14Archive();void refreshK15Archive();void refreshK16Archive();void refreshK17Archive();void refreshK18Archive();void refreshK19Archive();void refreshK20Archive();void refreshK21Archive();void refreshK22Archive();}
+ if(v&&!$('book').hidden){void refreshK3Archive();void refreshK4Archive();void refreshK5Archive();void refreshK6Archive();void refreshK7Archive();void refreshK8Archive();void refreshK9Archive();void refreshK10Archive();void refreshK11Archive();void refreshK12Archive();void refreshK13Archive();void refreshK14Archive();void refreshK15Archive();void refreshK16Archive();void refreshK17Archive();void refreshK18Archive();void refreshK19Archive();void refreshK20Archive();void refreshK21Archive();void refreshK22Archive();void refreshK23Archive();}
  if(!v&&$('test').hidden===false){$('test').hidden=true;$('practice').hidden=false;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('selected',b.dataset.tab==='practice')}
  setControls();
 });
