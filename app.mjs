@@ -36,6 +36,7 @@ import {chunkBounds,normalizeSegments} from './book-auto-core.mjs';
 import {compareWords} from './word-check.mjs';
 import {compareSmart,languageHints,SMART_VERSION} from './smart-language.mjs';
 import {chapter2Proposal} from './chapter2-ipa.mjs';
+import {createIPAAuditor,auditLabel} from './ipa-audit-v40.mjs';
 import {jointSignals,signals,dualSignals} from './word-feedback.mjs?v=17';
 import {playReadyCue,stripCapturedCue,wavBlob} from './record-audio.mjs';
 const $=id=>document.getElementById(id);
@@ -708,7 +709,65 @@ async function pump(){
  finally{activeJob=null;refreshShown(j.row);refreshJobs();considerAutoAdvance(lessons.find(l=>l.id===j.lessonId),j.row,j.row.lexical,advanceStored&&j.row.lexical?.status==='done');void pump()}
 }
 function clearBlob(){if(refBlobURL){URL.revokeObjectURL(refBlobURL);refBlobURL=null}}
-function showWord(w){if(!autoLex)return;cancelAutoAdvance();const d=lookup(w,autoLex,pilotLessons),l=current(),rec=l?.phonetics?.find(x=>x.w===w);if([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l?.chapter)){d.ar=l.glosses?.[l.text.split(/\s+/).indexOf(w)]||d.ar;d.ipaNote='معنى في سياق البطاقة';}if(l?.autoCard){d.ipa=rec?.ipa||(!l.listeningOnly&&[2,3,4,5].includes(l.reviewRevision)?l.ipa.split(/\s+/)[l.text.split(/\s+/).indexOf(w)]:null);if(rec?.src)d.ipaNote=rec.src}const p=$('auto-word-popup');p.replaceChildren();const close=document.createElement('button');close.textContent='إغلاق';close.onclick=()=>p.hidden=true;const title=document.createElement('strong');title.textContent=w;const q=document.createElement('p');q.textContent=(d.ar||'معنى عربي غير متاح')+(d.ipa?' · ['+d.ipa+']':'');const grammar=document.createElement('p');grammar.textContent=[d.pos,d.lemma].filter(Boolean).join(' · ');p.append(close,title,q,grammar);if(d.ipaNote)p.append(Object.assign(document.createElement('p'),{textContent:d.ipaNote}));if(d.fr){const f=document.createElement('p');f.textContent='Français : '+d.fr;p.append(f)}if(d.verb){const v=document.createElement('p');v.dir='ltr';v.textContent='Infinitiv: '+d.lemma+' · Präsens (hien): '+d.verb[1]+(d.verb[2]?' · Präteritum: '+d.verb[2]:'')+' · Perfekt: '+d.verb[3];p.append(v)}if(d.id){const a=document.createElement('a');a.textContent='LOD — تفاصيل وتصريف';a.target='_blank';a.rel='noopener';a.href='https://lod.lu/en/entry/'+encodeURIComponent(d.id);p.append(a)}p.hidden=false}
+// V0.40: lexical review is a read-only overlay.  Never write a card, target or history entry.
+let ipaReviewCache=null,ipaReviewReport=null,ipaReviewCursor=-1;
+function getIPAAuditor(){
+ if(!autoLex)return null;
+ const inputs=[autoLex,pilotLessons,saved.bookAuto,saved.chapterCards,saved.bookLessons];
+ if(!ipaReviewCache||inputs.some((x,i)=>x!==ipaReviewCache.inputs[i])){
+  ipaReviewCache={inputs,auditor:createIPAAuditor(autoLex,pilotLessons,[...(saved.bookAuto||[]),...(saved.chapterCards||[]),...(saved.bookLessons||[])])};
+  ipaReviewReport=null;ipaReviewCursor=-1;
+  $('ipa-audit-next').disabled=true;$('ipa-audit-status').textContent='أعد الفحص بعد تحديث البطاقات.';$('ipa-audit-terms').hidden=true;
+ }
+ return ipaReviewCache.auditor;
+}
+function reviewLine(w){
+ let t=w.word+' — '+(w.ipa&&w.values.length>1?w.ipa+' (بدائل: '+w.values.filter(x=>x!==w.ipa).join(' / ')+')':w.values.length?w.values.join(' / '):'؟')+' · '+auditLabel(w.status);
+ if(w.reason)t+=' · '+w.reason;
+ return t;
+}
+function renderIPAAudit(l){
+ const details=$('ipa-audit-details'),auditor=getIPAAuditor();
+ details.hidden=!auditor||!l?.text;details.open=false;
+ $('ipa-audit-word-list').replaceChildren();$('ipa-audit-draft').textContent='';
+ if(details.hidden)return;
+ const a=auditor.card(l);
+ $('ipa-audit-card-summary').textContent='تدقيق IPA · '+a.counts.exact+'/'+a.n+' قاموسي · '+(a.counts.prior+a.counts.derived)+' مقترح · '+(a.counts.ambiguous+a.counts.missing)+' غير محسوم';
+ $('ipa-audit-draft').textContent=a.draft;
+ // Keep the existing scored/proposed IPA unchanged. Only fill the visible empty line,
+ // never the lesson's IPA field or scoring target.
+ if(!l.ipa&&!l.ipaDraft&&a.n)$('ipa').textContent=(a.status==='unresolved'?'IPA لغوي جزئي: ':'IPA لغوي مقترح: ')+'['+a.draft+']';
+ for(const w of a.words.filter(w=>w.status!=='nonword')){
+  const p=document.createElement('p');p.className='note';p.dir='auto';p.textContent=reviewLine(w);$('ipa-audit-word-list').append(p);
+ }
+}
+$('ipa-audit-run').onclick=async()=>{
+ if(!isAdmin()||busy||recording||starting||preparing)return;
+ const out=$('ipa-audit-status');out.textContent='جارٍ فحص البطاقات…';$('ipa-audit-run').disabled=true;
+ try{
+  if(!autoLex)autoLex=await loadLexicon();
+  if(!isAdmin())return;
+  const auditor=getIPAAuditor();ipaReviewReport=auditor.summarize(lessons);ipaReviewCursor=-1;
+  const a=ipaReviewReport;
+  out.textContent='تم فحص '+a.total+' بطاقة. مطابقات قاموسية لجميع الكلمات: '+a.dictionary+'؛ اقتراح كامل يحتاج مراجعة: '+a.tentative+'؛ غير محسوم أو ناقص: '+a.unresolved+'. مجموع الكلمات: '+a.words+' · قاموسي مباشر: '+a.exact+' · سابق أو مشتق: '+(a.prior+a.derived)+' · متعدد أو مفقود: '+(a.ambiguous+a.missing)+'. لا يعني التطابق اللغوي تطابق الصوت.';
+  $('ipa-audit-next').disabled=!a.reviewIds.length;
+  const terms=$('ipa-audit-term-list');terms.replaceChildren();
+  for(const w of a.unresolvedTerms.slice(0,30)){
+   const p=document.createElement('p');p.className='note';p.dir='auto';p.textContent=w.word+' · '+w.count+' تكرارًا · '+(w.values.length?w.values.join(' / '):'بحاجة للمراجعة');terms.append(p);
+  }
+  $('ipa-audit-terms').hidden=!a.unresolvedTerms.length;
+  renderIPAAudit(current());
+ }catch(e){out.textContent='تعذر الفحص: '+e.message}
+ finally{$('ipa-audit-run').disabled=false}
+};
+$('ipa-audit-next').onclick=()=>{
+ if(!isAdmin()||busy||recording||starting||preparing)return;
+ getIPAAuditor();
+ if(!ipaReviewReport?.reviewIds.length)return;
+ ipaReviewCursor=(ipaReviewCursor+1)%ipaReviewReport.reviewIds.length;
+ const i=lessons.findIndex(l=>l.id===ipaReviewReport.reviewIds[ipaReviewCursor]);if(i>=0){select(i);$('ipa-audit-details').open=true}
+};
+function showWord(w){if(!autoLex)return;cancelAutoAdvance();const d=lookup(w,autoLex,pilotLessons),l=current(),rec=l?.phonetics?.find(x=>x.w===w);if([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l?.chapter)){d.ar=l.glosses?.[l.text.split(/\s+/).indexOf(w)]||d.ar;d.ipaNote='معنى في سياق البطاقة';}if(l?.autoCard){d.ipa=rec?.ipa||(!l.listeningOnly&&[2,3,4,5].includes(l.reviewRevision)?l.ipa.split(/\s+/)[l.text.split(/\s+/).indexOf(w)]:null);if(rec?.src)d.ipaNote=rec.src}const p=$('auto-word-popup');p.replaceChildren();const close=document.createElement('button');close.textContent='إغلاق';close.onclick=()=>p.hidden=true;const title=document.createElement('strong');title.textContent=w;const q=document.createElement('p');q.textContent=(d.ar||'معنى عربي غير متاح')+(d.ipa?' · ['+d.ipa+']':'');const grammar=document.createElement('p');grammar.textContent=[d.pos,d.lemma].filter(Boolean).join(' · ');p.append(close,title,q,grammar);if(d.ipaNote)p.append(Object.assign(document.createElement('p'),{textContent:d.ipaNote}));if(d.fr){const f=document.createElement('p');f.textContent='Français : '+d.fr;p.append(f)}if(d.verb){const v=document.createElement('p');v.dir='ltr';v.textContent='Infinitiv: '+d.lemma+' · Präsens (hien): '+d.verb[1]+(d.verb[2]?' · Präteritum: '+d.verb[2]:'')+' · Perfekt: '+d.verb[3];p.append(v)}const aw=getIPAAuditor()?.card(l).words.find(x=>x.word===w);if(aw&&aw.status!=='nonword'){const note=document.createElement('p');note.className='note';note.dir='auto';note.textContent=reviewLine(aw);p.append(note)}if(d.id){const a=document.createElement('a');a.textContent='LOD — تفاصيل وتصريف';a.target='_blank';a.rel='noopener';a.href='https://lod.lu/en/entry/'+encodeURIComponent(d.id);p.append(a)}p.hidden=false}
 function render(){
   const l=current();if(!l)return;
   cancelAutoAdvance();clearRef();clearOriginalTrack();clearOwn();clearBlob();
@@ -717,6 +776,7 @@ function render(){
   $('group').textContent=l.group;$('lesson-index').textContent='الجملة '+(index+1)+' من '+lessons.length+(l.reviewV13&&![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?' · رقمها السابق '+l.reviewV13.number:'');
   $('progress').style.width=((index+1)/lessons.length*100)+'%';
   $('sentence').textContent=(l.text||'مقطع يحتاج مراجعة');$('auto-notice').hidden=!l.autoCard;$('auto-word-popup').hidden=true;if(l.autoCard){$('auto-notice').textContent='بطاقة محلية · '+l.translationKind+(l.autoCard&&![2,3,4,5].includes(l.reviewRevision)?' · استورد المراجعة الخاصة قبل التقييم':invalidMode(l)?' · مرجع غير صالح؛ البطاقة محفوظة بلا تسجيل أو تقييم':manualMode(l)?' · تسجيل ومقارنة سمعية دون درجة':l.ipaOnly?' · تقييم IPA تجريبي بعد فرز محلي؛ دون مطابقة الكلمات':l.asrOnly?' · تدريب الكلمات فقط (LuxASR) دون درجة IPA':l.listeningOnly?' · للاستماع فقط؛ النطق أو الحدود يحتاجان تحققًا':l.provisional?' · IPA مقترح غير محقق':'')+' · '+(l.localIPA?'اختُبر IPA محليًا وفعّله المتعلم؛ مؤشر تجريبي غير معاير.':l.reviewV13?.reason||l.reviewV11?.reason||l.timingNote||'التوقيت آلي تقريبي؛ التقييم تجريبي.');$('sentence').replaceChildren();for(const w of (l.text||'مقطع يحتاج مراجعة').split(/\s+/u)){const b=document.createElement('button');b.className='auto-word';b.textContent=w;b.onclick=()=>showWord(w);$('sentence').append(b,document.createTextNode(' '))}}$('ipa').textContent=l.ipa?(l.listeningOnly?'IPA مقترح: ':'')+'['+l.ipa+']':l.ipaDraft?'IPA جزئي: '+l.ipaDraft:'IPA غير محقق';$('translation').textContent=l.ar;$('source').href=l.source;$('source').textContent=l.privateBook?'المصدر: INLL · تدريب شخصي':'المصدر: LOD';referenceAudio.src=l.autoCard?'':l.audio;$('original-track-panel').hidden=!l.autoCard;$('original-track-status').textContent='';
+  renderIPAAudit(l);
   const a=l.audit; $('reference-audit').hidden=!l.autoCard;$('native-test-result').textContent='';
   $('reference-audit-summary').textContent=a?((a.native?'IPA للأصل: '+pct(a.native.prob)+' · الاكتمال '+pct(a.native.completeness)+(a.control?' · تسجيل مختلف: '+pct(a.control.prob):''):'IPA للأصل: لم يتوفر هدف كامل')+' · LuxASR Base: '+(a.expectedWords?a.matched+'/'+a.expectedWords+' كلمة':'نص غير محسوم')+' · '+(l.reviewV13?.referenceChanged?'مؤشرات المرجع السابق فقط (لم نعد اختبار المرجع الجديد)':l.reviewV13?.reason||l.reviewV11?.reason||a.reason)):[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?'لم يُراجع المرجع سمعيًا بعد. استمع إلى الصوت الأصلي ثم اختبره محليًا.':'لم تُستورد مراجعة المرجع V0.9 بعد.';
   $('reference-audit-text').textContent=a?.asrText||'';
@@ -1125,7 +1185,7 @@ $('run-test').onclick=async()=>{
 };
 $('export-data').onclick=()=>{
  if(!isAdmin())return;
-  const data={version:'0.39',autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?{chapter:l.chapter,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
+  const data={version:'0.40',autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?{chapter:l.chapter,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
   const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 
