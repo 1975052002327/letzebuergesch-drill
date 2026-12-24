@@ -196,11 +196,11 @@ export function createIPAAuditor(lex,pilot=[],stored=[]){
   const draft=words.filter(w=>w.status!=='nonword').map(w=>w.ipa||'⟨?⟩').join(' ');
   return {words,counts,n,draft,status:!n||counts.ambiguous||counts.missing?'unresolved':counts.prior||counts.derived?'tentative':'dictionary'};
  }
- function summarize(cards){
+ function summarize(cards,reviewCard=card){
   const result={total:0,dictionary:0,tentative:0,unresolved:0,words:0,exact:0,prior:0,derived:0,ambiguous:0,missing:0,nonword:0,universityWords:0,universityCards:0,supplementWords:0,supplementCards:0,contextWords:0,contextCards:0,firstUnresolved:null,firstTentative:null,reviewIds:[],unresolvedTerms:[]};
   const terms=new Map(),unresolvedIds=[],tentativeIds=[];
   cards.forEach((c,i)=>{
-   const a=card(c);result.total++;result[a.status]++;result.words+=a.n;
+   const a=reviewCard(c);result.total++;result[a.status]++;result.words+=a.n;
    for(const k of Object.keys(a.counts))result[k]+=a.counts[k];
    const mc=a.words.filter(w=>w.modelSource).length;result.universityWords+=mc;if(mc)result.universityCards++;
    const sc=a.words.filter(w=>w.supplementSource).length;result.supplementWords+=sc;if(sc)result.supplementCards++;

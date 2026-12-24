@@ -37,6 +37,7 @@ import {compareWords} from './word-check.mjs';
 import {compareSmart,languageHints,SMART_VERSION} from './smart-language.mjs';
 import {chapter2Proposal} from './chapter2-ipa.mjs';
 import {createIPAAuditor,auditLabel} from './ipa-audit-v43.mjs';
+import {upgradeIPAAuditor} from './ipa-context-v48.mjs';
 import {prepareAcousticSample,screenAcousticSample} from './ipa-acoustic-v44.mjs';
 import {prepareDiagnostic,runDiagnostic} from './ipa-diagnostic-v45.mjs';
 import {disagreement,disagreementText,BOUNDARY_CASES,boundaryWindows} from './ipa-review-v46.mjs';
@@ -730,15 +731,16 @@ async function pump(){
 function clearBlob(){if(refBlobURL){URL.revokeObjectURL(refBlobURL);refBlobURL=null}}
 // V0.43: lexical review is a read-only overlay.  Never write a card, target or history entry.
 let ipaReviewCache=null,ipaReviewReport=null,ipaReviewCursor=-1,ipaPriorityReport=null;
-function getIPAAuditor(){
+function getIPAAuditor(legacy=false){
  if(!autoLex)return null;
  const inputs=[autoLex,pilotLessons,saved.bookAuto,saved.chapterCards,saved.bookLessons];
  if(!ipaReviewCache||inputs.some((x,i)=>x!==ipaReviewCache.inputs[i])){
-  ipaReviewCache={inputs,auditor:createIPAAuditor(autoLex,pilotLessons,[...(saved.bookAuto||[]),...(saved.chapterCards||[]),...(saved.bookLessons||[])])};
-  ipaReviewReport=null;ipaReviewCursor=-1;ipaPriorityReport=null;$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';
+  const baseline=createIPAAuditor(autoLex,pilotLessons,[...(saved.bookAuto||[]),...(saved.chapterCards||[]),...(saved.bookLessons||[])]);
+  ipaReviewCache={inputs,baseline,auditor:upgradeIPAAuditor(baseline,autoLex)};
+  ipaReviewReport=null;ipaReviewCursor=-1;ipaPriorityReport=null;$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';$('ipa-v48-status').textContent='';
   $('ipa-audit-next').disabled=true;$('ipa-audit-status').textContent='أعد الفحص بعد تحديث البطاقات.';$('ipa-audit-terms').hidden=true;
  }
- return ipaReviewCache.auditor;
+ return legacy?ipaReviewCache.baseline:ipaReviewCache.auditor;
 }
 function reviewLine(w){
  let t=w.word+' — '+(w.ipa&&w.values.length>1?w.ipa+' (بدائل: '+w.values.filter(x=>x!==w.ipa).join(' / ')+')':w.values.length?w.values.join(' / '):'؟')+' · '+auditLabel(w.status);
@@ -754,7 +756,7 @@ $('ipa-acoustic-run').onclick=async()=>{
  acousticRunning=true;acousticStop=false;acousticReport=null;busy=true;list.replaceChildren();out.textContent='جارٍ اختيار العينة…';setControls();
  try{
   if(!autoLex)autoLex=await loadLexicon();requireAdmin(ticket);
-  const sample=prepareAcousticSample(lessons,{auditor:getIPAAuditor(),makeTarget:(text,ipa)=>makeBookTarget(text,ipa,pilotLessons,autoLex?.phones||{}),invalid:invalidMode});
+  const sample=prepareAcousticSample(lessons,{auditor:getIPAAuditor(true),makeTarget:(text,ipa)=>makeBookTarget(text,ipa,pilotLessons,autoLex?.phones||{}),invalid:invalidMode});
   if(!sample.length)throw Error('لا توجد بطاقات مناسبة في الأرشيف للاختبار.');
   const report=await screenAcousticSample(sample,{
    getAudio:comparisonReference,score,passes:passesLocalScreen,stop:()=>acousticStop||adminTicket()!==ticket,
@@ -785,7 +787,7 @@ $('ipa-diagnostic-run').onclick=async()=>{
  diagnosticRunning=true;diagnosticStop=false;diagnosticReport=null;busy=true;list.replaceChildren();out.textContent='جارٍ مطابقة البطاقات الأربع مع الاختبار السابق…';setControls();
  try{
   if(!autoLex)autoLex=await loadLexicon();requireAdmin(ticket);
-  const cases=await prepareDiagnostic(lessons,{auditor:getIPAAuditor(),makeTarget:(text,ipa)=>makeBookTarget(text,ipa,pilotLessons,autoLex?.phones||{}),invalid:invalidMode});
+  const cases=await prepareDiagnostic(lessons,{auditor:getIPAAuditor(true),makeTarget:(text,ipa)=>makeBookTarget(text,ipa,pilotLessons,autoLex?.phones||{}),invalid:invalidMode});
   const result=await runDiagnostic(cases,{getAudio:comparisonReference,score,verify,compare:compareSmart,passes:passesLocalScreen,stop:()=>diagnosticStop||adminTicket()!==ticket,
    onStep:(n,role,stage)=>out.textContent='البطاقة '+n+' من 4 · '+({original:'الأصل','control-1':'مختلف 1','control-2':'مختلف 2',expanded:'نافذة موسّعة مؤقتة'}[role]||role)+' · '+({audio:'قراءة الصوت',ipa:'IPA',asr:'LuxASR '+modelName(asrModel)}[stage]||stage)
   });
@@ -874,12 +876,12 @@ function renderIPAAudit(l){
  // never the lesson's IPA field or scoring target.
  if(!l.ipa&&!l.ipaDraft&&a.n)$('ipa').textContent=(a.status==='unresolved'?'IPA لغوي جزئي: ':'IPA لغوي مقترح: ')+'['+a.draft+']';
  for(const w of a.words.filter(w=>w.status!=='nonword')){
-  const p=document.createElement('p');p.className='note';p.dir='auto';p.textContent=reviewLine(w);$('ipa-audit-word-list').append(p);
+  const p=document.createElement('p');p.className='note';p.dir='auto';p.textContent=reviewLine(w);if(w.v48?.source){const a=document.createElement('a');a.textContent=' · مرجع V0.48';a.href=w.v48.source;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}$('ipa-audit-word-list').append(p);
  }
 }
 $('ipa-audit-run').onclick=async()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
- const out=$('ipa-audit-status');out.textContent='جارٍ فحص البطاقات…';$('ipa-audit-run').disabled=true;ipaPriorityReport=null;$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';
+ const out=$('ipa-audit-status');out.textContent='جارٍ فحص البطاقات…';$('ipa-audit-run').disabled=true;ipaPriorityReport=null;$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';$('ipa-v48-status').textContent='';
  try{
   if(!autoLex)autoLex=await loadLexicon();
   if(!isAdmin())return;
@@ -889,7 +891,8 @@ $('ipa-audit-run').onclick=async()=>{
   $('ipa-audit-next').disabled=!a.reviewIds.length;
   const terms=$('ipa-audit-term-list');terms.replaceChildren();
   const priorities=prioritizeAudit(lessons,auditor,a);
-  ipaPriorityReport={kind:'letz-drill-ipa-priority-v47',date:new Date().toISOString(),summary:{total:a.total,dictionary:a.dictionary,tentative:a.tentative,unresolved:a.unresolved,words:a.words,ambiguous:a.ambiguous,missing:a.missing},terms:priorities};
+  ipaPriorityReport={kind:'letz-drill-ipa-priority-v48',date:new Date().toISOString(),summary:{total:a.total,dictionary:a.dictionary,tentative:a.tentative,unresolved:a.unresolved,words:a.words,ambiguous:a.ambiguous,missing:a.missing,v48:a.v48},terms:priorities};
+  $('ipa-v48-status').textContent='V0.48: '+a.v48.proposals+' موضعًا باقتراحات سياقية جديدة في '+a.v48.proposalCards+' بطاقة. '+a.v48.annotated+' موضعًا في '+a.v48.annotatedCards+' بطاقة مع توضيح سبب الحاجة إلى السماع؛ لا تُعتمد اقتراحات IPA تلقائيًا.';
   $('ipa-priority-status').textContent=priorities.length+' كلمة مكتوبة مختلفة تحتاج مراجعة · '+(a.ambiguous+a.missing)+' موضعًا. ترتيب الأولوية بحسب عدد البطاقات المتأثرة، لا بحسب صحة النطق.';
   for(const w of priorities.slice(0,30)){
    const section=document.createElement('div');section.className='reference-audit';
@@ -910,7 +913,7 @@ $('ipa-audit-export').onclick=()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
  getIPAAuditor();if(!ipaPriorityReport)return;
  const url=URL.createObjectURL(new Blob([JSON.stringify(ipaPriorityReport,null,2)],{type:'application/json'}));
- const a=document.createElement('a');a.href=url;a.download='Letz-Drill-IPA-Priority-V047.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ const a=document.createElement('a');a.href=url;a.download='Letz-Drill-IPA-Priority-V048.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };
 $('ipa-audit-next').onclick=()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;

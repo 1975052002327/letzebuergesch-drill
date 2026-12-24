@@ -81,7 +81,7 @@ export function prioritizeAudit(cards,auditor,summary){
    const k=key(w.word);
    if(!groups.has(k))groups.set(k,{key:k,word:w.word,variants:new Set(),values:new Set(),missing:0,ambiguous:0,cardIds:new Set(),occurrences:[]});
    const g=groups.get(k);g.variants.add(w.word);for(const v of w.values)g.values.add(v);g[w.status]++;g.cardIds.add(l.id);
-   g.occurrences.push({cardId:l.id,wordIndex:index,word:w.word,status:w.status,values:[...w.values],reason:w.reason||''});
+   g.occurrences.push({cardId:l.id,wordIndex:index,word:w.word,status:w.status,values:[...w.values],reason:w.reason||'',...(w.v48?{review:w.v48}:{})});
   }
  }
  return [...groups.values()].map(g=>({...g,variants:[...g.variants],values:[...g.values].sort(),cardIds:[...g.cardIds],affectedCards:g.cardIds.size,count:g.missing+g.ambiguous})).sort((a,b)=>b.affectedCards-a.affectedCards||b.count-a.count||a.word.localeCompare(b.word,'lb'));
