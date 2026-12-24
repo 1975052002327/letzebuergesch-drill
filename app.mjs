@@ -37,6 +37,7 @@ import {compareWords} from './word-check.mjs';
 import {compareSmart,languageHints,SMART_VERSION} from './smart-language.mjs';
 import {chapter2Proposal} from './chapter2-ipa.mjs';
 import {createIPAAuditor,auditLabel} from './ipa-audit-v43.mjs';
+import {prepareAcousticSample,screenAcousticSample} from './ipa-acoustic-v44.mjs';
 import {jointSignals,signals,dualSignals} from './word-feedback.mjs?v=17';
 import {playReadyCue,stripCapturedCue,wavBlob} from './record-audio.mjs';
 const $=id=>document.getElementById(id);
@@ -44,6 +45,7 @@ const KEY='letz-drill-pilot-v01';
 let saved={index:0,history:{}};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object'&&v.history&&typeof v.history==='object')saved={...saved,...v}}catch{}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved));return true}catch{$('storage-status').textContent='تعذر الحفظ المحلي؛ يمكنك تصدير النتائج قبل الإغلاق.';return false}}
+let acousticRunning=false,acousticStop=false,acousticReport=null;
 let lessons=[],index=0,worker,ready=false,loading=false,busy=false,recording=false,starting=false,seq=0,pending=new Map(),rec,stream,chunks=[],timer,context,ownURL;
 const normalizeModel=m=>['tiny','base','small'].includes(m)?m:'tiny';
 let asrModel=normalizeModel(saved.asrModel),asrWorker,asrReady=false,asrLoading=false,asrSeq=0,asrPending=new Map(),preparing=false,readyTimer,cueTimer,startWatchdog;
@@ -458,6 +460,9 @@ function recordUnavailable(l){return Boolean(!canRecordReference(l)||(!ready&&!m
 
 function setControls(){
   const blocked=busy||recording||starting||preparing;
+  $('ipa-acoustic-run').disabled=!isAdmin()||blocked||!ready||!restored||asrLoading||asrSwitching||!!activeJob||queueCount()>0;
+  $('ipa-acoustic-stop').disabled=!acousticRunning||acousticStop;
+  $('ipa-acoustic-export').disabled=acousticRunning||!acousticReport?.rows.length||!isAdmin();
   $('k2-import').disabled=!isAdmin()||blocked||!restored||asrLoading||loading||asrSwitching||!!activeJob||queueCount()>0;
   for(const id of ['k3-archive','k3-import','k3-refresh','k4-archive','k4-import','k4-refresh','k5-archive','k5-import','k5-refresh','k6-archive','k6-import','k6-refresh','k7-archive','k7-import','k7-refresh','k8-archive','k8-import','k8-refresh','k9-archive','k9-import','k9-refresh','k10-archive','k10-import','k10-refresh','k11-archive','k11-import','k11-refresh','k12-archive','k12-import','k12-refresh','k13-archive','k13-import','k13-refresh','k14-archive','k14-import','k14-refresh','k15-archive','k15-import','k15-refresh','k16-archive','k16-import','k16-refresh','k17-archive','k17-import','k17-refresh','k18-archive','k18-import','k18-refresh','k19-archive','k19-import','k19-refresh','k20-archive','k20-import','k20-refresh','k21-archive','k21-import','k21-refresh','k22-archive','k22-import','k22-refresh','k23-archive','k23-import','k23-refresh','k24-archive','k24-import','k24-refresh'])$(id).disabled=$('k2-import').disabled||k3Checking||k4Checking||k5Checking||k6Checking||k7Checking||k8Checking||k9Checking||k10Checking||k11Checking||k12Checking||k13Checking||k14Checking||k15Checking||k16Checking||k17Checking||k18Checking||k19Checking||k20Checking||k21Checking||k22Checking||k23Checking||k24Checking;
   const comparisonBlocked=blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!showWords(current());
@@ -726,6 +731,37 @@ function reviewLine(w){
  if(w.reason)t+=' · '+w.reason;
  return t;
 }
+// V0.44: compare original reference audio against two different real utterances.
+// No microphone, score activation, uploads, edits, or new learner attempts.
+$('ipa-acoustic-run').onclick=async()=>{
+ if(!isAdmin()||busy||recording||starting||preparing||!ready||!restored||asrLoading||asrSwitching||activeJob||queueCount()>0)return;
+ const ticket=adminTicket(),out=$('ipa-acoustic-status'),list=$('ipa-acoustic-rows');
+ cancelAutoAdvance();clearRef();clearOriginalTrack();bookModule?.pause();$('own-audio').pause();
+ acousticRunning=true;acousticStop=false;acousticReport=null;busy=true;list.replaceChildren();out.textContent='جارٍ اختيار العينة…';setControls();
+ try{
+  if(!autoLex)autoLex=await loadLexicon();requireAdmin(ticket);
+  const sample=prepareAcousticSample(lessons,{auditor:getIPAAuditor(),makeTarget:(text,ipa)=>makeBookTarget(text,ipa,pilotLessons,autoLex?.phones||{}),invalid:invalidMode});
+  if(!sample.length)throw Error('لا توجد بطاقات مناسبة في الأرشيف للاختبار.');
+  const report=await screenAcousticSample(sample,{
+   getAudio:comparisonReference,score,passes:passesLocalScreen,stop:()=>acousticStop||adminTicket()!==ticket,
+   onStep:(rows,item,stage)=>{if(stage!=='done')out.textContent='اختبار '+(rows.length+1)+' من '+sample.length+' · '+item.level+' · '+(stage==='original'?'الصوت الأصلي':'صوت مختلف '+stage.slice(-1));}
+  });
+  acousticReport={kind:'letz-drill-ipa-acoustic-sample-v44',date:new Date().toISOString(),...report};
+  out.textContent=(report.stopped?'توقف الاختبار. ':'انتهى الاختبار. ')+'عينة: '+report.planned+'؛ اكتمل: '+report.completed+'؛ اجتاز الفرز التجريبي: '+report.passed+'؛ لم يجتز: '+(report.completed-report.passed)+'؛ أخطاء/مقاطع ناقصة: '+report.errors+'. لا تفعيل تلقائي، ولا تعني النتيجة تحققًا سمعيًا بشريًا.';
+  for(const row of report.rows){
+   const b=document.createElement('div');b.className='note';const t=document.createElement('p');t.dir='auto';t.textContent=row.level+' · '+row.text;
+   const q=document.createElement('p');q.textContent=row.error?'لم يكتمل: '+row.error:'الأصل: '+pct(row.native)+' · اكتمال: '+pct(row.completeness)+' · مختلفان: '+row.other.map(pct).join(' / ')+' · '+(row.passed?'اجتاز الفرز':'يحتاج مراجعة');
+   b.append(t,q);list.append(b);
+  }
+ }catch(e){out.textContent='تعذر اختبار العينة: '+e.message}
+ finally{acousticRunning=false;busy=false;setControls();void pump()}
+};
+$('ipa-acoustic-stop').onclick=()=>{if(acousticRunning){acousticStop=true;$('ipa-acoustic-stop').disabled=true;$('ipa-acoustic-status').textContent='سيتم التوقف بعد انتهاء التحليل الحالي…'}};
+$('ipa-acoustic-export').onclick=()=>{
+ if(!isAdmin()||acousticRunning||!acousticReport?.rows.length)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(acousticReport,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='Letz-Drill-IPA-Acoustic-Sample-V044.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
 function renderIPAAudit(l){
  const details=$('ipa-audit-details'),auditor=getIPAAuditor();
  details.hidden=!auditor||!l?.text;details.open=false;
