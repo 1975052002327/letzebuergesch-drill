@@ -39,6 +39,7 @@ import {chapter2Proposal} from './chapter2-ipa.mjs';
 import {createIPAAuditor,auditLabel} from './ipa-audit-v43.mjs';
 import {prepareAcousticSample,screenAcousticSample} from './ipa-acoustic-v44.mjs';
 import {prepareDiagnostic,runDiagnostic} from './ipa-diagnostic-v45.mjs';
+import {disagreement,disagreementText,BOUNDARY_CASES,boundaryWindows} from './ipa-review-v46.mjs';
 import {jointSignals,signals,dualSignals} from './word-feedback.mjs?v=17';
 import {playReadyCue,stripCapturedCue,wavBlob} from './record-audio.mjs';
 const $=id=>document.getElementById(id);
@@ -51,6 +52,7 @@ let diagnosticRunning=false,diagnosticStop=false,diagnosticReport=null;
 let lessons=[],index=0,worker,ready=false,loading=false,busy=false,recording=false,starting=false,seq=0,pending=new Map(),rec,stream,chunks=[],timer,context,ownURL;
 const normalizeModel=m=>['tiny','base','small'].includes(m)?m:'tiny';
 let asrModel=normalizeModel(saved.asrModel),asrWorker,asrReady=false,asrLoading=false,asrSeq=0,asrPending=new Map(),preparing=false,readyTimer,cueTimer,startWatchdog;
+let boundaryAudio=null,boundaryPlayback=null,boundaryURL=null,boundaryToken=0,boundaryPending=false;
 let referenceAudio=new Audio(),playToken=0,bookModule=null,bookLoading=false,pilotLessons=[],autoLex=null,refBlobURL=null;
 const CLIP_LIMIT=12,QUEUE_LIMIT=2,INFLIGHT_KEY='letz-drill-pilot-asr-inflight-v04';
 const clips=createPendingAudioStore(),jobs=new Map();
@@ -58,7 +60,7 @@ let activeJob=null,restored=false,shownAttempt=null,viewGeneration=0,restoreProm
 let crashNote='',compareRunning=false,comparisonSample=null,k3Checking=false,k4Checking=false,k5Checking=false,k6Checking=false,k7Checking=false,k8Checking=false,k9Checking=false,k10Checking=false,k11Checking=false,k12Checking=false,k13Checking=false,k14Checking=false,k15Checking=false,k16Checking=false,k17Checking=false,k18Checking=false,k19Checking=false,k20Checking=false,k21Checking=false,k22Checking=false,k23Checking=false,k24Checking=false;
 let directPlayback=null,originalTrackURL=null,originalTrackToken=0,k6InterviewURL=null,k8FullURL=null,k9FullURL=null,k10FullURL=null,k11FullURL=null,k12FullURL=null,k13FullURL=null,k14FullURL=null,k15FullURL=null,k16FullURL=null,k17FullURL=null,k18FullURL=null,k19FullURL=null,k20FullURL=null,k21FullURL=null,k22FullURL=null,k23FullURL=null,k24FullURL=null;
 // The previous optional audio enhancement preference is deliberately ignored.
-function clearOriginalTrack(){originalTrackToken++;const b1wk56=$('k24-full-player');b1wk56.pause();b1wk56.removeAttribute('src');b1wk56.load();b1wk56.hidden=true;if(k24FullURL){URL.revokeObjectURL(k24FullURL);k24FullURL=null}const b1k6=$('k23-full-player');b1k6.pause();b1k6.removeAttribute('src');b1k6.load();b1k6.hidden=true;if(k23FullURL){URL.revokeObjectURL(k23FullURL);k23FullURL=null}const b1k5=$('k22-full-player');b1k5.pause();b1k5.removeAttribute('src');b1k5.load();b1k5.hidden=true;if(k22FullURL){URL.revokeObjectURL(k22FullURL);k22FullURL=null}const b1wk34=$('k21-full-player');b1wk34.pause();b1wk34.removeAttribute('src');b1wk34.load();b1wk34.hidden=true;if(k21FullURL){URL.revokeObjectURL(k21FullURL);k21FullURL=null}const b1k4=$('k20-full-player');b1k4.pause();b1k4.removeAttribute('src');b1k4.load();b1k4.hidden=true;if(k20FullURL){URL.revokeObjectURL(k20FullURL);k20FullURL=null}const b1wk12=$('k19-full-player');b1wk12.pause();b1wk12.removeAttribute('src');b1wk12.load();b1wk12.hidden=true;if(k19FullURL){URL.revokeObjectURL(k19FullURL);k19FullURL=null}const b1k3=$('k18-full-player');b1k3.pause();b1k3.removeAttribute('src');b1k3.load();b1k3.hidden=true;if(k18FullURL){URL.revokeObjectURL(k18FullURL);k18FullURL=null}const b1k2=$('k17-full-player');b1k2.pause();b1k2.removeAttribute('src');b1k2.load();b1k2.hidden=true;if(k17FullURL){URL.revokeObjectURL(k17FullURL);k17FullURL=null}const b1k1=$('k16-full-player');b1k1.pause();b1k1.removeAttribute('src');b1k1.load();b1k1.hidden=true;if(k16FullURL){URL.revokeObjectURL(k16FullURL);k16FullURL=null}const a2k8=$('k15-full-player');a2k8.pause();a2k8.removeAttribute('src');a2k8.load();a2k8.hidden=true;if(k15FullURL){URL.revokeObjectURL(k15FullURL);k15FullURL=null}const a2k7=$('k14-full-player');a2k7.pause();a2k7.removeAttribute('src');a2k7.load();a2k7.hidden=true;if(k14FullURL){URL.revokeObjectURL(k14FullURL);k14FullURL=null}const a2k6=$('k13-full-player');a2k6.pause();a2k6.removeAttribute('src');a2k6.load();a2k6.hidden=true;if(k13FullURL){URL.revokeObjectURL(k13FullURL);k13FullURL=null}const a2k5=$('k12-full-player');a2k5.pause();a2k5.removeAttribute('src');a2k5.load();a2k5.hidden=true;if(k12FullURL){URL.revokeObjectURL(k12FullURL);k12FullURL=null}const a2k4=$('k11-full-player');a2k4.pause();a2k4.removeAttribute('src');a2k4.load();a2k4.hidden=true;if(k11FullURL){URL.revokeObjectURL(k11FullURL);k11FullURL=null}const a2k3=$('k10-full-player');a2k3.pause();a2k3.removeAttribute('src');a2k3.load();a2k3.hidden=true;if(k10FullURL){URL.revokeObjectURL(k10FullURL);k10FullURL=null}const a2k2=$('k9-full-player');a2k2.pause();a2k2.removeAttribute('src');a2k2.load();a2k2.hidden=true;if(k9FullURL){URL.revokeObjectURL(k9FullURL);k9FullURL=null}const a2=$('k8-full-player');a2.pause();a2.removeAttribute('src');a2.load();a2.hidden=true;if(k8FullURL){URL.revokeObjectURL(k8FullURL);k8FullURL=null}const interview=$('k6-interview-player');interview.pause();interview.removeAttribute('src');interview.load();interview.hidden=true;if(k6InterviewURL){URL.revokeObjectURL(k6InterviewURL);k6InterviewURL=null}const a=$('original-track-player');a.pause();a.onloadedmetadata=null;a.removeAttribute('src');a.load();a.hidden=true;if(originalTrackURL){URL.revokeObjectURL(originalTrackURL);originalTrackURL=null}}
+function clearOriginalTrack(){clearBoundaryPlayback();originalTrackToken++;const b1wk56=$('k24-full-player');b1wk56.pause();b1wk56.removeAttribute('src');b1wk56.load();b1wk56.hidden=true;if(k24FullURL){URL.revokeObjectURL(k24FullURL);k24FullURL=null}const b1k6=$('k23-full-player');b1k6.pause();b1k6.removeAttribute('src');b1k6.load();b1k6.hidden=true;if(k23FullURL){URL.revokeObjectURL(k23FullURL);k23FullURL=null}const b1k5=$('k22-full-player');b1k5.pause();b1k5.removeAttribute('src');b1k5.load();b1k5.hidden=true;if(k22FullURL){URL.revokeObjectURL(k22FullURL);k22FullURL=null}const b1wk34=$('k21-full-player');b1wk34.pause();b1wk34.removeAttribute('src');b1wk34.load();b1wk34.hidden=true;if(k21FullURL){URL.revokeObjectURL(k21FullURL);k21FullURL=null}const b1k4=$('k20-full-player');b1k4.pause();b1k4.removeAttribute('src');b1k4.load();b1k4.hidden=true;if(k20FullURL){URL.revokeObjectURL(k20FullURL);k20FullURL=null}const b1wk12=$('k19-full-player');b1wk12.pause();b1wk12.removeAttribute('src');b1wk12.load();b1wk12.hidden=true;if(k19FullURL){URL.revokeObjectURL(k19FullURL);k19FullURL=null}const b1k3=$('k18-full-player');b1k3.pause();b1k3.removeAttribute('src');b1k3.load();b1k3.hidden=true;if(k18FullURL){URL.revokeObjectURL(k18FullURL);k18FullURL=null}const b1k2=$('k17-full-player');b1k2.pause();b1k2.removeAttribute('src');b1k2.load();b1k2.hidden=true;if(k17FullURL){URL.revokeObjectURL(k17FullURL);k17FullURL=null}const b1k1=$('k16-full-player');b1k1.pause();b1k1.removeAttribute('src');b1k1.load();b1k1.hidden=true;if(k16FullURL){URL.revokeObjectURL(k16FullURL);k16FullURL=null}const a2k8=$('k15-full-player');a2k8.pause();a2k8.removeAttribute('src');a2k8.load();a2k8.hidden=true;if(k15FullURL){URL.revokeObjectURL(k15FullURL);k15FullURL=null}const a2k7=$('k14-full-player');a2k7.pause();a2k7.removeAttribute('src');a2k7.load();a2k7.hidden=true;if(k14FullURL){URL.revokeObjectURL(k14FullURL);k14FullURL=null}const a2k6=$('k13-full-player');a2k6.pause();a2k6.removeAttribute('src');a2k6.load();a2k6.hidden=true;if(k13FullURL){URL.revokeObjectURL(k13FullURL);k13FullURL=null}const a2k5=$('k12-full-player');a2k5.pause();a2k5.removeAttribute('src');a2k5.load();a2k5.hidden=true;if(k12FullURL){URL.revokeObjectURL(k12FullURL);k12FullURL=null}const a2k4=$('k11-full-player');a2k4.pause();a2k4.removeAttribute('src');a2k4.load();a2k4.hidden=true;if(k11FullURL){URL.revokeObjectURL(k11FullURL);k11FullURL=null}const a2k3=$('k10-full-player');a2k3.pause();a2k3.removeAttribute('src');a2k3.load();a2k3.hidden=true;if(k10FullURL){URL.revokeObjectURL(k10FullURL);k10FullURL=null}const a2k2=$('k9-full-player');a2k2.pause();a2k2.removeAttribute('src');a2k2.load();a2k2.hidden=true;if(k9FullURL){URL.revokeObjectURL(k9FullURL);k9FullURL=null}const a2=$('k8-full-player');a2.pause();a2.removeAttribute('src');a2.load();a2.hidden=true;if(k8FullURL){URL.revokeObjectURL(k8FullURL);k8FullURL=null}const interview=$('k6-interview-player');interview.pause();interview.removeAttribute('src');interview.load();interview.hidden=true;if(k6InterviewURL){URL.revokeObjectURL(k6InterviewURL);k6InterviewURL=null}const a=$('original-track-player');a.pause();a.onloadedmetadata=null;a.removeAttribute('src');a.load();a.hidden=true;if(originalTrackURL){URL.revokeObjectURL(originalTrackURL);originalTrackURL=null}}
 $('original-track-player').addEventListener('play',()=>{cancelAutoAdvance();clearRef();$('own-audio').pause()});
 $('original-track').onclick=async()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
@@ -468,6 +470,7 @@ function setControls(){
   $('ipa-diagnostic-run').disabled=!isAdmin()||blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0;
   $('ipa-diagnostic-stop').disabled=!diagnosticRunning||diagnosticStop;
   $('ipa-diagnostic-export').disabled=diagnosticRunning||!diagnosticReport?.rows.length||!isAdmin();
+  renderBoundaryChoice();
   $('k2-import').disabled=!isAdmin()||blocked||!restored||asrLoading||loading||asrSwitching||!!activeJob||queueCount()>0;
   for(const id of ['k3-archive','k3-import','k3-refresh','k4-archive','k4-import','k4-refresh','k5-archive','k5-import','k5-refresh','k6-archive','k6-import','k6-refresh','k7-archive','k7-import','k7-refresh','k8-archive','k8-import','k8-refresh','k9-archive','k9-import','k9-refresh','k10-archive','k10-import','k10-refresh','k11-archive','k11-import','k11-refresh','k12-archive','k12-import','k12-refresh','k13-archive','k13-import','k13-refresh','k14-archive','k14-import','k14-refresh','k15-archive','k15-import','k15-refresh','k16-archive','k16-import','k16-refresh','k17-archive','k17-import','k17-refresh','k18-archive','k18-import','k18-refresh','k19-archive','k19-import','k19-refresh','k20-archive','k20-import','k20-refresh','k21-archive','k21-import','k21-refresh','k22-archive','k22-import','k22-refresh','k23-archive','k23-import','k23-refresh','k24-archive','k24-import','k24-refresh'])$(id).disabled=$('k2-import').disabled||k3Checking||k4Checking||k5Checking||k6Checking||k7Checking||k8Checking||k9Checking||k10Checking||k11Checking||k12Checking||k13Checking||k14Checking||k15Checking||k16Checking||k17Checking||k18Checking||k19Checking||k20Checking||k21Checking||k22Checking||k23Checking||k24Checking;
   const comparisonBlocked=blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!showWords(current());
@@ -495,8 +498,8 @@ function setControls(){
   const count=queueCount();
   $('queue-status').textContent=jobs.size>=CLIP_LIMIT?'بلغت قائمة التسجيلات المعلقة الحد الآمن؛ أعد التحقق أو احذف تسجيلًا معلقًا قبل تسجيل جديد.':count>=QUEUE_LIMIT?'يوجد تسجيلان في دور التحقق. يمكنك متابعة الاستماع والتنقل الآن؛ انتظر قبل تسجيل جديد.':count>0?'التحقق مستمر في الخلفية. يمكنك متابعة التدريب.':jobs.size?'توجد تسجيلات محفوظة لإعادة التحقق.':'';
 }
-function clearRef(){playToken++;const playback=directPlayback;directPlayback=null;playback?.stop();referenceAudio.pause();referenceAudio.onended=null;referenceAudio.ontimeupdate=null;$('listen').textContent='🔊 استمع'}
-document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&directPlayback?.active)clearRef()});
+function clearRef(){clearBoundaryPlayback();playToken++;const playback=directPlayback;directPlayback=null;playback?.stop();referenceAudio.pause();referenceAudio.onended=null;referenceAudio.ontimeupdate=null;$('listen').textContent='🔊 استمع'}
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&(directPlayback?.active||boundaryPlayback||boundaryPending))clearRef()});
 function clearOwn(){if(ownURL){$('own-audio').pause();$('own-audio').removeAttribute('src');$('own-audio').load();URL.revokeObjectURL(ownURL);ownURL=null}$('own-audio').hidden=true}
 function scrollToElement(id){
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -546,6 +549,8 @@ function displayResult(result,verification=null,keepGauge=false){
   const lv=$('lex-words');lv.replaceChildren();
   const dual=comparedSignals(current(),result);
   const joint=result&&current()?jointSignals(referenceTarget(current(),result),result.words,verification?.comparison):new Map();
+  const warning=!old&&result&&!verification?.error&&showIPA(current())&&showWords(current())?disagreementText(disagreement(result.prob,verification?.comparison,result.completeness,joint)):'';
+  $('ipa-disagreement-note').hidden=!warning;$('ipa-disagreement-note').textContent=warning;
   const usingDual=dual.size>0;
   $('joint-legend').hidden=!usingDual&&!joint.size;
   $('joint-legend-single').hidden=usingDual;
@@ -789,6 +794,8 @@ $('ipa-diagnostic-run').onclick=async()=>{
     const block=document.createElement('div');block.className='compare-card';
     const title=document.createElement('strong');title.textContent=({original:'الأصل','control-1':'مختلف 1','control-2':'مختلف 2',expanded:'نافذة موسعة مؤقتًا'}[c.role]||c.role)+' · '+(Number.isFinite(c.seconds)?c.seconds.toFixed(2)+' ث':'—');block.append(title);
     const q=document.createElement('p');q.className='note';q.textContent=c.audioError?'الصوت: '+c.audioError:'IPA: '+(c.ipa?pct(c.ipa.prob)+' · اكتمال '+pct(c.ipa.completeness):c.ipaError||'—')+' · LuxASR مقابل الجملة المستهدفة: '+(c.asr?.againstTarget?c.asr.againstTarget.matched+'/'+c.asr.againstTarget.expectedWords:c.asr?.error||'—')+(c.role.startsWith('control')&&c.asr?.againstOwnText?' · مقابل نص المقطع المختلف نفسه: '+c.asr.againstOwnText.matched+'/'+c.asr.againstOwnText.expectedWords:'');block.append(q);
+    const warning=disagreementText(disagreement(c.ipa?.prob,c.asr?.againstTarget,c.ipa?.completeness,jointSignals(row.text,c.ipa?.words,c.asr?.againstTarget)));
+    if(warning){const w=document.createElement('p');w.className='note';w.textContent=warning;block.append(w)}
     if(c.asr?.text){const v=document.createElement('p');v.dir='ltr';v.className='transcript';v.textContent=c.asr.text;block.append(v)}
     if(c.ipa?.words?.length&&['original','expanded'].includes(c.role)){
      const ws=document.createElement('p');ws.dir='ltr';ws.className='note';ws.textContent=c.ipa.words.map(w=>w.text+' '+pct(w.prob)).join(' · ');block.append(ws)
@@ -806,6 +813,46 @@ $('ipa-diagnostic-export').onclick=()=>{
  const url=URL.createObjectURL(new Blob([JSON.stringify(diagnosticReport,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='Letz-Drill-IPA-Dual-Diagnostic-V045.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };
+// V0.46: original MP3 audition only; no clipping, no database writes.
+function boundaryLesson(){const id=$('boundary-choice').value||BOUNDARY_CASES[0].id;return lessons.find(l=>l.id===id)}
+function renderBoundaryChoice(){
+ const l=boundaryLesson(),w=boundaryWindows(l);
+ $('boundary-caption').textContent=w?l.text+' · '+w.original.start.toFixed(3)+'–'+w.original.end.toFixed(3)+' ث / '+w.expanded.start.toFixed(3)+'–'+w.expanded.end.toFixed(3)+' ث':'البطاقة غير متاحة أو تختلف حدودها عن التشخيص؛ لم تُعدّل.';
+ const blocked=!isAdmin()||!restored||busy||recording||starting||preparing;
+ $('boundary-choice').disabled=blocked;
+ for(const id of ['boundary-original','boundary-expanded'])$(id).disabled=blocked||!w;
+ $('boundary-stop').disabled=!boundaryPlayback&&!boundaryPending;
+}
+function clearBoundaryPlayback(message='توقف الاستماع. لم تتغير الحدود.'){
+ const wasActive=!!boundaryPlayback||boundaryPending;boundaryToken++;boundaryPending=false;
+ boundaryPlayback?.stop();boundaryPlayback=null;
+ if(boundaryAudio){boundaryAudio.pause();boundaryAudio.removeAttribute('src');boundaryAudio.load();boundaryAudio=null}
+ if(boundaryURL){URL.revokeObjectURL(boundaryURL);boundaryURL=null}
+ if(wasActive){$('boundary-status').textContent=message;$('boundary-stop').disabled=true}
+}
+async function playBoundary(which){
+ if(!isAdmin()||!restored||busy||recording||starting||preparing)return;
+ const l=boundaryLesson(),window=boundaryWindows(l)?.[which];if(!window)return;
+ cancelAutoAdvance();feedback.stopSound();clearRef();clearOriginalTrack();bookModule?.pause();$('own-audio').pause();
+ const token=++boundaryToken,ticket=adminTicket();
+ boundaryPending=true;$('boundary-status').textContent='جارٍ قراءة التسجيل الأصلي…';renderBoundaryChoice();
+ try{
+  const local=await getChapterAudio(l.trackId);
+  if(token!==boundaryToken)return;
+  requireAdmin(ticket);
+  if(!local||local.hash!==l.hash||!(local.blob instanceof Blob))throw Error('الصوت المحلي المطابق غير متاح؛ تحقق من أرشيف A2.1 الفصل الأول.');
+  if(busy||recording||starting||preparing)throw Error('انتظر انتهاء المهمة الحالية.');
+  const end=Number.isFinite(local.seconds)?Math.min(window.end,local.seconds):window.end;
+  boundaryAudio=new Audio();boundaryURL=URL.createObjectURL(local.blob);boundaryAudio.src=boundaryURL;
+  boundaryPlayback=originalPlayback(boundaryAudio,{start:window.start,end,speed:1,repeat:1,onDone:()=>{if(token===boundaryToken)clearBoundaryPlayback('انتهى الاستماع. الحدود والنتائج محفوظة.')},onError:e=>{if(token===boundaryToken)clearBoundaryPlayback('تعذر الاستماع: '+e.message)}});
+  boundaryPending=false;$('boundary-status').textContent=(which==='original'?'الحدود الأصلية':'حدود موسعة مؤقتًا')+' · '+window.start.toFixed(3)+'–'+end.toFixed(3)+' ث';renderBoundaryChoice();
+  boundaryPlayback.start();
+ }catch(e){if(token===boundaryToken)clearBoundaryPlayback('تعذر الاستماع: '+e.message)}
+}
+$('boundary-choice').onchange=()=>{clearBoundaryPlayback();renderBoundaryChoice()};
+$('boundary-original').onclick=()=>playBoundary('original');
+$('boundary-expanded').onclick=()=>playBoundary('expanded');
+$('boundary-stop').onclick=()=>clearBoundaryPlayback();
 function renderIPAAudit(l){
  const details=$('ipa-audit-details'),auditor=getIPAAuditor();
  details.hidden=!auditor||!l?.text;details.open=false;
