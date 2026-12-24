@@ -37,11 +37,11 @@ import {compareWords} from './word-check.mjs';
 import {compareSmart,languageHints,SMART_VERSION} from './smart-language.mjs';
 import {chapter2Proposal} from './chapter2-ipa.mjs';
 import {createIPAAuditor,auditLabel} from './ipa-audit-v43.mjs';
-import {upgradeIPAAuditor} from './ipa-context-v48.mjs';
+import {upgradeIPAAuditor,prioritizeAudit,assertPriorityConsistency} from './ipa-context-v481.mjs';
 import {prepareAcousticSample,screenAcousticSample} from './ipa-acoustic-v44.mjs';
 import {prepareDiagnostic,runDiagnostic} from './ipa-diagnostic-v45.mjs';
 import {disagreement,disagreementText,BOUNDARY_CASES,boundaryWindows} from './ipa-review-v46.mjs';
-import {triage,triageText,boundaryObservation,prioritizeAudit} from './ipa-triage-v47.mjs';
+import {triage,triageText,boundaryObservation} from './ipa-triage-v47.mjs';
 import {jointSignals,signals,dualSignals} from './word-feedback.mjs?v=17';
 import {playReadyCue,stripCapturedCue,wavBlob} from './record-audio.mjs';
 const $=id=>document.getElementById(id);
@@ -891,8 +891,9 @@ $('ipa-audit-run').onclick=async()=>{
   $('ipa-audit-next').disabled=!a.reviewIds.length;
   const terms=$('ipa-audit-term-list');terms.replaceChildren();
   const priorities=prioritizeAudit(lessons,auditor,a);
-  ipaPriorityReport={kind:'letz-drill-ipa-priority-v48',date:new Date().toISOString(),summary:{total:a.total,dictionary:a.dictionary,tentative:a.tentative,unresolved:a.unresolved,words:a.words,ambiguous:a.ambiguous,missing:a.missing,v48:a.v48},terms:priorities};
-  $('ipa-v48-status').textContent='V0.48: '+a.v48.proposals+' موضعًا باقتراحات سياقية جديدة في '+a.v48.proposalCards+' بطاقة. '+a.v48.annotated+' موضعًا في '+a.v48.annotatedCards+' بطاقة مع توضيح سبب الحاجة إلى السماع؛ لا تُعتمد اقتراحات IPA تلقائيًا.';
+  assertPriorityConsistency(a,priorities);
+  ipaPriorityReport={kind:'letz-drill-ipa-priority-v481',date:new Date().toISOString(),summary:{total:a.total,dictionary:a.dictionary,tentative:a.tentative,unresolved:a.unresolved,words:a.words,ambiguous:a.ambiguous,missing:a.missing,emptyUnresolvedCards:a.emptyUnresolvedCards,v48:a.v48},terms:priorities};
+  $('ipa-v48-status').textContent='V0.48.1 — الملخص والقائمة متطابقان. '+a.v48.proposals+' موضعًا باقتراحات سياقية جديدة في '+a.v48.proposalCards+' بطاقة. '+a.v48.annotated+' موضعًا في '+a.v48.annotatedCards+' بطاقة مع توضيح سبب الحاجة إلى السماع؛ لا تُعتمد اقتراحات IPA تلقائيًا.';
   $('ipa-priority-status').textContent=priorities.length+' كلمة مكتوبة مختلفة تحتاج مراجعة · '+(a.ambiguous+a.missing)+' موضعًا. ترتيب الأولوية بحسب عدد البطاقات المتأثرة، لا بحسب صحة النطق.';
   for(const w of priorities.slice(0,30)){
    const section=document.createElement('div');section.className='reference-audit';
@@ -906,14 +907,14 @@ $('ipa-audit-run').onclick=async()=>{
   }
   $('ipa-audit-terms').hidden=!priorities.length;
   renderIPAAudit(current());
- }catch(e){out.textContent='تعذر الفحص: '+e.message}
+ }catch(e){ipaPriorityReport=null;ipaReviewReport=null;$('ipa-audit-next').disabled=true;out.textContent='تعذر الفحص: '+e.message}
  finally{$('ipa-audit-run').disabled=false;setControls()}
 };
 $('ipa-audit-export').onclick=()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
  getIPAAuditor();if(!ipaPriorityReport)return;
  const url=URL.createObjectURL(new Blob([JSON.stringify(ipaPriorityReport,null,2)],{type:'application/json'}));
- const a=document.createElement('a');a.href=url;a.download='Letz-Drill-IPA-Priority-V048.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ const a=document.createElement('a');a.href=url;a.download='Letz-Drill-IPA-Priority-V0481.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };
 $('ipa-audit-next').onclick=()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
