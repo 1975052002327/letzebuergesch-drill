@@ -36,7 +36,7 @@ import {chunkBounds,normalizeSegments} from './book-auto-core.mjs';
 import {compareWords} from './word-check.mjs';
 import {compareSmart,languageHints,SMART_VERSION} from './smart-language.mjs';
 import {chapter2Proposal} from './chapter2-ipa.mjs';
-import {createIPAAuditor,auditLabel} from './ipa-audit-v40.mjs';
+import {createIPAAuditor,auditLabel} from './ipa-audit-v41.mjs';
 import {jointSignals,signals,dualSignals} from './word-feedback.mjs?v=17';
 import {playReadyCue,stripCapturedCue,wavBlob} from './record-audio.mjs';
 const $=id=>document.getElementById(id);
@@ -709,7 +709,7 @@ async function pump(){
  finally{activeJob=null;refreshShown(j.row);refreshJobs();considerAutoAdvance(lessons.find(l=>l.id===j.lessonId),j.row,j.row.lexical,advanceStored&&j.row.lexical?.status==='done');void pump()}
 }
 function clearBlob(){if(refBlobURL){URL.revokeObjectURL(refBlobURL);refBlobURL=null}}
-// V0.40: lexical review is a read-only overlay.  Never write a card, target or history entry.
+// V0.41: lexical review is a read-only overlay.  Never write a card, target or history entry.
 let ipaReviewCache=null,ipaReviewReport=null,ipaReviewCursor=-1;
 function getIPAAuditor(){
  if(!autoLex)return null;
@@ -749,7 +749,7 @@ $('ipa-audit-run').onclick=async()=>{
   if(!isAdmin())return;
   const auditor=getIPAAuditor();ipaReviewReport=auditor.summarize(lessons);ipaReviewCursor=-1;
   const a=ipaReviewReport;
-  out.textContent='تم فحص '+a.total+' بطاقة. مطابقات قاموسية لجميع الكلمات: '+a.dictionary+'؛ اقتراح كامل يحتاج مراجعة: '+a.tentative+'؛ غير محسوم أو ناقص: '+a.unresolved+'. مجموع الكلمات: '+a.words+' · قاموسي مباشر: '+a.exact+' · سابق أو مشتق: '+(a.prior+a.derived)+' · متعدد أو مفقود: '+(a.ambiguous+a.missing)+'. لا يعني التطابق اللغوي تطابق الصوت.';
+  out.textContent='تم فحص '+a.total+' بطاقة. مطابقات قاموسية لجميع الكلمات: '+a.dictionary+'؛ اقتراح كامل يحتاج مراجعة: '+a.tentative+'؛ غير محسوم أو ناقص: '+a.unresolved+'. مجموع الكلمات: '+a.words+' · قاموسي مباشر: '+a.exact+' · سابق أو مشتق: '+(a.prior+a.derived)+' · متعدد أو مفقود: '+(a.ambiguous+a.missing)+'. اقتراح جامعي تجريبي: '+a.universityWords+' موضعًا في '+a.universityCards+' بطاقة (محسوبة ضمن السابق أو المشتق). لا يعني التطابق اللغوي تطابق الصوت.';
   $('ipa-audit-next').disabled=!a.reviewIds.length;
   const terms=$('ipa-audit-term-list');terms.replaceChildren();
   for(const w of a.unresolvedTerms.slice(0,30)){
