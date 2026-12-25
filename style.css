@@ -94,3 +94,5 @@ html:not(.admin-unlocked) [data-admin-only],html:not(.admin-unlocked) .discard-j
 
 .language-analysis{margin-top:12px;padding:12px;border:1px solid rgba(88,190,180,.35);border-radius:12px;background:rgba(15,55,66,.5)}.language-analysis strong{display:block;color:#9be2d7}.language-analysis p{margin:8px 0 0}.language-analysis[hidden],#original-track-player[hidden],#original-track-panel[hidden]{display:none!important}
 #original-track-player{width:100%;margin-top:8px}
+
+.track57-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.5rem 0}.track57-times label{min-width:0}.track57-times input{width:100%;min-width:0;box-sizing:border-box;font:inherit;color:inherit;background:#15394a;border:1px solid #4693aa;border-radius:8px;padding:.65rem}.reference-audit #track57-candidate{max-width:100%;width:100%;white-space:normal}.reference-audit #track57-neighbors button{margin-bottom:.5rem}
