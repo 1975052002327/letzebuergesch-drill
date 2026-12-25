@@ -37,9 +37,9 @@ import {compareWords} from './word-check.mjs';
 import {compareSmart,languageHints,SMART_VERSION} from './smart-language.mjs';
 import {chapter2Proposal} from './chapter2-ipa.mjs';
 import {createIPAAuditor,auditLabel} from './ipa-audit-v43.mjs';
-import {upgradeIPAAuditor,prioritizeAudit,assertPriorityConsistency,categoryLabels49,makeListeningQueue} from './ipa-context-v51.mjs';
+import {upgradeIPAAuditor,prioritizeAudit,assertPriorityConsistency,categoryLabels49,makeListeningQueue} from './ipa-context-v52.mjs';
 import {preparePriorityProbe,runPriorityProbe} from './ipa-probe-v51.mjs';
-import {boundaryCases51,runBoundaries51,boundaryLabels51} from './ipa-boundary-v51.mjs';
+import {boundaryCases52,runBoundaries52,boundaryLabels52} from './ipa-boundary-v52.mjs';
 import {prepareAcousticSample,screenAcousticSample} from './ipa-acoustic-v44.mjs';
 import {prepareDiagnostic,runDiagnostic} from './ipa-diagnostic-v45.mjs';
 import {disagreement,disagreementText,BOUNDARY_CASES,boundaryWindows} from './ipa-review-v46.mjs';
@@ -59,7 +59,7 @@ let asrModel=normalizeModel(saved.asrModel),asrWorker,asrReady=false,asrLoading=
 let boundaryAudio=null,boundaryPlayback=null,boundaryURL=null,boundaryToken=0,boundaryPending=false;
 let priorityAudio=null,priorityPlayback=null,priorityAudioURL=null,priorityToken=0,priorityPending=false,priorityStarted=false;
 let priorityProbeRunning=false,priorityProbeStop=false,priorityProbeReport=null;
-let boundary51Running=false,boundary51Stop=false,boundary51Report=null;
+let boundary52Running=false,boundary52Stop=false,boundary52Report=null;
 let listeningQueue=[],listeningFiltered=[],listeningIndex=0,priorityNotes=new Map(),listeningLessons=new Map();
 let referenceAudio=new Audio(),playToken=0,bookModule=null,bookLoading=false,pilotLessons=[],autoLex=null,refBlobURL=null;
 const CLIP_LIMIT=12,QUEUE_LIMIT=2,INFLIGHT_KEY='letz-drill-pilot-asr-inflight-v04';
@@ -483,9 +483,9 @@ function setControls(){
   setListeningControls();
   $('ipa-probe-run').disabled=!isAdmin()||blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!ipaPriorityReport||!listeningQueue.length;
   $('ipa-probe-stop').disabled=!priorityProbeRunning||priorityProbeStop;
-  $('ipa-boundary51-run').disabled=!isAdmin()||blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!ipaPriorityReport;
-  $('ipa-boundary51-stop').disabled=!boundary51Running||boundary51Stop;
-  $('ipa-boundary51-listen-stop').disabled=blocked||!isAdmin();
+  $('ipa-boundary52-run').disabled=asrModel!=='base'||!isAdmin()||blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!ipaPriorityReport;
+  $('ipa-boundary52-stop').disabled=!boundary52Running||boundary52Stop;
+  $('ipa-boundary52-listen-stop').disabled=blocked||!isAdmin();
   $('k2-import').disabled=!isAdmin()||blocked||!restored||asrLoading||loading||asrSwitching||!!activeJob||queueCount()>0;
   for(const id of ['k3-archive','k3-import','k3-refresh','k4-archive','k4-import','k4-refresh','k5-archive','k5-import','k5-refresh','k6-archive','k6-import','k6-refresh','k7-archive','k7-import','k7-refresh','k8-archive','k8-import','k8-refresh','k9-archive','k9-import','k9-refresh','k10-archive','k10-import','k10-refresh','k11-archive','k11-import','k11-refresh','k12-archive','k12-import','k12-refresh','k13-archive','k13-import','k13-refresh','k14-archive','k14-import','k14-refresh','k15-archive','k15-import','k15-refresh','k16-archive','k16-import','k16-refresh','k17-archive','k17-import','k17-refresh','k18-archive','k18-import','k18-refresh','k19-archive','k19-import','k19-refresh','k20-archive','k20-import','k20-refresh','k21-archive','k21-import','k21-refresh','k22-archive','k22-import','k22-refresh','k23-archive','k23-import','k23-refresh','k24-archive','k24-import','k24-refresh'])$(id).disabled=$('k2-import').disabled||k3Checking||k4Checking||k5Checking||k6Checking||k7Checking||k8Checking||k9Checking||k10Checking||k11Checking||k12Checking||k13Checking||k14Checking||k15Checking||k16Checking||k17Checking||k18Checking||k19Checking||k20Checking||k21Checking||k22Checking||k23Checking||k24Checking;
   const comparisonBlocked=blocked||!ready||!restored||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!showWords(current());
@@ -749,7 +749,7 @@ function getIPAAuditor(legacy=false){
  if(!ipaReviewCache||inputs.some((x,i)=>x!==ipaReviewCache.inputs[i])){
   const baseline=createIPAAuditor(autoLex,pilotLessons,[...(saved.bookAuto||[]),...(saved.chapterCards||[]),...(saved.bookLessons||[])]);
   ipaReviewCache={inputs,baseline,auditor:upgradeIPAAuditor(baseline,autoLex)};
-  ipaReviewReport=null;ipaReviewCursor=-1;ipaPriorityReport=null;resetListeningQueue();$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';$('ipa-v48-status').textContent='';$('ipa-v49-status').textContent='';$('ipa-v50-status').textContent='';$('ipa-v51-status').textContent='';
+  ipaReviewReport=null;ipaReviewCursor=-1;ipaPriorityReport=null;resetListeningQueue();$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';$('ipa-v48-status').textContent='';$('ipa-v49-status').textContent='';$('ipa-v50-status').textContent='';$('ipa-v51-status').textContent='';$('ipa-v52-status').textContent='';
   $('ipa-audit-next').disabled=true;$('ipa-audit-status').textContent='أعد الفحص بعد تحديث البطاقات.';$('ipa-audit-terms').hidden=true;
  }
  return legacy?ipaReviewCache.baseline:ipaReviewCache.auditor;
@@ -819,6 +819,7 @@ $('ipa-diagnostic-run').onclick=async()=>{
     c.interpretation=triage({ipa:c.ipa?.prob,comparison:c.asr?.againstTarget,completeness:c.ipa?.completeness,joint,role:c.role,boundary});
     const explanation=document.createElement('p');explanation.className='note';explanation.textContent=triageText(c.interpretation);block.append(explanation);
     if(warning){const w=document.createElement('p');w.className='note';w.textContent=warning;block.append(w)}
+    if(c.tinyPrior){const prev=document.createElement('p');prev.className='note';const t=c.tinyPrior.againstTarget;prev.textContent='Tiny V0.51 (نفس النافذة): '+t.matched+'/'+t.expectedWords+' كلمة · تعديلات '+t.edits+(c.baseVsTiny?'؛ Base: '+c.baseVsTiny.baseMatched+'/'+c.baseVsTiny.expectedWords+' · تعديلات '+c.baseVsTiny.baseEdits:'');block.append(prev);const txt=document.createElement('p');txt.dir='ltr';txt.className='transcript';txt.textContent=c.tinyPrior.text;block.append(txt)}
     if(c.asr?.text){const v=document.createElement('p');v.dir='ltr';v.className='transcript';v.textContent=c.asr.text;block.append(v)}
     if(c.ipa?.words?.length&&['original','expanded'].includes(c.role)){
      const ws=document.createElement('p');ws.dir='ltr';ws.className='note';ws.textContent=c.ipa.words.map(w=>w.text+' '+pct(w.prob)).join(' · ');block.append(ws)
@@ -889,7 +890,7 @@ function renderIPAAudit(l){
  // never the lesson's IPA field or scoring target.
  if(!l.ipa&&!l.ipaDraft&&a.n)$('ipa').textContent=(a.status==='unresolved'?'IPA لغوي جزئي: ':'IPA لغوي مقترح: ')+'['+a.draft+']';
  for(const w of a.words.filter(w=>w.status!=='nonword')){
-  const p=document.createElement('p');p.className='note';p.dir='auto';p.textContent=reviewLine(w);if(w.v51?.source||w.v50?.source||w.v49?.source||w.v48?.source){const a=document.createElement('a');a.textContent=w.v51?.source?' · مرجع V0.51':w.v50?.source?' · مرجع V0.50':w.v49?.source?' · مرجع V0.49':' · مرجع V0.48';a.href=w.v51?.source||w.v50?.source||w.v49?.source||w.v48.source;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}$('ipa-audit-word-list').append(p);
+  const p=document.createElement('p');p.className='note';p.dir='auto';p.textContent=reviewLine(w);if(w.v52?.source||w.v51?.source||w.v50?.source||w.v49?.source||w.v48?.source){const a=document.createElement('a');a.textContent=w.v52?.source?' · مرجع V0.52':w.v51?.source?' · مرجع V0.51':w.v50?.source?' · مرجع V0.50':w.v49?.source?' · مرجع V0.49':' · مرجع V0.48';a.href=w.v52?.source||w.v51?.source||w.v50?.source||w.v49?.source||w.v48.source;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}$('ipa-audit-word-list').append(p);
  }
 }
 // V0.49: local, read-only listening queue. Manual observations are kept in
@@ -907,7 +908,7 @@ function clearPriorityAudio(message=''){
  if(active)$('ipa-listen-stop').disabled=true;
 }
 function resetListeningQueue(){
- clearPriorityAudio();priorityProbeReport=null;boundary51Report=null;$('ipa-boundary51-status').textContent='لم يبدأ تشخيص الحدود. افحص البطاقات أولًا.';$('ipa-boundary51-rows').replaceChildren();$('ipa-probe-status').textContent='لم يبدأ التشخيص. افحص البطاقات أولًا.';$('ipa-probe-rows').replaceChildren();listeningQueue=[];listeningFiltered=[];listeningLessons=new Map();listeningIndex=0;
+ clearPriorityAudio();priorityProbeReport=null;boundary52Report=null;$('ipa-boundary52-status').textContent='لم يبدأ تشخيص الحدود. افحص البطاقات أولًا.';$('ipa-boundary52-rows').replaceChildren();$('ipa-probe-status').textContent='لم يبدأ التشخيص. افحص البطاقات أولًا.';$('ipa-probe-rows').replaceChildren();listeningQueue=[];listeningFiltered=[];listeningLessons=new Map();listeningIndex=0;
  $('ipa-listen-panel').hidden=true;
 }
 function setListeningControls(){
@@ -932,7 +933,7 @@ function showListeningItem(){
   const b=document.createElement(i===o.wordIndex?'strong':'span');b.textContent=t+' ';
   if(i===o.wordIndex)b.style.textDecoration='underline';$('ipa-listen-sentence').append(b);
  }
- $('ipa-listen-hint').textContent=o?[o.review51?.hint||o.review50?.hint||o.review49?.hint,o.reason].filter(Boolean).join(' · '):'';
+ $('ipa-listen-hint').textContent=o?[o.review52?.hint||o.review51?.hint||o.review50?.hint||o.review49?.hint,o.reason].filter(Boolean).join(' · '):'';
  $('ipa-listen-status').textContent=l&&invalidMode(l)?'المرجع مؤرشف بصفته غير صالح؛ لا يمكن إثبات النطق منه.':'استمع إلى الجملة؛ لا توجد حدود مستقلة للكلمة.';
  const answer=$('ipa-listen-answer');answer.replaceChildren();
  const add=(value,label)=>{const opt=document.createElement('option');opt.value=value;opt.textContent=label;answer.append(opt)};
@@ -1010,7 +1011,7 @@ $('ipa-listen-save').onclick=()=>{
 };
 $('ipa-audit-run').onclick=async()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
- resetListeningQueue();const out=$('ipa-audit-status');out.textContent='جارٍ فحص البطاقات…';$('ipa-audit-run').disabled=true;ipaPriorityReport=null;$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';$('ipa-v48-status').textContent='';$('ipa-v49-status').textContent='';$('ipa-v50-status').textContent='';$('ipa-v51-status').textContent='';
+ resetListeningQueue();const out=$('ipa-audit-status');out.textContent='جارٍ فحص البطاقات…';$('ipa-audit-run').disabled=true;ipaPriorityReport=null;$('ipa-audit-export').disabled=true;$('ipa-priority-status').textContent='';$('ipa-v48-status').textContent='';$('ipa-v49-status').textContent='';$('ipa-v50-status').textContent='';$('ipa-v51-status').textContent='';$('ipa-v52-status').textContent='';
  try{
   if(!autoLex)autoLex=await loadLexicon();
   if(!isAdmin())return;
@@ -1021,11 +1022,13 @@ $('ipa-audit-run').onclick=async()=>{
   const terms=$('ipa-audit-term-list');terms.replaceChildren();
   const priorities=prioritizeAudit(lessons,auditor,a);
   assertPriorityConsistency(a,priorities);
-  ipaPriorityReport={kind:'letz-drill-ipa-priority-v51',date:new Date().toISOString(),summary:{total:a.total,dictionary:a.dictionary,tentative:a.tentative,unresolved:a.unresolved,words:a.words,ambiguous:a.ambiguous,missing:a.missing,emptyUnresolvedCards:a.emptyUnresolvedCards,v48:a.v48,v49:a.v49,v50:a.v50,v51:a.v51},terms:priorities};
+  ipaPriorityReport={kind:'letz-drill-ipa-priority-v52',date:new Date().toISOString(),summary:{total:a.total,dictionary:a.dictionary,tentative:a.tentative,unresolved:a.unresolved,words:a.words,ambiguous:a.ambiguous,missing:a.missing,emptyUnresolvedCards:a.emptyUnresolvedCards,v48:a.v48,v49:a.v49,v50:a.v50,v51:a.v51,v52:a.v52},terms:priorities};
   $('ipa-v48-status').textContent='V0.48 — الملخص والقائمة متطابقان. '+a.v48.proposals+' موضعًا باقتراحات سياقية جديدة في '+a.v48.proposalCards+' بطاقة. '+a.v48.annotated+' موضعًا في '+a.v48.annotatedCards+' بطاقة مع توضيح سبب الحاجة إلى السماع؛ لا تُعتمد اقتراحات IPA تلقائيًا.';
   $('ipa-v49-status').textContent='V0.49 (المرحلة السابقة): '+a.v49.proposals+' اقتراحًا في '+a.v49.proposalCards+' بطاقة؛ كان المتبقي '+a.v49.remaining+' موضعًا.';
   $('ipa-v50-status').textContent='V0.50: '+a.v50.proposals+' اقتراحًا إضافيًا من التصريفات والمركبات والمراجع، في '+a.v50.proposalCards+' بطاقة؛ المتبقي '+a.v50.remaining+' موضعًا. لا تُعتمد الاقتراحات تلقائيًا.';
   $('ipa-v51-status').textContent='V0.51: '+a.v51.proposals+' اقتراحًا لغويًا جديدًا في '+a.v51.proposalCards+' بطاقة؛ المتبقي '+a.v51.remaining+' موضعًا. مراجع فرنسية دون اعتماد: '+a.v51.referencePositions+'؛ أدلة سمعية من الموضع نفسه (V0.50): '+a.v51.evidencePositions+'.';
+  $('ipa-v52-status').textContent='V0.52: '+a.v52.proposals+' اقتراحًا لغويًا جديدًا في '+a.v52.proposalCards+' بطاقة؛ بقي '+a.v52.remaining+' موضعًا. مراجع فرنسية جديدة دون اعتماد: '+a.v52.referencePositions+'؛ أدلة حدود من V0.51: '+a.v52.evidencePositions+'.';
+
   installListeningQueue(priorities);
   $('ipa-priority-status').textContent=priorities.length+' كلمة مكتوبة مختلفة تحتاج مراجعة · '+(a.ambiguous+a.missing)+' موضعًا. ترتيب الأولوية بحسب عدد البطاقات المتأثرة، لا بحسب صحة النطق.';
   for(const w of priorities.slice(0,30)){
@@ -1040,14 +1043,14 @@ $('ipa-audit-run').onclick=async()=>{
   }
   $('ipa-audit-terms').hidden=!priorities.length;
   renderIPAAudit(current());
- }catch(e){ipaPriorityReport=null;ipaReviewReport=null;resetListeningQueue();$('ipa-v49-status').textContent='';$('ipa-v50-status').textContent='';$('ipa-v51-status').textContent='';$('ipa-audit-next').disabled=true;out.textContent='تعذر الفحص: '+e.message}
+ }catch(e){ipaPriorityReport=null;ipaReviewReport=null;resetListeningQueue();$('ipa-v49-status').textContent='';$('ipa-v50-status').textContent='';$('ipa-v51-status').textContent='';$('ipa-v52-status').textContent='';$('ipa-audit-next').disabled=true;out.textContent='تعذر الفحص: '+e.message}
  finally{$('ipa-audit-run').disabled=false;setControls()}
 };
 $('ipa-audit-export').onclick=()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
  getIPAAuditor();if(!ipaPriorityReport)return;
- const url=URL.createObjectURL(new Blob([JSON.stringify({...ipaPriorityReport,observations:listeningQueue.map(listeningNote).filter(Boolean),diagnostic:priorityProbeReport,boundaryDiagnostic:boundary51Report},null,2)],{type:'application/json'}));
- const a=document.createElement('a');a.href=url;a.download='Letz-Drill-IPA-Priority-V051.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ const url=URL.createObjectURL(new Blob([JSON.stringify({...ipaPriorityReport,observations:listeningQueue.map(listeningNote).filter(Boolean),diagnostic:priorityProbeReport,boundaryDiagnostic:boundary52Report},null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='Letz-Drill-IPA-Priority-V052.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };
 // V0.50: test a small representative set of original references only.
 // Retain one local ASR engine, decode temporarily, never write audio, IPA
@@ -1082,45 +1085,45 @@ $('ipa-probe-run').onclick=async()=>{
  finally{priorityProbeRunning=false;compareRunning=false;busy=false;setControls();void pump()}
 };
 $('ipa-probe-stop').onclick=()=>{if(priorityProbeRunning){priorityProbeStop=true;$('ipa-probe-stop').disabled=true;$('ipa-probe-status').textContent='سيتم التوقف بعد التحليل الحالي.'}};
-// V0.51: use only the archived source, three windows per exact case.
+// V0.52: use only archived source, Base and exact V0.51 Tiny windows.
 // No edits, no attempts, no auto approval, no upload of audio.
-$('ipa-boundary51-run').onclick=async()=>{
- if(!isAdmin()||busy||recording||starting||preparing||!ready||!restored||!asrReady||asrLoading||asrSwitching||activeJob||queueCount()>0||!ipaPriorityReport)return;
+$('ipa-boundary52-run').onclick=async()=>{
+ if(asrModel!=='base'||!isAdmin()||busy||recording||starting||preparing||!ready||!restored||!asrReady||asrLoading||asrSwitching||activeJob||queueCount()>0||!ipaPriorityReport)return;
  const auditor=getIPAAuditor();if(!auditor||!ipaPriorityReport)return;
- const ticket=adminTicket(),out=$('ipa-boundary51-status'),list=$('ipa-boundary51-rows');
+ const ticket=adminTicket(),out=$('ipa-boundary52-status'),list=$('ipa-boundary52-rows');
  cancelAutoAdvance();feedback.stopSound();clearRef();clearOriginalTrack();bookModule?.pause();$('own-audio').pause();
- boundary51Running=true;boundary51Stop=false;boundary51Report=null;busy=true;compareRunning=true;list.replaceChildren();out.textContent='جارٍ مطابقة البطاقات الثلاث…';setControls();
+ boundary52Running=true;boundary52Stop=false;boundary52Report=null;busy=true;compareRunning=true;list.replaceChildren();out.textContent='جارٍ مطابقة البطاقات الثلاث…';setControls();
  try{
-  const cases=boundaryCases51(lessons,{auditor,makeTarget:(text,ipa)=>makeBookTarget(text,ipa,pilotLessons,autoLex?.phones||{}),invalid:invalidMode});
-  const result=await runBoundaries51(cases,{getAudio:comparisonReference,verify,score,compare:compareSmart,stop:()=>boundary51Stop||adminTicket()!==ticket||!ready||!asrReady,onStep:(row,win,stage)=>out.textContent=row.word+' · '+boundaryLabels51[win.role]+' · '+({audio:'قراءة المرجع',asr:'LuxASR '+modelName(asrModel),ipa:'اختبار IPA'}[stage]||stage)});
-  boundary51Report={kind:'letz-drill-ipa-boundary-v51',date:new Date().toISOString(),asrModel,...result};
-  out.textContent=(result.stopped?'توقف التشخيص. ':'انتهى تشخيص الحدود. ')+'البطاقات المكتملة '+result.completedCards+'/'+result.planned+'؛ نوافذ LuxASR مكتملة '+result.completedWindows+'/9؛ نوافذ IPA قابلة للاختبار '+result.ipaWindows+'؛ أخطاء '+result.errors+'. النتائج إرشادية فقط؛ جميع الحدود والبطاقات محفوظة.';
+  const cases=boundaryCases52(lessons,{auditor,makeTarget:(text,ipa)=>makeBookTarget(text,ipa,pilotLessons,autoLex?.phones||{}),invalid:invalidMode});
+  const result=await runBoundaries52(cases,{getAudio:comparisonReference,verify,score,compare:compareSmart,stop:()=>boundary52Stop||adminTicket()!==ticket||!ready||!asrReady||asrModel!=='base',onStep:(row,win,stage)=>out.textContent=row.word+' · '+boundaryLabels52[win.role]+' · '+({audio:'قراءة المرجع',asr:'LuxASR '+modelName(asrModel),ipa:'اختبار IPA'}[stage]||stage)});
+  boundary52Report={kind:'letz-drill-ipa-boundary-v52',date:new Date().toISOString(),asrModel,...result};
+  out.textContent=(result.stopped?'توقف التشخيص. ':'انتهى تشخيص الحدود. ')+'البطاقات المكتملة '+result.completedCards+'/'+result.planned+'؛ نوافذ Base مكتملة '+result.completedWindows+'/'+result.plannedWindows+'؛ مقارنات بنفس الحدود مع Tiny V0.51: '+result.sameWindowPairs+'؛ نوافذ IPA قابلة للاختبار '+result.ipaWindows+'؛ أخطاء '+result.errors+'. النتائج إرشادية فقط؛ جميع الحدود والبطاقات محفوظة.';
   for(const row of result.rows){
    const b=document.createElement('div');b.className='reference-audit';const p=document.createElement('strong');p.dir='auto';p.textContent=row.word+' · '+(row.text||row.id);b.append(p);
    if(row.error){const q=document.createElement('p');q.textContent=row.error;b.append(q)}
    for(const c of row.clips){
     const block=document.createElement('div');block.className='compare-card';
-    const title=document.createElement('strong');title.textContent=boundaryLabels51[c.role]+' · '+c.start.toFixed(2)+'–'+c.end.toFixed(2)+' ث';block.append(title);
-    const v=c.asr?.againstTarget,q=document.createElement('p');q.className='note';q.textContent=c.audioError||c.asr?.error||(v?'LuxASR: '+v.matched+'/'+v.expectedWords+' كلمة'+(v.exact?' (تطابق كتابي)':''):'لم يكتمل')+' · '+(c.note||'');block.append(q);
+    const title=document.createElement('strong');title.textContent=boundaryLabels52[c.role]+' · '+c.start.toFixed(2)+'–'+c.end.toFixed(2)+' ث';block.append(title);
+    const v=c.asr?.againstTarget,q=document.createElement('p');q.className='note';q.textContent=c.audioError||c.asr?.error||(v?'Base: '+v.matched+'/'+v.expectedWords+' كلمة'+(v.exact?' (تطابق كتابي)':''):'لم يكتمل')+' · '+(c.note||'');block.append(q);
     if(c.asr?.text){const t=document.createElement('p');t.dir='ltr';t.className='transcript';t.textContent=c.asr.text;block.append(t)}
     for(const [label,x] of [['السابق',c.asr?.againstPrevious],['التالي',c.asr?.againstNext]])if(x){const t=document.createElement('p');t.className='note';t.textContent='مقارنة مع '+label+': '+x.matched+'/'+x.expectedWords;block.append(t)}
     const t=document.createElement('p');t.className='note';t.textContent=c.ipa.length?c.ipa.map(x=>x.candidate+' · '+(x.error||pct(x.whole)+' · اكتمال '+pct(x.completeness))).join(' / '):row.ipaReason;block.append(t);
-    if(!c.audioError){const btn=document.createElement('button');btn.textContent='استمع إلى هذه النافذة';btn.onclick=()=>playBoundary51(row.id,c);block.append(btn)}
+    if(!c.audioError){const btn=document.createElement('button');btn.textContent='استمع إلى هذه النافذة';btn.onclick=()=>playBoundary52(row.id,c);block.append(btn)}
     b.append(block);
    }
    list.append(b);
   }
  }catch(e){out.textContent='تعذر تشخيص الحدود: '+e.message}
- finally{boundary51Running=false;compareRunning=false;busy=false;setControls();void pump()}
+ finally{boundary52Running=false;compareRunning=false;busy=false;setControls();void pump()}
 };
-$('ipa-boundary51-stop').onclick=()=>{if(boundary51Running){boundary51Stop=true;$('ipa-boundary51-stop').disabled=true;$('ipa-boundary51-status').textContent='سيتم التوقف بعد التحليل الحالي.'}};
-async function playBoundary51(id,win){
+$('ipa-boundary52-stop').onclick=()=>{if(boundary52Running){boundary52Stop=true;$('ipa-boundary52-stop').disabled=true;$('ipa-boundary52-status').textContent='سيتم التوقف بعد التحليل الحالي.'}};
+async function playBoundary52(id,win){
  if(!isAdmin()||busy||recording||starting||preparing||!restored)return;
- const c=boundaryCases51(lessons,{invalid:invalidMode}).find(x=>x.id===id&&!x.error);
+ const c=boundaryCases52(lessons,{invalid:invalidMode}).find(x=>x.id===id&&!x.error);
  if(!c||!c.windows.some(x=>x.role===win.role&&x.start===win.start&&x.end===win.end))return;
  const l=c.lesson,ticket=adminTicket();cancelAutoAdvance();feedback.stopSound();clearRef();clearOriginalTrack();bookModule?.pause();$('own-audio').pause();
  const token=++priorityToken;priorityPending=true;
- const status=$('ipa-boundary51-listen-status');status.textContent='جارٍ قراءة الصوت الأصلي…';
+ const status=$('ipa-boundary52-listen-status');status.textContent='جارٍ قراءة الصوت الأصلي…';
  try{
   const local=await getChapterAudio(l.trackId);if(token!==priorityToken)return;requireAdmin(ticket);
   if(!local||local.hash!==l.hash||!(local.blob instanceof Blob))throw Error('الأرشيف المطابق غير متاح');
@@ -1128,10 +1131,10 @@ async function playBoundary51(id,win){
   const end=win.end;priorityAudio=new Audio();priorityAudioURL=URL.createObjectURL(local.blob);priorityAudio.src=priorityAudioURL;
   const finish=message=>{if(token===priorityToken){clearPriorityAudio();status.textContent=message}};
   priorityPlayback=originalPlayback(priorityAudio,{start:win.start,end,speed:1,repeat:1,onDone:()=>finish('انتهى الاستماع؛ لا تغيير للحدود.'),onError:e=>finish('تعذر الاستماع: '+e.message)});
-  priorityPending=false;status.textContent=boundaryLabels51[win.role]+' · '+win.start+'–'+end+' ث';priorityPlayback.start();
+  priorityPending=false;status.textContent=boundaryLabels52[win.role]+' · '+win.start+'–'+end+' ث';priorityPlayback.start();
  }catch(e){if(token===priorityToken){clearPriorityAudio();status.textContent='تعذر الاستماع: '+e.message}}
 }
-$('ipa-boundary51-listen-stop').onclick=()=>{if(!isAdmin())return;clearPriorityAudio();$('ipa-boundary51-listen-status').textContent='توقف الاستماع.'};
+$('ipa-boundary52-listen-stop').onclick=()=>{if(!isAdmin())return;clearPriorityAudio();$('ipa-boundary52-listen-status').textContent='توقف الاستماع.'};
 $('ipa-audit-next').onclick=()=>{
  if(!isAdmin()||busy||recording||starting||preparing)return;
  getIPAAuditor();
