@@ -2,12 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#122b38"><title>Lëtzebuergesch Drill – V0.57</title>
-<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=17.1">
+<meta name="theme-color" content="#122b38"><title>Lëtzebuergesch Drill – V0.58</title>
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=58">
 </head>
-<body>
-<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.57</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
-<main class="wrap">
+<body id="app-body58">
+<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.58</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
+<main class="wrap learner58" id="app-shell58">
 <div class="admin-bar"><button id="admin-toggle" type="button">🔒 الإدارة</button><button id="admin-change" type="button" data-admin-only hidden>تغيير رمز الإدارة</button></div>
 <section id="admin-panel" class="panel admin-panel" hidden aria-label="حماية الإدارة">
 <h2>حماية الإدارة</h2><p id="admin-help" class="note"></p>
@@ -33,15 +33,18 @@
 <section id="practice" class="tab">
 <div class="panel lesson"><div class="lesson-head"><div><small id="group"></small><strong id="lesson-index"></strong></div><div class="script-label">الصوت البشري الأصلي</div></div>
 <div class="progress"><div id="progress"></div></div>
-<h2 id="sentence" lang="lb" dir="ltr">…</h2><p id="ipa" dir="ltr" class="ipa"></p><details id="ipa-audit-details" class="reference-audit" hidden><summary id="ipa-audit-card-summary">تدقيق IPA اللغوي</summary><p id="ipa-audit-draft" dir="ltr" class="ipa"></p><p class="note">الاقتراح للمراجعة اللغوية فقط. الرمز ⟨?⟩ يعني أن النطق غير محسوم. لا يغيّر مؤشر النطق أو النتيجة السابقة.</p><div id="ipa-audit-word-list"></div></details><p id="translation" class="translation"></p><p id="auto-notice" class="note muted" hidden></p><div id="auto-word-popup" class="auto-word-popup" hidden></div>
+<h2 id="sentence" lang="lb" dir="ltr">…</h2><p id="ipa" dir="ltr" class="ipa"></p><details id="ipa-audit-details" class="reference-audit" hidden><summary id="ipa-audit-card-summary">تدقيق IPA اللغوي</summary><p id="ipa-audit-draft" dir="ltr" class="ipa"></p><p class="note">الاقتراح للمراجعة اللغوية فقط. الرمز ⟨?⟩ يعني أن النطق غير محسوم. لا يغيّر مؤشر النطق أو النتيجة السابقة.</p><div id="ipa-audit-word-list"></div></details><p id="translation" class="translation"></p><p id="auto-notice" class="note muted" hidden></p><details class="study58-only study58-pronunciation"><summary>النطق المكتوب (IPA)</summary><p id="study58-ipa" class="ipa" dir="ltr"></p></details><p id="study58-mode-note" class="study58-only note" hidden></p><div id="auto-word-popup" class="auto-word-popup" hidden></div>
 <details id="reference-audit" class="reference-audit" hidden><summary>اختبار الصوت البشري الأصلي</summary><p id="reference-audit-summary" class="note"></p><p id="reference-audit-text" dir="ltr" class="note"></p><p id="reference-audit-tiny" dir="auto" class="note" hidden></p><button data-admin-only id="native-test">اختبر الصوت الأصلي على هذا الجهاز</button><p id="native-test-result" role="status" class="note"></p><div id="original-track-panel" data-admin-only hidden><button id="original-track" disabled>استمع إلى التسجيل الكامل (MP3 الأصلي)</button><audio id="original-track-player" controls hidden preload="none"></audio><p id="original-track-status" class="note"></p></div></details>
 <div class="sound-line"><a id="source" target="_blank" rel="noopener noreferrer">المصدر: LOD</a><div class="controls"><label>السرعة <select id="speed"><option value="1">عادية</option><option value=".8">بطيئة</option><option value=".65">أبطأ</option></select></label><label>التكرار <select id="repeat"><option>1</option><option>2</option><option>3</option><option>5</option></select></label></div></div>
 </div>
 <details id="auto-advance-settings" class="reference-audit advance-settings"><summary id="auto-advance-summary">الانتقال التلقائي: متوقف</summary>
 <label class="feedback-toggle"><input type="checkbox" id="auto-advance-enabled"> انتقل تلقائيًا عند بلوغ النسبة المحددة</label>
 <div class="controls advance-options"><label>نسبة مطابقة الكلمات <select id="auto-advance-threshold" disabled><option value="80">80%</option><option value="85">85%</option><option value="90" selected>90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>المهلة <select id="auto-advance-delay" disabled><option value="2">ثانيتان</option><option value="3" selected>3 ثوانٍ</option><option value="5">5 ثوانٍ</option><option value="10">10 ثوانٍ</option></select></label></div>
-<p class="note muted">يُحسب الشرط من مطابقة الكلمات للتسجيل الجديد أو إعادة التحقق بالمحرك الآخر، مع عدم وجود كلمات زائدة. لا يشترط مؤشر IPA، ولا يعني اجتيازه صحة النطق. لن تنتقل من بطاقات الاستماع أو IPA فقط آليًا. يمكنك إلغاء الانتقال أثناء العد التنازلي.</p><p id="auto-advance-storage" class="note" hidden>تعذر حفظ تفضيلات الانتقال؛ تعمل خلال هذه الجلسة فقط.</p></details>
+<p class="note muted">يُحسب الشرط من مطابقة الكلمات للتسجيل الجديد أو إعادة التحقق بالمحرك الآخر، مع عدم وجود كلمات زائدة. لا يشترط مؤشر IPA، ولا يعني اجتيازه صحة النطق. لن تنتقل من بطاقات الاستماع أو IPA فقط آليًا. يمكنك إلغاء الانتقال أثناء العد التنازلي.</p><button id="study58-comfort" type="button" class="study58-comfort book-full">تفعيل التدريب المريح · 80% / 5 ثوانٍ</button><p id="auto-advance-storage" class="note" hidden>تعذر حفظ تفضيلات الانتقال؛ تعمل خلال هذه الجلسة فقط.</p></details>
 <div class="panel results" id="result-panel">
+<div class="study58-only study58-reward" id="study58-feedback" role="status" aria-live="polite">
+<div class="study58-petals" aria-hidden="true"><i>✦</i><i>✿</i><i>✧</i><i>✦</i><i>✿</i><i>✧</i></div>
+<strong id="study58-title">جاهزة؟ لنبدأ!</strong><p id="study58-detail">استمعي ثم كرري الجملة.</p></div>
 <div id="gauge-grid" class="gauge-grid" hidden>
 <div id="ipa-gauge-card" class="gauge-card ipa-gauge-card" hidden>
 <div class="score-label">مؤشر النطق <span dir="ltr">IPA</span></div>
@@ -71,7 +74,7 @@
 <label id="ipa-feedback-toggle" class="feedback-toggle" hidden><input type="checkbox" id="feedback-sound" checked> أصوات تقييم النطق</label>
 <p id="ipa-gauge-note" class="muted note" hidden>مؤشر IPA غير معاير للغة اللوكسمبورغية؛ لا يمثل درجة امتحان.</p>
 <p id="word-gauge-note" class="muted note" hidden>مطابقة الكلمات المتوقعة فقط، وليست درجة النطق. الكلمات الزائدة تظهر في التفاصيل.</p>
-<p id="ipa-disagreement-note" class="note reference-audit" role="status" hidden></p>
+<p id="study58-variant-note" class="note" data-admin-only hidden></p><p id="ipa-disagreement-note" class="note reference-audit" role="status" hidden></p>
 <p id="no-gauge-note" class="muted note" hidden></p>
 <div class="stats"><div><b id="attempt-count">0</b><small>المحاولات</small></div><div id="best-ipa-stat" hidden><b id="best">—</b><small>أفضل مؤشر IPA</small></div><div id="best-word-stat" hidden><b id="best-word">—</b><small>أفضل مطابقة كلمات</small></div><div id="completeness-stat" hidden><b id="completeness">—</b><small>تقدير الاكتمال الصوتي</small></div></div>
 <p id="historic-score" class="note muted" hidden></p>
@@ -95,6 +98,11 @@
 <section id="joint-legend-dual" hidden><strong>قراءة Base وSmall وIPA (إرشادية فقط)</strong><div><span class="joint-good">أخضر: اتفاق المحركين على الكلمة وIPA مرتفع</span><span class="joint-review">كهرماني: اختلاف المحركين أو تعارضهما مع IPA</span><span class="joint-weak">أحمر: عدم مطابقة المحركين وIPA أقل من 50%</span><span class="joint-neutral">رمادي: غير حاسم</span></div><small>IPA مرتفع: 80% فأكثر. عند غياب IPA الصالح للمقارنة، الأخضر يعني اتفاق المحركين على الكلمة فقط؛ عدم مطابقتهما رمادي. تُستخدم مقارنة التسجيل نفسه فقط.</small></section>
 <small>الحدود تجريبية ولا تؤكد صحة أو خطأ النطق. لا تغيّر الدرجات أو المحاولات المحفوظة.</small></div>
 <div id="words" dir="ltr"></div>
+<div class="study58-words"><div class="study58-word-heading"><h3>تدرّبي على الكلمات</h3><button id="study58-stop" type="button" class="study58-stop" disabled>إيقاف الصوت</button></div>
+<p class="note" id="study58-word-status" role="status" aria-live="polite">اضغطي على مكبر الصوت بجانب أي كلمة.</p>
+<div id="study58-word-list" class="study58-word-list"></div>
+<p class="note study58-word-source">الصوت المنفرد من التسجيلات الأصلية أو LOD عند توفره. وفي حال عدم توفرهما يُذكر مصدر الصوت البديل بوضوح.</p>
+<button id="study58-retry" class="study58-only book-full" type="button" hidden>حاولي إعادة التحقق من التسجيل</button></div>
 
 </div>
 <div class="row"><button id="prev">السابق</button><button id="next">التالي</button></div>
@@ -139,7 +147,7 @@
 <div class="book-time"><label>البداية بالثواني<input id="book-start" type="number" min="0" step="0.01" value="0" dir="ltr"></label><button id="book-get-start">موضع الصوت</button><label>النهاية بالثواني<input id="book-end" type="number" min="0" step="0.01" dir="ltr"></label><button id="book-get-end">موضع الصوت</button></div><button id="book-practice" class="primary book-full">أضف الجملة الخاصة إلى التدريب بالمحركين</button></div></section>
 <section id="test" class="tab" hidden><div class="panel"><h2>اختبار صلاحية المحرك</h2><p>نقارن التسجيل البشري للجملة المحددة بتسجيل بشري لجملة مختلفة تمامًا، مستخدمين الهدف الصوتي نفسه. هذه المقارنة لا تثبت دقة التقييم على المتعلمين.</p><div id="test-target" class="test-target" dir="ltr"></div><button id="run-test" class="primary" disabled>اختبر التسجيلين على هذا الجهاز</button><p id="test-state" role="status"></p><div id="test-result" hidden><div class="stats"><div><b id="matched">—</b><small>التسجيل المطابق</small></div><div><b id="mismatched">—</b><small>التسجيل المختلف</small></div></div><p id="test-summary"></p><p id="wrong-sentence" dir="ltr"></p><div id="asr-test-results" hidden></div></div></div>
 <div class="panel"><h2>نتائج الاختبار المخبري</h2><div id="lab-results">تحميل النتائج…</div><div id="asr-lab-results"></div><p><a href="./asr-test-report.json" target="_blank" rel="noopener noreferrer">اختبار LuxASR بالتفصيل</a></p><p><a href="./test-report.json" target="_blank" rel="noopener noreferrer">النتائج المفصلة</a></p></div>
-<div class="panel"><h2>حفظ محاولات الجهاز</h2><p>تحفظ المؤشرات العددية محليًا. تحفظ التسجيلات غير المكتمل تحققها محليًا لإعادة المحاولة، وتحذف بعد نجاح التحقق. لا تُرسل أصوات الميكروفون إلى خادم.</p><button data-admin-only id="export-data">تصدير نتائج هذا الجهاز (JSON)</button><p id="storage-status" role="status"></p></div></section>
+<div class="panel"><h2>حفظ محاولات الجهاز</h2><p>تحفظ المؤشرات العددية محليًا. تحفظ التسجيلات غير المكتمل تحققها محليًا لإعادة المحاولة، وتحذف بعد نجاح التحقق. لا تُرسل أصوات الميكروفون إلى خادم.</p><div data-admin-only class="reference-audit"><h3>V0.58 — مرونة تدريب النطق</h3><label class="feedback-toggle"><input type="checkbox" id="study58-variants" checked> قبول البدائل الفونيمية المتوافقة مع المعجم</label><p class="note">تُضاف البدائل الموثقة المتوافقة مع الكلمة والهدف الصوتي إلى نسخة مؤقتة عند تسجيل محاولة جديدة. لا تغيير لأهداف البطاقات أو نتائج المقارنة التشخيصية أو المحاولات السابقة. لا تُقبل الفونيمات المختلفة اعتباطًا. مؤشر IPA تجريبي.</p></div><button data-admin-only id="export-data">تصدير نتائج هذا الجهاز (JSON)</button><p id="storage-status" role="status"></p></div></section>
 <footer>التسجيلات: <a href="https://lod.lu" target="_blank" rel="noopener">LOD / Zenter fir d’Lëtzebuerger Sprooch</a> · IPA آلي تجريبي من <a href="https://engelmann.uni.lu/transcription/" target="_blank" rel="noopener">جامعة لوكسمبورغ</a> · Pronunciada 1.4.0 (IPA) · <a href="https://luxasr.uni.lu/" target="_blank" rel="noopener">LuxASR – جامعة لوكسمبورغ</a> (نموذج محلي مفتوح الأوزان)</footer>
-</main><script type="module" src="./app.mjs?v=57"></script>
+</main><script type="module" src="./app.mjs?v=58"></script>
 </body></html>

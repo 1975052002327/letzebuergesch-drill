@@ -1,3 +1,4 @@
+import {VARIANT_POLICY58,expandTarget58,wordRows58,localWordCards58,learnerFeedback58} from './study-v58.mjs';
 import {K24_TRACKS,validateK24Card,parseK24Pack,stageK24Cards,archiveStatus as archiveStatus24,archiveK24,requireK24Audio} from './b1-review56-import.mjs';
 import {K23_TRACKS,validateK23Card,parseK23Pack,stageK23Cards,archiveStatus as archiveStatus23,archiveK23,requireK23Audio} from './b1-chapter6-import.mjs';
 import {K22_TRACKS,validateK22Card,parseK22Pack,stageK22Cards,archiveStatus as archiveStatus22,archiveK22,requireK22Audio} from './b1-chapter5-import.mjs';
@@ -56,6 +57,7 @@ const KEY='letz-drill-pilot-v01';
 let saved={index:0,history:{}};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object'&&v.history&&typeof v.history==='object')saved={...saved,...v}}catch{}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved));return true}catch{$('storage-status').textContent='تعذر الحفظ المحلي؛ يمكنك تصدير النتائج قبل الإغلاق.';return false}}
+let studyLex58=null,studyLexPending58=false,studyLexTried58=false,studyLocal58=new Map(),studyLocalRef58=null,studyWordAudio58=null,studyWordPlayback58=null,studyWordURL58=null,studyWordToken58=0,studyWordTimer58=null,studyVoice58=false,studyFresh58=null,studyCelebrated58=null;
 let acousticRunning=false,acousticStop=false,acousticReport=null;
 let diagnosticRunning=false,diagnosticStop=false,diagnosticReport=null;
 let lessons=[],index=0,worker,ready=false,loading=false,busy=false,recording=false,starting=false,seq=0,pending=new Map(),rec,stream,chunks=[],timer,context,ownURL;
@@ -371,7 +373,7 @@ $('feedback-sound').onchange=()=>{
  if(!saved.feedbackSound)feedback.stopSound();
  persist();
 };
-$('own-audio').addEventListener('play',()=>{cancelAutoAdvance();clearOriginalTrack();feedback.stopSound()});
+$('own-audio').addEventListener('play',()=>{cancelAutoAdvance();stopStudyWord58();clearOriginalTrack();feedback.stopSound()});
 
 const pct=v=>Number.isFinite(v)?Math.round(v*100)+'%':'—';
 const current=()=>lessons[index];
@@ -392,10 +394,10 @@ function wordRatio(v){
 // the attempt history and comparisons. Never auto-advance from stored results.
 const ADVANCE_KEY='letz-drill-auto-advance-v16';
 const ADVANCE_THRESHOLDS=[80,85,90,95,100],ADVANCE_DELAYS=[2,3,5,10];
-let advancePrefs={enabled:false,threshold:90,delay:3};
+let advancePrefs={enabled:true,threshold:80,delay:5};
 try{
  const p=JSON.parse(localStorage.getItem(ADVANCE_KEY)||'null');
- if(p&&typeof p==='object')advancePrefs={enabled:p.enabled===true,threshold:ADVANCE_THRESHOLDS.includes(p.threshold)?p.threshold:90,delay:ADVANCE_DELAYS.includes(p.delay)?p.delay:3};
+ if(p&&typeof p==='object')advancePrefs={enabled:p.enabled===true,threshold:ADVANCE_THRESHOLDS.includes(p.threshold)?p.threshold:80,delay:ADVANCE_DELAYS.includes(p.delay)?p.delay:5};
 }catch{}
 let advanceIntent=null,advanceTimer=null,advanceDeadline=0;
 function showAdvancePrefs(){
@@ -414,7 +416,7 @@ function cancelAutoAdvance(){
 function changeAdvancePrefs(){
  cancelAutoAdvance();
  const t=Number($('auto-advance-threshold').value),d=Number($('auto-advance-delay').value);
- advancePrefs={enabled:$('auto-advance-enabled').checked,threshold:ADVANCE_THRESHOLDS.includes(t)?t:90,delay:ADVANCE_DELAYS.includes(d)?d:3};
+ advancePrefs={enabled:$('auto-advance-enabled').checked,threshold:ADVANCE_THRESHOLDS.includes(t)?t:80,delay:ADVANCE_DELAYS.includes(d)?d:5};
  showAdvancePrefs();
  try{localStorage.setItem(ADVANCE_KEY,JSON.stringify(advancePrefs));$('auto-advance-storage').hidden=true}
  catch{$('auto-advance-storage').hidden=false}
@@ -423,6 +425,7 @@ $('auto-advance-enabled').onchange=changeAdvancePrefs;
 $('auto-advance-threshold').onchange=changeAdvancePrefs;
 $('auto-advance-delay').onchange=changeAdvancePrefs;
 $('auto-advance-cancel').onclick=cancelAutoAdvance;
+$('study58-comfort').onclick=()=>{$('auto-advance-enabled').checked=true;$('auto-advance-threshold').value='80';$('auto-advance-delay').value='5';changeAdvancePrefs()};
 showAdvancePrefs();
 function beginAutoAdvance(l,id=null){
  cancelAutoAdvance();
@@ -450,7 +453,7 @@ function considerAutoAdvance(l,row,verification,stored){
   if(!validAdvanceIntent(intent)){cancelAutoAdvance();return}
   const remaining=Math.ceil((advanceDeadline-Date.now())/1000);
   if(remaining<=0){cancelAutoAdvance();select(index+1);return}
-  $('auto-advance-countdown').textContent='✓ تحقق شرط مطابقة الكلمات: '+match+'% ('+model+') · التالية بعد '+remaining+' ث';
+  $('auto-advance-countdown').textContent=isAdmin()?'✓ تحقق شرط مطابقة الكلمات: '+match+'% ('+model+') · التالية بعد '+remaining+' ث':'أحسنتِ! 🌷 البطاقة التالية بعد '+remaining+' ث';
   advanceTimer=setTimeout(tick,Math.min(1000,Math.max(1,advanceDeadline-Date.now())));
  };
  tick();
@@ -483,6 +486,11 @@ function configureGauges(l,result,verification,keepGauge){
 function recordUnavailable(l){return Boolean(!canRecordReference(l)||(!ready&&!manualMode(l)&&!([4,5].includes(l?.reviewRevision)&&l.asrOnly))||!restored||busy||starting||preparing||(!recording&&(asrLoading||asrSwitching||(!manualMode(l)&&full())||(![4,5].includes(l?.reviewRevision)&&l?.asrOnly&&!asrReady))))}
 
 function setControls(){
+  const simple=!isAdmin();$('app-shell58').classList.toggle('learner58',simple);$('app-body58').classList.toggle('learner58-body',simple);
+  $('engine-panel').dataset.ready58=ready?'yes':'no';$('asr-panel').dataset.ready58=asrReady?'yes':'no';$('asr-panel').dataset.pending58=jobs.size?'yes':'no';
+  $('study58-variants').checked=saved.variantPolicy58!==false;
+  for(const b of document.querySelectorAll('.study58-play'))b.disabled=busy||recording||starting||preparing;
+  $('study58-retry').disabled=busy||recording||starting||preparing||!ready||asrSwitching||queueCount()>=QUEUE_LIMIT;
   review57Controls();
   const blocked=busy||recording||starting||preparing;
   $('ipa-acoustic-run').disabled=!isAdmin()||blocked||!ready||!restored||asrLoading||asrSwitching||!!activeJob||queueCount()>0;
@@ -555,8 +563,8 @@ function setControls(){
   const count=queueCount();
   $('queue-status').textContent=jobs.size>=CLIP_LIMIT?'بلغت قائمة التسجيلات المعلقة الحد الآمن؛ أعد التحقق أو احذف تسجيلًا معلقًا قبل تسجيل جديد.':count>=QUEUE_LIMIT?'يوجد تسجيلان في دور التحقق. يمكنك متابعة الاستماع والتنقل الآن؛ انتظر قبل تسجيل جديد.':count>0?'التحقق مستمر في الخلفية. يمكنك متابعة التدريب.':jobs.size?'توجد تسجيلات محفوظة لإعادة التحقق.':'';
 }
-function clearRef(){clearPriorityAudio();clearBoundaryPlayback();playToken++;const playback=directPlayback;directPlayback=null;playback?.stop();referenceAudio.pause();referenceAudio.onended=null;referenceAudio.ontimeupdate=null;$('listen').textContent='🔊 استمع'}
-document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&(directPlayback?.active||boundaryPlayback||boundaryPending||priorityAudio||priorityPending))clearRef()});
+function clearRef(){stopStudyWord58();clearPriorityAudio();clearBoundaryPlayback();playToken++;const playback=directPlayback;directPlayback=null;playback?.stop();referenceAudio.pause();referenceAudio.onended=null;referenceAudio.ontimeupdate=null;$('listen').textContent='🔊 استمع'}
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&(studyWordAudio58||studyVoice58||directPlayback?.active||boundaryPlayback||boundaryPending||priorityAudio||priorityPending))clearRef()});
 function clearOwn(){if(ownURL){$('own-audio').pause();$('own-audio').removeAttribute('src');$('own-audio').load();URL.revokeObjectURL(ownURL);ownURL=null}$('own-audio').hidden=true}
 function scrollToElement(id){
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -635,6 +643,7 @@ function displayResult(result,verification=null,keepGauge=false){
     lv.append(badge);
   }
   configureGauges(current(),result,verification,keepGauge);
+  renderStudyResult58(current(),result,verification,old);
   renderComparisons();
   $('completeness').textContent=result?pct(result.completeness):'—';
   const w=$('words');w.replaceChildren();
@@ -669,6 +678,11 @@ function stats(){
 }
 function messageFor(row){
  const v=row?.lexical;
+ if(!isAdmin()&&row){
+  if(v?.error)return 'المحاولة محفوظة. يمكنك إعادة التحقق.';
+  if(row.manualOnly||row.ipaOnly||v?.comparison)return '';
+  return 'المحاولة محفوظة. جارٍ التحقق…';
+ }
  if(row?.ipaOnly)return 'انتهى اختبار IPA التجريبي؛ مطابقة الكلمات غير مفعّلة لهذه البطاقة. نتائج المحاولات محفوظة.';
  if(row?.manualOnly)return 'محاولة مقارنة سمعية محفوظة؛ لا توجد درجة آلية. يمكنك الاستماع إلى تسجيلك قبل الانتقال إلى بطاقة أخرى.';
  if(row?.asrOnly)return v?.comparison?'انتهى التحقق من الكلمات فقط؛ لا توجد درجة IPA.':v?.error?'لم يكتمل التحقق من الكلمات؛ يمكن إعادة المحاولة.':'التحقق من الكلمات فقط؛ لا تُحسب درجة IPA.';
@@ -1787,6 +1801,110 @@ $('ipa-audit-next').onclick=()=>{
  const i=lessons.findIndex(l=>l.id===ipaReviewReport.reviewIds[ipaReviewCursor]);if(i>=0){select(i);$('ipa-audit-details').open=true}
 };
 function showWord(w){if(!autoLex)return;cancelAutoAdvance();const d=lookup(w,autoLex,pilotLessons),l=current(),rec=l?.phonetics?.find(x=>x.w===w);if([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l?.chapter)){d.ar=l.glosses?.[l.text.split(/\s+/).indexOf(w)]||d.ar;d.ipaNote='معنى في سياق البطاقة';}if(l?.autoCard){d.ipa=rec?.ipa||(!l.listeningOnly&&[2,3,4,5].includes(l.reviewRevision)?l.ipa.split(/\s+/)[l.text.split(/\s+/).indexOf(w)]:null);if(rec?.src)d.ipaNote=rec.src}const p=$('auto-word-popup');p.replaceChildren();const close=document.createElement('button');close.textContent='إغلاق';close.onclick=()=>p.hidden=true;const title=document.createElement('strong');title.textContent=w;const q=document.createElement('p');q.textContent=(d.ar||'معنى عربي غير متاح')+(d.ipa?' · ['+d.ipa+']':'');const grammar=document.createElement('p');grammar.textContent=[d.pos,d.lemma].filter(Boolean).join(' · ');p.append(close,title,q,grammar);if(d.ipaNote)p.append(Object.assign(document.createElement('p'),{textContent:d.ipaNote}));if(d.fr){const f=document.createElement('p');f.textContent='Français : '+d.fr;p.append(f)}if(d.verb){const v=document.createElement('p');v.dir='ltr';v.textContent='Infinitiv: '+d.lemma+' · Präsens (hien): '+d.verb[1]+(d.verb[2]?' · Präteritum: '+d.verb[2]:'')+' · Perfekt: '+d.verb[3];p.append(v)}const aw=getIPAAuditor()?.card(l).words.find(x=>x.word===w);if(aw&&aw.status!=='nonword'){const note=document.createElement('p');note.className='note';note.dir='auto';note.textContent=reviewLine(aw);p.append(note)}if(d.id){const a=document.createElement('a');a.textContent='LOD — تفاصيل وتصريف';a.target='_blank';a.rel='noopener';a.href='https://lod.lu/en/entry/'+encodeURIComponent(d.id);p.append(a)}p.hidden=false}
+function stopStudyWord58(){
+ studyWordToken58++;clearTimeout(studyWordTimer58);studyWordTimer58=null;
+ if(studyVoice58){try{globalThis.speechSynthesis?.cancel()}catch{}studyVoice58=false}
+ studyWordPlayback58?.stop();studyWordPlayback58=null;
+ if(studyWordAudio58){studyWordAudio58.onended=null;studyWordAudio58.onerror=null;studyWordAudio58.pause();studyWordAudio58=null}
+ if(studyWordURL58){URL.revokeObjectURL(studyWordURL58);studyWordURL58=null}
+ $('study58-stop').disabled=true;
+}
+$('study58-stop').onclick=()=>{stopStudyWord58();$('study58-word-status').textContent='توقف الصوت.'};
+function availableVoice58(){return globalThis.speechSynthesis?.getVoices?.().find(v=>v.localService&&/^lb(?:[-_]|$)/i.test(v.lang))||null}
+function renderStudyWords58(l){
+ if(!l)return;
+ if(studyLocalRef58!==lessons){studyLocalRef58=lessons;studyLocal58=localWordCards58(lessons,x=>!invalidMode(x)&&!x.listeningOnly&&!manualMode(x)&&(x.autoCard?Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.end>x.start:!!x.audio))}
+ const lex=autoLex||studyLex58,rows=wordRows58(l,lex,studyLocal58);
+ const list=$('study58-word-list');list.replaceChildren();
+ $('study58-word-status').textContent='اضغطي على مكبر الصوت بجانب أي كلمة.';
+ for(const w of rows){
+  const line=document.createElement('div');line.className='study58-word-row';line.dir='ltr';
+  const display=document.createElement('span');display.className='study58-word-label';display.lang='lb';display.textContent=w.raw;
+  const gloss=document.createElement('span');gloss.className='study58-gloss';gloss.dir='rtl';
+  gloss.textContent=w.gloss|| (lex?lookup(w.raw,lex,pilotLessons).ar||'':'');
+  const controls=document.createElement('div');controls.className='study58-word-controls';
+  let voiceChoice=null;
+  if(w.sources.length>1){
+   voiceChoice=document.createElement('select');voiceChoice.setAttribute('aria-label','اختيار نطق '+w.raw);
+   w.sources.forEach((v,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent='['+v.ipa+']'+(v.meaning?' · '+v.meaning:'');voiceChoice.append(o)});controls.append(voiceChoice);
+  }
+  const b=document.createElement('button');b.type='button';b.className='study58-play';b.textContent='🔊';b.title='استمعي إلى '+w.raw;b.setAttribute('aria-label',b.title);b.disabled=busy||recording||starting||preparing;
+  b.onclick=()=>void playStudyWord58(w,w.sources[Number(voiceChoice?.value)||0],l);
+  controls.append(b);line.append(display,gloss,controls);list.append(line);
+ }
+ if(!lex&&!studyLexPending58&&!studyLexTried58){studyLexPending58=true;studyLexTried58=true;loadLexicon().then(v=>{studyLex58=v;if(current())renderStudyWords58(current())}).catch(()=>{}).finally(()=>{studyLexPending58=false})}
+}
+async function playStudyWord58(w,source,lesson){
+ if(busy||recording||starting||preparing||current()!==lesson)return;
+ cancelAutoAdvance();feedback.stopSound();clearRef();clearOriginalTrack();$('own-audio').pause();
+ const token=studyWordToken58,out=$('study58-word-status');$('study58-stop').disabled=false;
+ const active=()=>token===studyWordToken58&&!document.hidden&&current()===lesson;
+ function end(message){if(!active())return;stopStudyWord58();out.textContent=message}
+ function fallback(){
+  if(!active())return;
+  clearTimeout(studyWordTimer58);
+  if(studyWordAudio58){studyWordAudio58.onerror=null;studyWordAudio58.onended=null;studyWordAudio58.pause()}
+  const voice=availableVoice58();
+  if(voice&&globalThis.SpeechSynthesisUtterance){
+   const u=new SpeechSynthesisUtterance(w.key);u.lang=voice.lang;u.voice=voice;u.rate=.9;
+   studyVoice58=true;out.textContent=w.raw+' — صوت آلي لوكسمبورغي محلي (وليس التسجيل الأصلي).';
+   u.onend=()=>end('انتهى الاستماع إلى الصوت الآلي.');u.onerror=()=>end('تعذر الصوت الآلي؛ استمعي إلى الجملة.');
+   try{globalThis.speechSynthesis.speak(u);studyWordTimer58=setTimeout(()=>end('انتهت مهلة الصوت الآلي.'),15000);return}catch{}
+  }
+  end('لا يتوفر تسجيل مستقل لهذه الكلمة الآن. استمعي إلى الجملة الأصلية.');
+ }
+ const playLocal=async()=>{
+  if(!active())return;
+  const l=w.local;
+  if(!l)return fallback();
+  try{
+   const a=new Audio();studyWordAudio58=a;
+   if(l.autoCard){
+    const local=await getChapterAudio(l.trackId);if(!active())return;
+    if(!local||local.hash!==l.hash||!(local.blob instanceof Blob))return fallback();
+    studyWordURL58=URL.createObjectURL(local.blob);a.src=studyWordURL58;
+    out.textContent=w.raw+' — التسجيل الأصلي المحلي.';
+    studyWordPlayback58=originalPlayback(a,{start:l.start,end:l.end,ranges:l.reviewV13?.ranges,repeat:1,speed:1,onDone:()=>end('انتهى الاستماع.'),onError:()=>fallback()});
+    studyWordPlayback58.start();
+   }else{
+    a.src=l.audio;a.onended=()=>end('انتهى الاستماع.');a.onerror=fallback;
+    out.textContent=w.raw+' — تسجيل أصلي.';
+    studyWordTimer58=setTimeout(()=>end('تعذر تحميل التسجيل المستقل.'),18000);
+    await a.play();
+   }
+  }catch{fallback()}
+ };
+ if(!source)return void playLocal();
+ let format=0;
+ const playLOD=()=>{
+  if(!active())return;
+  clearTimeout(studyWordTimer58);if(studyWordAudio58){studyWordAudio58.onerror=null;studyWordAudio58.onended=null;studyWordAudio58.pause()}
+  if(format>=2)return void playLocal();
+  const a=new Audio();studyWordAudio58=a;
+  a.src=format++===0?source.ogg:source.aac;
+  const fail=()=>{if(active()&&studyWordAudio58===a){a.onerror=null;a.onended=null;a.pause();playLOD()}};
+  a.onerror=fail;a.onended=()=>{if(studyWordAudio58===a)end('انتهى الاستماع إلى نطق LOD.')};
+  out.textContent=w.raw+' — نطق بشري من قاموس LOD.';
+  studyWordTimer58=setTimeout(fail,18000);try{Promise.resolve(a.play()).catch(fail)}catch{fail()}
+ };
+ playLOD();
+}
+function renderStudyResult58(l,row,verification,old){
+ const canWords=showWords(l),canIPA=showIPA(l);
+ $('practice').dataset.meter58=canWords?'words':canIPA?'ipa':'none';
+ const v=learnerFeedback58({result:row,verification,canWords,canIPA,old,threshold:advancePrefs.threshold});
+ $('study58-title').textContent=v.title;$('study58-detail').textContent=v.detail;
+ const vn=$('study58-variant-note');vn.hidden=!row?.variant58;vn.textContent=row?.variant58?.fallback?'تعذّر استخدام البدائل في هذه المحاولة؛ استُخدم الهدف الأصلي.':row?.variant58?'مرجع IPA لهذه المحاولة: '+row.variant58.count+' بديلًا متوافقًا؛ النتائج السابقة لم تُعد حسابها.':'';
+ const reward=$('study58-feedback');
+ if(v.celebrate&&row?.id===studyFresh58&&studyCelebrated58!==row.id&&!isAdmin()){
+  studyCelebrated58=row.id;reward.classList.toggle('celebrate58',false);reward.classList.toggle('celebrate58',true);
+  setTimeout(()=>reward.classList.toggle('celebrate58',false),1600);
+ }else if(!v.celebrate)reward.classList.toggle('celebrate58',false);
+ $('study58-retry').hidden=!(row?.id&&jobs.get(row.id)?.row.lexical?.status==='failed');
+ const info=$('study58-mode-note');info.hidden=canWords||canIPA;info.textContent=invalidMode(l)?'هذه البطاقة محفوظة للمراجعة؛ انتقلي إلى التالية.':canRecordReference(l)?'يمكنك تسجيل نطقك ومقارنته بالصوت الأصلي.':'استمعي وكرري، ثم انتقلي عندما تكونين جاهزة.';
+}
+$('study58-retry').onclick=()=>{if(shownAttempt)void retryJob(shownAttempt)};
+
 function render(){
   const l=current();if(!l)return;
   cancelAutoAdvance();clearRef();clearOriginalTrack();clearOwn();clearBlob();
@@ -1795,7 +1913,8 @@ function render(){
   $('group').textContent=l.group;$('lesson-index').textContent='الجملة '+(index+1)+' من '+lessons.length+(l.reviewV13&&![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?' · رقمها السابق '+l.reviewV13.number:'');
   $('progress').style.width=((index+1)/lessons.length*100)+'%';
   $('sentence').textContent=(l.text||'مقطع يحتاج مراجعة');$('auto-notice').hidden=!l.autoCard;$('auto-word-popup').hidden=true;if(l.autoCard){$('auto-notice').textContent='بطاقة محلية · '+l.translationKind+(l.autoCard&&![2,3,4,5].includes(l.reviewRevision)?' · استورد المراجعة الخاصة قبل التقييم':invalidMode(l)?' · مرجع غير صالح؛ البطاقة محفوظة بلا تسجيل أو تقييم':manualMode(l)?' · تسجيل ومقارنة سمعية دون درجة':l.ipaOnly?' · تقييم IPA تجريبي بعد فرز محلي؛ دون مطابقة الكلمات':l.asrOnly?' · تدريب الكلمات فقط (LuxASR) دون درجة IPA':l.listeningOnly?' · للاستماع فقط؛ النطق أو الحدود يحتاجان تحققًا':l.provisional?' · IPA مقترح غير محقق':'')+' · '+(l.localIPA?'اختُبر IPA محليًا وفعّله المتعلم؛ مؤشر تجريبي غير معاير.':l.reviewV13?.reason||l.reviewV11?.reason||l.timingNote||'التوقيت آلي تقريبي؛ التقييم تجريبي.');$('sentence').replaceChildren();for(const w of (l.text||'مقطع يحتاج مراجعة').split(/\s+/u)){const b=document.createElement('button');b.className='auto-word';b.textContent=w;b.onclick=()=>showWord(w);$('sentence').append(b,document.createTextNode(' '))}}$('ipa').textContent=l.ipa?(l.listeningOnly?'IPA مقترح: ':'')+'['+l.ipa+']':l.ipaDraft?'IPA جزئي: '+l.ipaDraft:'IPA غير محقق';$('translation').textContent=l.ar;$('source').href=l.source;$('source').textContent=l.privateBook?'المصدر: INLL · تدريب شخصي':'المصدر: LOD';referenceAudio.src=l.autoCard?'':l.audio;$('original-track-panel').hidden=!l.autoCard;$('original-track-status').textContent='';
-  renderIPAAudit(l);
+  $('study58-ipa').textContent=$('ipa').textContent;renderIPAAudit(l);
+  studyFresh58=null;studyCelebrated58=null;renderStudyWords58(l);
   const a=l.audit; $('reference-audit').hidden=!l.autoCard;$('native-test-result').textContent='';
   $('reference-audit-summary').textContent=a?((a.native?'IPA للأصل: '+pct(a.native.prob)+' · الاكتمال '+pct(a.native.completeness)+(a.control?' · تسجيل مختلف: '+pct(a.control.prob):''):'IPA للأصل: لم يتوفر هدف كامل')+' · LuxASR Base: '+(a.expectedWords?a.matched+'/'+a.expectedWords+' كلمة':'نص غير محسوم')+' · '+(l.reviewV13?.referenceChanged?'مؤشرات المرجع السابق فقط (لم نعد اختبار المرجع الجديد)':l.reviewV13?.reason||l.reviewV11?.reason||a.reason)):[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?'لم يُراجع المرجع سمعيًا بعد. استمع إلى الصوت الأصلي ثم اختبره محليًا.':'لم تُستورد مراجعة المرجع V0.9 بعد.';
   $('reference-audit-text').textContent=a?.asrText||'';
@@ -1964,24 +2083,37 @@ async function finishRecording(l,mime){
     let energy=0;for(let i=0;i<samples.length;i++)energy+=samples[i]*samples[i];if(Math.sqrt(energy/samples.length)<.001)throw Error('الصوت ضعيف جدًا، اقترب من الميكروفون');
     if(manualMode(l)){
       const row={id:attemptId(),time:new Date().toISOString(),manualOnly:true,referenceRevision:l.reviewRevision,referenceText:l.text,...(l.boundary57Original?{referenceBounds57:{start:l.start,end:l.end}}:{}),prob:null,completeness:null,words:[],lexical:{status:'manual'}};
-      (saved.history[l.id]??=[]).push(row);persist();stats();shownAttempt=row.id;++viewGeneration;
+      (saved.history[l.id]??=[]).push(row);persist();stats();shownAttempt=row.id;studyFresh58=row.id;++viewGeneration;
       displayResult(row,row.lexical);$('record-status').textContent=messageFor(row);return;
     }
     const second=samples.slice();
-    const result=l.asrOnly?{prob:null,completeness:null,words:[]}:await score(samples,l.target);
-    const row={id:attemptId(),time:new Date().toISOString(),asrOnly:!!l.asrOnly,...([4,5].includes(l.reviewRevision)?{referenceRevision:l.reviewRevision,referenceText:l.text,...(l.boundary57Original?{referenceBounds57:{start:l.start,end:l.end}}:{})}:{}),prob:result.prob,completeness:result.completeness??null,words:result.words?.map(w=>({text:w.text,prob:w.prob,phones:w.phones?.map(ph=>({ipa:ph.ipa,prob:ph.prob}))||[]}))||[],lexical:{status:l.ipaOnly?'manual':'saving'},...(l.ipaOnly?{ipaOnly:true}: {})};
+    let variantMeta58=null;
+    let result;
+    if(l.asrOnly)result={prob:null,completeness:null,words:[]};
+    else {
+      let expanded={target:l.target,changes:[]};
+      if(saved.variantPolicy58!==false&&showIPA(l)){
+       try{expanded=expandTarget58(l.target,autoLex||studyLex58)}catch(e){console.warn('IPA variants unavailable; using original reference',e)}
+      }
+      if(expanded.changes.length){
+       try{result=await score(samples,expanded.target);variantMeta58={policy:VARIANT_POLICY58,count:expanded.changes.length}}
+       catch(e){result=await score(second.slice(),l.target);variantMeta58={policy:VARIANT_POLICY58,count:0,fallback:true}}
+      }else result=await score(samples,l.target);
+    }
+    
+    const row={id:attemptId(),time:new Date().toISOString(),asrOnly:!!l.asrOnly,...([4,5].includes(l.reviewRevision)?{referenceRevision:l.reviewRevision,referenceText:l.text,...(l.boundary57Original?{referenceBounds57:{start:l.start,end:l.end}}:{})}:{}),prob:result.prob,...(variantMeta58?{variant58:variantMeta58}:{}),completeness:result.completeness??null,words:result.words?.map(w=>({text:w.text,prob:w.prob,phones:w.phones?.map(ph=>({ipa:ph.ipa,prob:ph.prob}))||[]}))||[],lexical:{status:l.ipaOnly?'manual':'saving'},...(l.ipaOnly?{ipaOnly:true}: {})};
     // Persist the IPA score immediately, independently of the second engine.
-    (saved.history[l.id]??=[]).push(row);persist();stats();
+    (saved.history[l.id]??=[]).push(row);persist();stats();studyFresh58=row.id;
     if(l.ipaOnly){
       row.ipaOnly=true;row.lexical={status:'manual'};persist();shownAttempt=row.id;++viewGeneration;
       displayResult(row,row.lexical,true);$('record-status').textContent=messageFor(row);
-      await feedback.animate(row.prob,context,saved.feedbackSound!==false);return;
+      await feedback.animate(row.prob,context,isAdmin()&&saved.feedbackSound!==false);return;
     }
     comparisonSample={lessonId:l.id,attemptId:row.id,samples:second.slice()};
     const j={row,lessonId:l.id,target:l.text};jobs.set(row.id,j);
     shownAttempt=row.id;++viewGeneration;bindAdvanceAttempt(l,row);
     displayResult(row,row.lexical,true);
-    const animation=feedback.animate(row.prob,context,saved.feedbackSound!==false);
+    const animation=feedback.animate(row.prob,context,isAdmin()&&saved.feedbackSound!==false);
     $('record-status').textContent=messageFor(row);refreshJobs();
     const stored=await clips.put(row.id,second);
     if(stored==='session')row.retrySessionOnly=true;
@@ -2204,8 +2336,8 @@ $('run-test').onclick=async()=>{
 };
 $('export-data').onclick=()=>{
  if(!isAdmin())return;
-  const data={version:'0.57',boundaryReview57:report57(),autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?{chapter:l.chapter,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
-  const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
+  const data={version:'0.58',variantPolicy58:saved.variantPolicy58!==false?VARIANT_POLICY58:'original',boundaryReview57:report57(),autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?{chapter:l.chapter,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
+  const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results-V058-'+data.date.replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 
 function makePrivateChapterLesson(raw,lex){
@@ -3330,6 +3462,7 @@ restorePromise=(async()=>{
 (async()=>{
  try{const r=await fetch('./asr-test-report.json');const d=await r.json();$('asr-lab-results').textContent='اختبار LuxASR المحلّي على '+d.selected.count+' تسجيلًا بشريًا: Base طابق '+d.selected.exact+' جمل و'+Math.round(d.selected.wordMatchRate*100)+'% من الكلمات المرجعية؛ Tiny طابق '+d.tiny.exact+' جمل و'+Math.round(d.tiny.wordMatchRate*100)+'% من الكلمات المرجعية. هذه عينة صغيرة وليست معيارًا معتمدًا.'}catch{}
 })();
+$('study58-variants').onchange=()=>{if(!isAdmin())return;saved.variantPolicy58=$('study58-variants').checked;persist()};
 mountAdmin();
 onAdminChange(v=>{
  if(!v)clearOriginalTrack();
