@@ -1,3 +1,4 @@
+import {candidate59,passed59,recoverModel59,holdTrack59} from './ipa-readiness-v59.mjs';
 import {VARIANT_POLICY58,expandTarget58,wordRows58,localWordCards58,learnerFeedback58} from './study-v58.mjs';
 import {K24_TRACKS,validateK24Card,parseK24Pack,stageK24Cards,archiveStatus as archiveStatus24,archiveK24,requireK24Audio} from './b1-review56-import.mjs';
 import {K23_TRACKS,validateK23Card,parseK23Pack,stageK23Cards,archiveStatus as archiveStatus23,archiveK23,requireK23Audio} from './b1-chapter6-import.mjs';
@@ -58,10 +59,13 @@ let saved={index:0,history:{}};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object'&&v.history&&typeof v.history==='object')saved={...saved,...v}}catch{}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved));return true}catch{$('storage-status').textContent='تعذر الحفظ المحلي؛ يمكنك تصدير النتائج قبل الإغلاق.';return false}}
 let studyLex58=null,studyLexPending58=false,studyLexTried58=false,studyLocal58=new Map(),studyLocalRef58=null,studyWordAudio58=null,studyWordPlayback58=null,studyWordURL58=null,studyWordToken58=0,studyWordTimer58=null,studyVoice58=false,studyFresh58=null,studyCelebrated58=null;
+let readiness59=null,screenRows59=new Map(),screenRunning59=false,screenStop59=false;
 let acousticRunning=false,acousticStop=false,acousticReport=null;
 let diagnosticRunning=false,diagnosticStop=false,diagnosticReport=null;
 let lessons=[],index=0,worker,ready=false,loading=false,busy=false,recording=false,starting=false,seq=0,pending=new Map(),rec,stream,chunks=[],timer,context,ownURL;
-const normalizeModel=m=>['tiny','base','small'].includes(m)?m:'tiny';
+const normalizeModel=m=>recoverModel59(m,null).model;
+const migratedPreference59=saved.modelPreference59!==true;
+if(migratedPreference59){if(!saved.asrModel||saved.asrModel==='tiny')saved.asrModel='base';saved.modelPreference59=true;}
 let asrModel=normalizeModel(saved.asrModel),asrWorker,asrReady=false,asrLoading=false,asrSeq=0,asrPending=new Map(),preparing=false,readyTimer,cueTimer,startWatchdog;
 let boundaryAudio=null,boundaryPlayback=null,boundaryURL=null,boundaryToken=0,boundaryPending=false;
 let priorityAudio=null,priorityPlayback=null,priorityAudioURL=null,priorityToken=0,priorityPending=false,priorityStarted=false;
@@ -336,21 +340,16 @@ function alternateReference(l=current()){
 const alternateModel=v=>v?.model==='base'?'small':'base';
 try{
  const marker=JSON.parse(localStorage.getItem(INFLIGHT_KEY)||'null');
- if(marker?.model==='small'){
-  asrModel='base';saved.asrModel='base';saved.asrPaused=true;
-  crashNote='توقف سابق أثناء تشغيل Small؛ تم اختيار Base وإيقاف التشغيل التلقائي لحماية الجهاز. اضغط تشغيل عند الاستعداد.';
- }else if(marker?.model==='base'){
-  asrModel='tiny';saved.asrModel='tiny';saved.asrPaused=false;
-  crashNote='توقف سابق أثناء تشغيل Base؛ تم اختيار Tiny لحماية الجهاز.';
- }else if(marker?.model==='tiny'){
-  asrModel='tiny';saved.asrModel='tiny';saved.asrPaused=true;
-  crashNote='توقف سابق أثناء تشغيل Tiny؛ اضغط تشغيل عندما يكون الجهاز جاهزًا لتجنب تكرار التعطل.';
+ const recovered=recoverModel59(saved.asrModel,marker);
+ if(recovered.interrupted){
+  asrModel=recovered.model;saved.asrPaused=true;
+  crashNote='توقف المحرك سابقًا؛ بقي اختيارك محفوظًا. اضغطي تشغيل '+({base:'Base',tiny:'Tiny',small:'Small'})[asrModel]+' عند الاستعداد.';
  }
  localStorage.removeItem(INFLIGHT_KEY);
 }catch{}
 saved.asrModel=asrModel;
 $('asr-model').value=asrModel;
-if(crashNote)persist();
+if(crashNote||migratedPreference59)persist();
 let markerSeq=0;
 function markInflight(stage,model){
  const token=Date.now()+'-'+(++markerSeq)+'-'+Math.random().toString(36).slice(2);
@@ -492,6 +491,8 @@ function setControls(){
   for(const b of document.querySelectorAll('.study58-play'))b.disabled=busy||recording||starting||preparing;
   $('study58-retry').disabled=busy||recording||starting||preparing||!ready||asrSwitching||queueCount()>=QUEUE_LIMIT;
   review57Controls();
+  readiness59Controls();
+  renderActivation59(current());
   const blocked=busy||recording||starting||preparing;
   $('ipa-acoustic-run').disabled=!isAdmin()||blocked||!ready||!restored||asrLoading||asrSwitching||!!activeJob||queueCount()>0;
   $('ipa-acoustic-stop').disabled=!acousticRunning||acousticStop;
@@ -546,7 +547,8 @@ function setControls(){
   $('recheck-other').disabled=comparisonBlocked||!prior;
   $('recheck-other').textContent=prior?'تحقق من التسجيل نفسه باستخدام '+modelName(alternateModel(prior)):'تحقق بالمحرك الآخر';
   $('record').disabled=recordUnavailable(current());
-  $('record').textContent=starting||preparing?'⏳ تهيئة…':recording?'⏹ أوقف التسجيل':manualMode(current())?'🎙 سجّل للمقارنة':invalidMode(current())?'مرجع غير صالح':current()?.asrOnly?'🎙 تحقق من الكلمات':'🎙 سجّل';
+  $('record').dataset.state60=recording?'recording':starting||preparing?'preparing':'idle';
+  $('record').textContent=starting||preparing?'⏳ تهيئة…':recording?'⏹ أوقفي التسجيل':invalidMode(current())?'مرجع غير صالح':'🎙 سجّلي';
   $('native-test').disabled=!isAdmin()||blocked||!ready||!restored||!current()?.autoCard||invalidMode(current())||!asrReady||asrLoading||asrSwitching||!!activeJob||queueCount()>0;
   $('load-asr').disabled=blocked||!ready||asrLoading||asrSwitching||!!activeJob;
   $('asr-model').disabled=!isAdmin()||blocked||!ready||asrLoading||asrSwitching||!!activeJob;
@@ -1914,6 +1916,7 @@ function render(){
   $('progress').style.width=((index+1)/lessons.length*100)+'%';
   $('sentence').textContent=(l.text||'مقطع يحتاج مراجعة');$('auto-notice').hidden=!l.autoCard;$('auto-word-popup').hidden=true;if(l.autoCard){$('auto-notice').textContent='بطاقة محلية · '+l.translationKind+(l.autoCard&&![2,3,4,5].includes(l.reviewRevision)?' · استورد المراجعة الخاصة قبل التقييم':invalidMode(l)?' · مرجع غير صالح؛ البطاقة محفوظة بلا تسجيل أو تقييم':manualMode(l)?' · تسجيل ومقارنة سمعية دون درجة':l.ipaOnly?' · تقييم IPA تجريبي بعد فرز محلي؛ دون مطابقة الكلمات':l.asrOnly?' · تدريب الكلمات فقط (LuxASR) دون درجة IPA':l.listeningOnly?' · للاستماع فقط؛ النطق أو الحدود يحتاجان تحققًا':l.provisional?' · IPA مقترح غير محقق':'')+' · '+(l.localIPA?'اختُبر IPA محليًا وفعّله المتعلم؛ مؤشر تجريبي غير معاير.':l.reviewV13?.reason||l.reviewV11?.reason||l.timingNote||'التوقيت آلي تقريبي؛ التقييم تجريبي.');$('sentence').replaceChildren();for(const w of (l.text||'مقطع يحتاج مراجعة').split(/\s+/u)){const b=document.createElement('button');b.className='auto-word';b.textContent=w;b.onclick=()=>showWord(w);$('sentence').append(b,document.createTextNode(' '))}}$('ipa').textContent=l.ipa?(l.listeningOnly?'IPA مقترح: ':'')+'['+l.ipa+']':l.ipaDraft?'IPA جزئي: '+l.ipaDraft:'IPA غير محقق';$('translation').textContent=l.ar;$('source').href=l.source;$('source').textContent=l.privateBook?'المصدر: INLL · تدريب شخصي':'المصدر: LOD';referenceAudio.src=l.autoCard?'':l.audio;$('original-track-panel').hidden=!l.autoCard;$('original-track-status').textContent='';
   $('study58-ipa').textContent=$('ipa').textContent;renderIPAAudit(l);
+  renderActivation59(l);
   studyFresh58=null;studyCelebrated58=null;renderStudyWords58(l);
   const a=l.audit; $('reference-audit').hidden=!l.autoCard;$('native-test-result').textContent='';
   $('reference-audit-summary').textContent=a?((a.native?'IPA للأصل: '+pct(a.native.prob)+' · الاكتمال '+pct(a.native.completeness)+(a.control?' · تسجيل مختلف: '+pct(a.control.prob):''):'IPA للأصل: لم يتوفر هدف كامل')+' · LuxASR Base: '+(a.expectedWords?a.matched+'/'+a.expectedWords+' كلمة':'نص غير محسوم')+' · '+(l.reviewV13?.referenceChanged?'مؤشرات المرجع السابق فقط (لم نعد اختبار المرجع الجديد)':l.reviewV13?.reason||l.reviewV11?.reason||a.reason)):[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?'لم يُراجع المرجع سمعيًا بعد. استمع إلى الصوت الأصلي ثم اختبره محليًا.':'لم تُستورد مراجعة المرجع V0.9 بعد.';
@@ -1978,7 +1981,7 @@ async function initASR(model=asrModel,manual=false,temporary=false){
  if(asrReady||asrLoading||asrSwitching||!ready||(busy&&!(temporary&&compareRunning))||recording||starting||preparing||activeJob)return;
  if(saved.asrPaused&&!manual){
   $('asr-state').textContent='LuxASR — بانتظار التشغيل';
-  $('asr-detail').textContent=crashNote||'لم يكتمل التشغيل السابق. اختر النموذج واضغط تشغيل.';
+  $('asr-detail').textContent=crashNote||'توقف التشغيل السابق. اختيارك محفوظ؛ اضغطي تشغيل لإعادة المحاولة.';
   $('load-asr').hidden=false;$('load-asr').textContent='تشغيل '+modelName(asrModel);setControls();return;
  }
  asrModel=normalizeModel(model);if(!temporary){saved.asrModel=asrModel;saved.asrPaused=false;persist()}
@@ -2160,6 +2163,103 @@ $('record').onclick=async()=>{if(!canRecordReference(current()))return;
   }catch(e){cancelAutoAdvance();clearRecordingTimers();stream?.getTracks().forEach(t=>t.stop());stream=null;preparing=false;cueStatus('');$('record-status').textContent='تعذر بدء التسجيل: '+e.message}
   finally{starting=false;setControls();void pump()}
 };
+// V0.59: inventory all cards; screen bounded local batches. A passed row
+// never activates scoring until the administrator hears and confirms that card.
+const status59={active:'مؤشر موجود',candidate:'مرشحة للفحص',unresolved:'IPA غير محسوم',draft:'هدف يحتاج تدقيقًا',boundary:'حدود صوت مؤجلة',manual:'مراجعة خاصة',invalid:'مرجع غير صالح'};
+function candidateFor59(l){
+ return candidate59(l,getIPAAuditor()?.card(l),{active:showIPA(l)&&!!l.target,invalid:invalidMode(l)});
+}
+function scope59(l){return l.autoCard?String(l.chapter||1):'pilot'}
+function readiness59Controls(){
+ const locked=!isAdmin(),blocked=busy||recording||starting||preparing;
+ $('ipa59-scan').disabled=locked||blocked||!autoLex||!restored;
+ $('ipa59-scope').disabled=locked||blocked;
+ $('ipa59-run').disabled=locked||blocked||!ready||!restored||!asrReady||asrModel!=='base'||asrLoading||asrSwitching||!!activeJob||queueCount()>0||!readiness59;
+ $('ipa59-stop').disabled=!screenRunning59||screenStop59;
+ $('ipa59-export').disabled=locked||blocked||!readiness59;
+ const l=current(),r=l&&screenRows59.get(l.id);
+ $('ipa59-activate').disabled=locked||blocked||!r||!passed59(r,r.signature);
+}
+function renderActivation59(l){
+ const r=l&&screenRows59.get(l.id);
+ $('ipa59-activate').hidden=!(isAdmin()&&r&&passed59(r,r.signature)&&!l.localIPA);
+ $('ipa59-activation-note').hidden=$('ipa59-activate').hidden;
+}
+function drawReadiness59(){
+ if(!readiness59)return;
+ const scope=$('ipa59-scope').value||'all',subset=readiness59.rows.filter(r=>scope==='all'||r.scope===scope);
+ const counts={};for(const r of subset)counts[r.status]=(counts[r.status]||0)+1;
+ const tested=subset.map(r=>screenRows59.get(r.id)).filter(Boolean);
+ const passed=tested.filter(r=>passed59(r,r.signature)).length;
+ $('ipa59-summary').textContent=subset.length+' بطاقة · '+Object.keys(status59).map(k=>status59[k]+': '+(counts[k]||0)).join(' · ')+' · فُحصت: '+tested.length+' · اجتازت الفرز: '+passed;
+ const el=$('ipa59-rows');el.replaceChildren();
+ // Only show the most recent 24 to avoid thousands of DOM nodes on phones.
+ for(const row of tested.slice(-24).reverse()){
+  const l=lessons.find(x=>x.id===row.id);if(!l)continue;
+  const p=document.createElement('p');p.className='note';p.dir='auto';p.textContent=l.text+' — '+(row.activated?'فُعّل تجريبيًا':passed59(row,row.signature)?'اجتاز؛ استمع قبل التفعيل':row.error||'لم يجتز')+' · '+(row.ipa||'')+(Number.isFinite(row.native)?' · الأصل '+pct(row.native)+' · المختلف '+row.controls.map(pct).join(' / ')+' · كلمات '+(row.strictExact?'مطابقة':'غير مطابقة'):'');
+  if(passed59(row,row.signature)&&!l.localIPA){const b=document.createElement('button');b.textContent='افتح البطاقة للاستماع والتفعيل';b.onclick=()=>{if(isAdmin()){select(lessons.findIndex(x=>x.id===row.id));$('reference-audit').open=true}};p.append(b)}
+  el.append(p);
+ }
+}
+$('ipa59-scan').onclick=()=>{
+ if(!isAdmin()||busy||recording||starting||preparing||!autoLex||!restored)return;
+ const auditor=getIPAAuditor();if(!auditor)return;
+ const rows=lessons.map(l=>({id:l.id,scope:scope59(l),...candidate59(l,auditor.card(l),{active:showIPA(l)&&!!l.target,invalid:invalidMode(l)})}));
+ readiness59={date:new Date().toISOString(),rows};
+ const scope=$('ipa59-scope'),previous=scope.value||'all';scope.replaceChildren();
+ for(const [value,name] of [['all','كل البطاقات'],...Array.from(new Set(rows.map(r=>r.scope))).map(k=>[k,k==='pilot'?'البطاقات المرجعية':(''+(lessons.find(l=>scope59(l)===k)?.group||k)).split(' · التسجيل')[0].replace(/ — التسجيل \d+/,' — الفصل الأول')])]){
+  const o=document.createElement('option');o.value=value;o.textContent=name;scope.append(o)
+ }
+ scope.value=previous;drawReadiness59();setControls();
+ $('ipa59-status').textContent='تم الجرد؛ اختر الفصل ثم اختبر ست بطاقات. لا تغيّر هذه العملية النتائج.';
+};
+$('ipa59-scope').onchange=drawReadiness59;
+$('ipa59-run').onclick=async()=>{
+ if(!isAdmin()||!readiness59||busy||recording||starting||preparing||!ready||!restored||!asrReady||asrModel!=='base'||asrLoading||asrSwitching||activeJob||queueCount()>0)return;
+ const ticket=adminTicket(),scope=$('ipa59-scope').value||'all';
+ const batch=readiness59.rows.filter(r=>r.status==='candidate'&&(scope==='all'||r.scope===scope)&&screenRows59.get(r.id)?.signature!==r.signature).sort((a,b)=>Number(b.dictionary)-Number(a.dictionary)).slice(0,6);
+ if(!batch.length){$('ipa59-status').textContent='لا توجد مرشحات جديدة في هذا الجرد/الفصل. افحص فصلًا آخر أو راجع الحالات غير المحسومة.';return}
+ cancelAutoAdvance();clearRef();clearOriginalTrack();busy=true;screenRunning59=true;screenStop59=false;setControls();
+ try{
+  for(const entry of batch){
+   if(screenStop59||!asrReady)break;requireAdmin(ticket);
+   const l=lessons.find(x=>x.id===entry.id),c=l&&candidateFor59(l);
+   if(!c||c.status!=='candidate'||c.signature!==entry.signature)continue;
+   const out=$('ipa59-status');out.textContent='فحص '+(batch.indexOf(entry)+1)+'/'+batch.length+' — '+l.text;
+   const row={id:l.id,ipa:c.ipa,signature:c.signature,model:'base',date:new Date().toISOString(),controls:[]};
+   try{
+    const target=makeBookTarget(l.text,c.ipa,pilotLessons,autoLex?.phones||{}),samples=await comparisonReference(l);
+    const r=await score(samples.slice(),target);row.native=r.prob;row.completeness=r.completeness;
+    const controls=pilotLessons.filter(p=>p.text!==l.text).map(p=>({p,overlap:compareWords(l.text,p.text).matched})).sort((a,b)=>a.overlap-b.overlap).filter(x=>x.overlap===0).slice(0,2);
+    if(controls.length!==2)throw Error('لا يوجد تسجيلان مختلفان بما يكفي');
+    for(const {p} of controls){if(screenStop59)break;row.controls.push((await score(await clip(p),target)).prob)}
+    if(screenStop59)break;
+    const v=await verify(samples.slice(),l.text);row.strictExact=v.comparison?.strict?.exact===true;row.transcript=v.text||'';if(v.error)row.error=v.error;
+   }catch(e){row.error=String(e.message||e)}
+   requireAdmin(ticket);screenRows59.set(l.id,row);drawReadiness59();
+  }
+  $('ipa59-status').textContent=screenStop59?'أوقف الفحص؛ النتائج التي اكتملت باقية في هذه الجلسة.':'انتهت الدفعة. استمع إلى كل بطاقة ناجحة ثم أكّد تفعيلها. هذا فرز تجريبي وليس معيار دقة.';
+ }catch(e){$('ipa59-status').textContent='توقف الفحص: '+e.message}
+ finally{busy=false;screenRunning59=false;setControls();void pump()}
+};
+$('ipa59-stop').onclick=()=>{screenStop59=true;setControls()};
+$('ipa59-export').onclick=()=>{
+ if(!isAdmin()||busy||!readiness59)return;
+ const data={version:'0.59',type:'IPA-readiness-experimental',date:new Date().toISOString(),inventory:readiness59,screened:[...screenRows59.values()]};
+ const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='Letz-Drill-IPA-Readiness-V059-'+data.date.replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);
+};
+$('ipa59-activate').onclick=()=>{
+ if(!isAdmin()||busy||recording||starting||preparing)return;
+ const l=current(),row=l&&screenRows59.get(l.id),c=l&&candidateFor59(l);
+ if(c?.status!=='candidate'||!passed59(row,c.signature))return;
+ if(!confirm('هل استمعت إلى التسجيل الأصلي وتأكدت من اكتمال الكلمات وتوافق IPA معه؟ تفعيل مؤشر تجريبي لهذه البطاقة فقط، دون تعديل النتائج السابقة.'))return;
+ requireAdmin();
+ const next={...saved,bookIPA13:{...saved.bookIPA13,[l.id]:{...row,confirmed:true,testedAt:row.date}}};
+ try{localStorage.setItem(KEY,JSON.stringify(next))}catch(e){$('ipa59-activation-note').textContent='تعذر الحفظ؛ لم تتغير البطاقة أو النتائج.';return}
+ saved=next;row.activated=true;
+ if(readiness59){const q=readiness59.rows.find(v=>v.id===l.id);if(q)q.status='active'}
+ rebuild57();drawReadiness59();$('native-test-result').textContent='فُعّل مؤشر IPA التجريبي لهذه البطاقة؛ بقيت المحاولات السابقة كما هي.';
+};
 $('native-test').onclick=async()=>{
  if(!isAdmin())return;
  const l=current();if(!l?.autoCard||invalidMode(l)||busy||recording||starting||preparing||!ready||!asrReady||activeJob||queueCount()>0)return;
@@ -2179,14 +2279,14 @@ $('native-test').onclick=async()=>{
      const controls=pilotLessons.filter(p=>p.text!==l.text).map(p=>({p,overlap:compareWords(l.text,p.text).matched})).sort((a,b)=>a.overlap-b.overlap).slice(0,2);
      if(controls.length===2){
       const scores=[];for(const {p} of controls){const control=await clip(p);scores.push((await score(control,target)).prob)}
-      screen={native:r.prob,completeness:r.completeness,controls:scores,ipa:candidateIPA,signature:screenSignature(raw,candidateIPA)};
+      screen={native:r.prob,completeness:r.completeness,controls:scores,ipa:candidateIPA,signature:screenSignature(l,candidateIPA)};
       ipaPart+=' · تسجيلان مختلفان: '+scores.map(pct).join(' / ')+(passesLocalScreen(screen)?' · اجتاز الفرز التجريبي':' · لم يجتز الفرز');
      }
     }
    }catch(e){ipaPart='تعذر اختبار IPA: '+e.message;screen=null}
   }
   const v=await verify(samples.slice(),l.text);out.textContent=ipaPart+' · '+modelName(v.model)+': '+(v.comparison?v.comparison.matched+'/'+v.comparison.expectedWords+' كلمة':v.error||'—')+(v.text?' · '+v.text:'')+' · لم تُضف محاولة إلى سجل النطق.';
-  if(draft&&passesLocalScreen(screen)&&isAdmin()){
+  if(draft&&screen&&asrModel==='base'&&v.comparison?.strict?.exact===true&&!holdTrack59(l)&&candidate59(l,getIPAAuditor()?.card(l)).signature===screen.signature&&passesLocalScreen(screen)&&isAdmin()){
    const variant=screen.ipa!==raw.ipa?'\nصيغة IPA بديلة: '+screen.ipa:'';
    if(confirm('اجتاز هدف IPA الفرز التجريبي على هذا الجهاز. '+variant+'\nهل استمعت إلى المقطع الأصلي وتحققت من اكتمال كلماته وتوافق رموز IPA المقترحة مع نطقه؟\nفعّل مؤشر IPA التجريبي لهذه البطاقة فقط؟ لا يمثل اختبارًا معياريًا، ولن تتغير النتائج السابقة.')){
     requireAdmin();if(current()?.id!==l.id)throw Error('تغيرت البطاقة.');
@@ -2286,7 +2386,7 @@ async function compareModels(own=false,alternateOnly=false){
   $('compare-status').textContent='إعادة المحرك الذي كان مختارًا قبل الاختبار…';
   try{restoreOK=await switchForComparison(initialModel)}catch{restoreOK=false}
   if(!restoreOK){
-   stopASR('تعذر استعادة المحرك بعد المقارنة');asrModel=initialModel==='small'?'base':initialModel;
+   stopASR('تعذر استعادة المحرك بعد المقارنة');asrModel=initialModel;
    saved.asrModel=asrModel;saved.asrPaused=true;persist();
    $('asr-model').value=asrModel;$('asr-state').textContent='LuxASR — بانتظار التشغيل';$('asr-detail').textContent='تعذرت استعادة المحرك. اختر النموذج واضغط تشغيل.';
    $('load-asr').hidden=false;$('load-asr').textContent='تشغيل '+modelName(asrModel);
@@ -2336,8 +2436,8 @@ $('run-test').onclick=async()=>{
 };
 $('export-data').onclick=()=>{
  if(!isAdmin())return;
-  const data={version:'0.58',variantPolicy58:saved.variantPolicy58!==false?VARIANT_POLICY58:'original',boundaryReview57:report57(),autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?{chapter:l.chapter,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
-  const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results-V058-'+data.date.replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
+  const data={version:'0.60',variantPolicy58:saved.variantPolicy58!==false?VARIANT_POLICY58:'original',boundaryReview57:report57(),autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?{chapter:l.chapter,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
+  const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results-V060-'+data.date.replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 
 function makePrivateChapterLesson(raw,lex){

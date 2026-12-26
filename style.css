@@ -169,3 +169,355 @@ html:not(.admin-unlocked) [data-admin-only],html:not(.admin-unlocked) .discard-j
 
 .learner58 #engine-panel[data-ready58="yes"],.learner58 #asr-panel[data-ready58="yes"][data-pending58="no"]{display:none!important}
 .learner58 #study58-variant-note{display:none!important}
+
+/* V0.60 — Rose quartz: tactile, layered surfaces for the learner.
+   Lighting and depth are CSS-only. Administration, data and engine logic stay intact. */
+.learner58-body {
+  --bg:#20192c;
+  --panel:#372840;
+  --edge:#705579;
+  --accent:#ffc0da;
+  --text:#fff8fc;
+  --muted:#e3cce4;
+  --blue:#e4caff;
+  --purple:#efd4ff;
+  --green:#c0f1d4;
+  --depth-raised: 0 1px 0 #fce2ff26 inset,0 -1px 0 #110b1b70 inset,0 6px 0 #170f22,0 10px 24px #100a1b66;
+  --depth-well: 0 4px 9px #0e091b85 inset,0 1px 0 #0f081c inset,0 -1px 0 #e7c2ef25 inset;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 86% 0%,#a9608b3d 0%,transparent 42%),
+    radial-gradient(ellipse at 8% 30%,#8065d23d 0%,transparent 46%),
+    linear-gradient(155deg,#38243e 0%,#241c34 47%,#191525 100%);
+  background-attachment: fixed;
+}
+.learner58 .top {
+  padding: 21px 2px 19px;
+  margin-bottom:8px;
+  border-bottom:1px solid #c8a9d12d;
+  box-shadow:0 1px 0 #10091b66;
+}
+.learner58 .brand {
+  color:#ffc1df;
+  text-shadow:0 1px 1px #1e122b,0 0 16px #f4a8cc30;
+}
+.learner58 h1 {text-shadow:0 2px 2px #160c22a0}
+.learner58 h1 span {color:#ecd1e7}
+.learner58 .pill,.learner58 .script-label {
+  background:linear-gradient(145deg,#305f58,#203e40);
+  border:1px solid #78b6a770;
+  color:#e4fff5;
+  box-shadow:0 2px 5px #0c202a66 inset,0 1px 0 #caefdc29;
+}
+.learner58 .pill {padding:8px 12px}
+.learner58 .panel {
+  background:linear-gradient(150deg,#49334f 0%,#382842 52%,#30243e 100%);
+  border:1px solid #8e6e9570;
+  border-radius:23px;
+  box-shadow:var(--depth-raised);
+  margin-bottom:21px;
+}
+.learner58 .panel.lesson {
+  position:relative;
+  background:
+    radial-gradient(ellipse at 95% 0%,#e0a1c520,transparent 58%),
+    linear-gradient(150deg,#4c3553,#382a47 58%,#2e233c);
+}
+.learner58 .lesson-head {gap:9px}
+.learner58 #lesson-index {color:#fff3fa;letter-spacing:.015em}
+.learner58 .progress {
+  height:10px;
+  margin:16px 0 18px;
+  border-radius:20px;
+  background:#251b33;
+  box-shadow:var(--depth-well);
+  border:1px solid #a87aaa45;
+  overflow:hidden;
+}
+.learner58 #progress {
+  border-radius:20px;
+  background:linear-gradient(180deg,#ffe1f2 0%,#f3a5cf 35%,#bb8de8 100%);
+  box-shadow:0 1px 1px #fff9 inset,0 0 7px #f8b5e480;
+  transition:width .25s ease-out;
+}
+.learner58 #sentence {
+  background:linear-gradient(150deg,#291f35,#332540 65%,#3b2b48);
+  border:1px solid #916f9a60;
+  box-shadow:var(--depth-well);
+  border-radius:15px;
+  padding:17px 15px;
+  font-size:clamp(1.48rem,6.1vw,2.14rem);
+  line-height:1.55;
+  color:#fce7ff;
+  text-shadow:0 2px 1px #150b24;
+  margin:0 0 9px;
+}
+.learner58 #sentence .auto-word {
+  color:inherit;
+  text-decoration-color:#c49ce8a6;
+  text-underline-offset:.18em;
+  text-decoration-thickness:1px;
+}
+.learner58 #sentence .auto-word:focus-visible {
+  outline:2px solid #ffe4a8;outline-offset:3px;border-radius:4px;
+}
+.learner58 .translation {
+  margin:9px 0 17px;
+  color:#d5f8dd;
+  font-weight:550;
+  padding:7px 3px 4px;
+  text-shadow:0 1px 1px #241935;
+}
+.learner58 .sound-line {
+  border-top:1px solid #d6add037;
+  padding-top:11px;
+}
+.learner58 .sound-line a {color:#e8caff}
+.learner58 .study58-pronunciation {color:#e6d3e8}
+.learner58 .auto-word-popup {
+  border:1px solid #a988b5;
+  background:#33253f;
+  box-shadow:var(--depth-well);
+}
+.learner58 .engine,.learner58 .reference-audit {
+  border:1px solid #9876a460;
+  background:linear-gradient(150deg,#40304b,#2f243c);
+  box-shadow:0 1px 0 #e8c1f126 inset,0 4px 11px #120d1b55;
+  border-radius:16px;
+}
+.learner58 .reference-audit summary {color:#eac8f7}
+.learner58 #auto-advance-settings {
+  padding:12px 15px;
+  background:linear-gradient(150deg,#2b2339,#36283f);
+  box-shadow:var(--depth-well);
+  border-color:#89689580;
+}
+.learner58 #auto-advance-summary {color:#b4edda}
+.learner58 nav {
+  padding:5px;
+  gap:7px;
+  border:1px solid #9a729957;
+  border-radius:19px;
+  background:#291e35a6;
+  box-shadow:var(--depth-well);
+  margin-bottom:18px;
+}
+.learner58 button:not(.auto-word) {
+  background:linear-gradient(165deg,#745780 0%,#594268 54%,#493554 100%);
+  border:1px solid #a985b18c;
+  border-radius:13px;
+  color:#fff5fb;
+  box-shadow:0 1px 0 #ffe6ff45 inset,0 -1px 0 #291b35bd inset,0 4px 0 #21162c,0 6px 10px #0f0b1855;
+  text-shadow:0 1px 1px #2c2039;
+  transition:transform .12s ease,box-shadow .12s ease,filter .15s ease;
+}
+.learner58 button:not(.auto-word):focus-visible,.learner58 select:focus-visible,
+.learner58 summary:focus-visible,.learner58 a:focus-visible {
+  outline:2px solid #ffe6ad;
+  outline-offset:3px;
+}
+.learner58 button:not(.auto-word):not(:disabled):active {
+  transform:translateY(3px);
+  box-shadow:0 2px 5px #24143288 inset,0 1px 0 #20162c,0 2px 3px #160e204d;
+  filter:brightness(.98);
+}
+.learner58 button:not(.auto-word):disabled {
+  opacity:.64;
+  box-shadow:0 1px 0 #ffffff17 inset,0 1px 0 #21162c;
+}
+.learner58 nav button {min-height:44px;font-weight:700;white-space:normal;padding:9px 5px}
+.learner58 nav button.selected {
+  color:#27162d;
+  text-shadow:0 1px 0 #ffffff5c;
+  background:linear-gradient(165deg,#ffd0e8,#e99bc9 44%,#bf73ac);
+  border-color:#f5c2e0;
+  box-shadow:0 1px 1px #fff8 inset,0 -1px 0 #71345c55 inset,0 3px 0 #754267,0 5px 9px #15101d6b;
+}
+.learner58 select {
+  min-height:40px;
+  background:linear-gradient(155deg,#281d34,#3b2b49);
+  border:1px solid #9a7aa5a0;
+  border-radius:10px;
+  box-shadow:var(--depth-well);
+  color:#fff5fc;
+}
+.learner58 select option {background:#30243c;color:#fff4fb}
+.learner58 .controls label {color:#eddaed}
+.learner58 #result-panel {
+  background:linear-gradient(145deg,#45314e,#34253f 85%);
+}
+.learner58 .study58-reward {
+  border:1px solid #daaddc9e;
+  border-radius:18px;
+  background:
+    radial-gradient(ellipse at 12% 0%,#ffd1ed27,transparent 58%),
+    linear-gradient(145deg,#70486f,#5d3d69 53%,#4c355d);
+  box-shadow:0 1px 1px #ffe4f447 inset,0 4px 0 #291d38,0 7px 16px #190e2950;
+  margin:0 0 16px;
+}
+.learner58 .study58-reward strong {
+  color:#fff1df;
+  text-shadow:0 2px 4px #392343;
+}
+.learner58 .study58-reward p {color:#fff0f8}
+.learner58 #gauge-grid {
+  max-width:342px;
+  padding:3px;
+  border-radius:21px;
+  border:1px solid #89669b60;
+  background:linear-gradient(165deg,#291e36,#352742);
+  box-shadow:var(--depth-well);
+}
+.learner58 #gauge-grid .gauge-card {
+  margin:auto;
+  padding:10px 8px 8px;
+  max-width:100%;
+}
+.learner58 .gauge {
+  filter:drop-shadow(0 3px 2px #140b2480);
+}
+.learner58 .gauge-value {
+  stroke:#291d36;
+  stroke-width:2px;
+}
+.learner58 #gauge-grid .gauge-card small {color:#e2cde5}
+.learner58 .stats {
+  margin:17px 0 10px;
+  gap:9px;
+}
+.learner58 .stats>div {
+  background:linear-gradient(150deg,#443150,#30233e);
+  border:1px solid #9c79a775;
+  border-radius:13px;
+  box-shadow:0 1px 0 #f3cfff25 inset,0 3px 0 #251931,0 5px 7px #130a1b3b;
+}
+.learner58 .stats b {text-shadow:0 1px 1px #1c1028}
+.learner58 .stats small {color:#ebd6eb}
+.learner58 .study58-words {
+  margin-top:23px;
+  padding-top:16px;
+  border-color:#dfb7e038;
+}
+.learner58 .study58-word-heading h3 {color:#fff0f7}
+.learner58 .study58-word-list {
+  border-radius:17px;
+  padding:7px;
+  gap:8px;
+  background:#281d34;
+  border:1px solid #90699755;
+  box-shadow:var(--depth-well);
+}
+.learner58 .study58-word-row {
+  background:linear-gradient(160deg,#493550,#392a45);
+  box-shadow:0 1px 0 #f1c7f52a inset,0 2px 0 #20172b;
+  border:1px solid #9a78a25c;
+  border-radius:12px;
+  padding:8px 9px;
+}
+.learner58 .study58-word-label {color:#ecd3ff}
+.learner58 .study58-gloss {color:#c9f3d9}
+.learner58 button.study58-play {
+  border-radius:12px;
+  min-width:46px;
+  min-height:46px;
+  background:linear-gradient(145deg,#d9bcff,#aa8bdc 43%,#8d6bbd);
+  color:#26182e;
+  border:1px solid #e6d1fa;
+  text-shadow:none;
+  box-shadow:0 1px 1px #fff9 inset,0 -1px 0 #4e356f90 inset,0 3px 0 #554077,0 5px 8px #21142c55;
+}
+.learner58 #practice>.row {gap:12px;margin:6px 0 15px}
+.learner58 #prev,.learner58 #next {min-height:52px;font-weight:750}
+.learner58 #next {
+  background:linear-gradient(160deg,#d2f6d8,#9de0c1 45%,#69b69a)!important;
+  color:#163b2b!important;
+  text-shadow:0 1px 0 #f3fff88a;
+  border-color:#d3fce8;
+  box-shadow:0 1px 1px #fff8 inset,0 -1px 0 #2e745966 inset,0 4px 0 #3f765e,0 7px 12px #100f1c50;
+}
+.learner58 .actions-wrap {
+  padding:9px 8px max(11px,env(safe-area-inset-bottom));
+  border:1px solid #bd92c062;
+  border-bottom:0;
+  border-radius:21px 21px 0 0;
+  background:linear-gradient(160deg,#49344f,#2d223d);
+  box-shadow:0 1px 0 #ffd6ee29 inset,0 -5px 21px #140a234d;
+}
+.learner58 .actions-wrap .actions {
+  background:transparent;
+  padding:0 0 5px;
+  gap:10px;
+}
+.learner58 .actions button {min-height:57px;font-size:clamp(.95rem,4vw,1.14rem);line-height:1.3}
+.learner58 .actions .primary {
+  background:linear-gradient(158deg,#ffd6ea 0%,#eda2cd 40%,#c97bad 100%)!important;
+  border-color:#ffd8ec;
+  color:#30162c!important;
+  text-shadow:0 1px 0 #fff8;
+  box-shadow:0 1px 1px #fff9 inset,0 -1px 0 #9c4d7f88 inset,0 5px 0 #864b75,0 8px 12px #160b2255;
+}
+.learner58 .actions .record {
+  background:linear-gradient(157deg,#eedcff 0%,#c5a5f2 47%,#9c7bcf 100%)!important;
+  border-color:#e9d8fc;
+  color:#2b1b43!important;
+  text-shadow:0 1px 0 #fff8;
+  box-shadow:0 1px 1px #fff9 inset,0 -1px 0 #68499b80 inset,0 5px 0 #655083,0 8px 12px #160b2255;
+}
+/* Real recording state, not a cosmetic imitation of a microphone signal. */
+.learner58 .actions #record[data-state60="recording"] {
+  background:linear-gradient(157deg,#ffdfdc,#f4a7b0 48%,#d87a91)!important;
+  border-color:#ffe7e5;
+  color:#4e1931!important;
+  box-shadow:0 1px 1px #fff9 inset,0 3px 0 #92526a,0 0 15px #f6a4b95d;
+  animation:record60-pulse 1.8s ease-in-out infinite;
+}
+@keyframes record60-pulse {
+  0%,100% {box-shadow:0 1px 1px #fff9 inset,0 3px 0 #92526a,0 0 6px #f6a4b938}
+  50% {box-shadow:0 1px 1px #fff9 inset,0 3px 0 #92526a,0 0 17px #f6a4b98c}
+}
+.learner58 .actions button:not(:disabled):active,.learner58 #next:not(:disabled):active,.learner58 button.study58-play:not(:disabled):active {
+  transform:translateY(3px);
+  box-shadow:0 2px 4px #432b5466 inset,0 1px 0 #31213c,0 2px 3px #150d213f;
+}
+.learner58 .cue-status {
+  margin-bottom:8px;
+  color:#fff1fd;
+  background:linear-gradient(145deg,#43334e,#37283f);
+  border:1px solid #9877a0;
+  box-shadow:var(--depth-well);
+}
+.learner58 .cue-status.ready,.learner58 .advance-banner {
+  color:#eaffef;
+  background:linear-gradient(145deg,#356c5a,#264e47);
+  border-color:#78bb9d;
+  box-shadow:0 1px 0 #d9ffdb33 inset,0 3px 7px #0d29273f;
+}
+.learner58 footer {color:#dac2dc}
+.learner58 footer a {color:#eed4f3}
+.learner58 .list-item.current {border-color:#f0bbdd}
+.learner58 .list-group {color:#f3c0e0}
+@media (hover:hover) and (pointer:fine) {
+  .learner58 button:not(.auto-word):not(:disabled):hover {filter:brightness(1.10)}
+}
+/* Small-screen safeguards, even with Arabic/Latin labels and longer cards. */
+@media(max-width:410px) {
+  .learner58 .panel {padding:15px;border-radius:20px}
+  .learner58 .top {padding:18px 0 14px}
+  .learner58 #sentence {padding:13px 10px}
+  .learner58 .study58-word-list {padding:5px}
+  .learner58 .study58-word-row {gap:6px;padding:7px 6px}
+  .learner58 .study58-word-controls {gap:5px}
+  .learner58 .actions-wrap {padding-inline:6px}
+}
+@media(max-width:340px) {
+  .learner58 nav {gap:4px;padding:4px}
+  .learner58 nav button {font-size:.77rem;padding-inline:3px}
+  .learner58 .study58-word-row {flex-wrap:wrap}
+  .learner58 .study58-word-controls {max-width:100%}
+  .learner58 .study58-gloss {min-width:36px}
+  .learner58 .actions button {font-size:.91rem;padding-inline:5px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .learner58 button,.learner58 #progress {transition:none!important}
+  .learner58 .actions #record[data-state60="recording"],.learner58 .celebrate58,.learner58 .celebrate58 .study58-petals i {animation:none!important}
+}
