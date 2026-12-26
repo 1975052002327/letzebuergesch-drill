@@ -552,3 +552,13 @@ html:not(.admin-unlocked) [data-admin-only],html:not(.admin-unlocked) .discard-j
 .progress62-share-area button{font-size:.88rem;min-height:44px}
 .progress62-share-area p:empty{display:none}
 .progress61-field input[type=file]{font-size:.8rem;max-width:100%;overflow:hidden}
+
+/* V0.64 readable, copyable daily report. */
+.progress64-preview[hidden]{display:none!important}
+.progress64-preview{margin:10px 0;padding:12px;border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
+.progress64-preview label{display:block;color:var(--text);font-weight:700;margin-bottom:8px}
+.progress64-preview textarea{display:block;width:100%;min-height:210px;padding:12px;line-height:1.75;color:var(--text);background:var(--bg);border:1px solid var(--edge);border-radius:10px;font:inherit;resize:vertical;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+.progress64-preview .row{margin-top:8px}
+#progress64-learner-status:empty,#progress64-admin-status:empty{display:none}
+
+#progress64-learner-area[hidden]{display:none!important}

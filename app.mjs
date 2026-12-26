@@ -1,3 +1,4 @@
+import {reportText64,shareText64,copyText64} from './progress-text-v64.mjs';
 import {MAIN_KEY63,localSnapshot63,readStore63,addStore63,createBackup63,readBackup63,checkLocal63,additions63,commitLocal63,backupName63} from './backup-v63.mjs';
 import {targetFingerprint61,day61} from './progress-v61.mjs';
 import {localReport62,makeSnapshot62,validateSnapshot62,compareSnapshot62,snapshotName62} from './progress-transfer-v62.mjs';
@@ -504,8 +505,11 @@ function setControls(){
   $('open-backup63').disabled=!isAdmin()||busy||recording||starting||preparing||!restored;
   $('backup63-export').disabled=$('backup63-restore').disabled=!backupAvailable63();
   $('open-progress61').disabled=!isAdmin()||busy||recording||starting||preparing||!restored;
+  $('progress64-learner-area').hidden=isAdmin()||!shareShow62;
   $('share-progress62').hidden=isAdmin()||!shareShow62;
+  if(isAdmin()||!shareShow62)clearText64('learner');
   $('share-progress62').disabled=busy||recording||starting||preparing||!restored||transferBusy62;
+  $('progress64-text-share').disabled=!isAdmin()||busy||recording||starting||preparing||!restored||transferBusy62||reportSource62==='imported';
   readiness59Controls();
   renderActivation59(current());
   const blocked=busy||recording||starting||preparing;
@@ -2452,8 +2456,8 @@ $('run-test').onclick=async()=>{
 };
 $('export-data').onclick=()=>{
  if(!isAdmin())return;
-  const data={version:'0.63',variantPolicy58:saved.variantPolicy58!==false?VARIANT_POLICY58:'original',boundaryReview57:report57(),autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?{chapter:l.chapter,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
-  const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results-V063-'+data.date.replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
+  const data={version:'0.64',variantPolicy58:saved.variantPolicy58!==false?VARIANT_POLICY58:'original',boundaryReview57:report57(),autoAdvance:{...advancePrefs},modelComparisons:comparisons,language:'lb',engine:'IPA + LuxASR (where available)',date:new Date().toISOString(),history:saved.history,lessons:lessons.map(l=>({id:l.id,text:l.text,ipa:l.ipa,...([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(l.chapter)?{chapter:l.chapter,n:l.n,seq:l.seq,page:l.page,start:l.start,end:l.end}:{}),...(l.reviewV11?{reviewRevision:l.reviewRevision,start:l.start,end:l.end,priorReference:l.priorV11,mode:l.reviewV11.mode}:{}) ,...(l.reviewV13?{priorReferenceV13:l.priorV13,mode:l.localIPA?(l.ipaOnly?'local-ipa-only':'local-ipa-and-words'):l.reviewV13.mode,localIPA:saved.bookIPA13?.[l.id],originalNumber:l.reviewV13.number,ranges:l.reviewV13.ranges}: {})})),archivedLessons:(saved.bookArchived||[]).map(l=>({id:l.id,text:l.text,ipa:l.ipa,start:l.start,end:l.end,reviewRevision:l.reviewRevision,priorReference:l.priorV11,priorReferenceV13:l.priorV13,archiveReason:l.reviewV13?.reason,originalNumber:l.reviewV13?.number}))};
+  const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Letz-Drill-Pilot-Results-V064-'+data.date.replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)
 };
 
 function makePrivateChapterLesson(raw,lex){
@@ -3592,6 +3596,7 @@ function reportData61(){
  return reportSource62==='imported'?imported62?.reports[p]||null:localReport62(progressOptions61($('progress61-scope').value||'legacy'),p);
 }
 function clearReport62(){
+ clearText64('admin');
  $('progress61-bars').replaceChildren();$('progress61-trends').replaceChildren();
  for(const id of ['progress61-activity','progress61-last','progress61-count','progress61-cards','progress61-days','progress61-complete','progress61-week','progress61-coverage','progress62-asof','progress62-status'])$(id).textContent='';
 }
@@ -3602,6 +3607,8 @@ function renderProgress61(){
  $('progress61-scope').disabled=remote;$('progress62-local-scope').hidden=remote;
  $('progress62-forget').disabled=!imported62||transferBusy62;
  $('progress61-export').disabled=remote||transferBusy62;
+ $('progress64-text-share').disabled=remote||transferBusy62||busy||recording||starting||preparing;
+ if(remote)clearText64('admin');
  $('progress62-import-file').disabled=transferBusy62;
  $('progress62-share-toggle').checked=shareShow62;
  $('progress62-asof').textContent=remote?(imported62?'آخر ملف مستورد: '+new Date(imported62.createdAt).toLocaleString('ar',{timeZone:'Europe/Luxembourg',dateStyle:'medium',timeStyle:'short'})+(day61(imported62.createdAt)!==day61(Date.now())?' — ملخص سابق؛ استورد ملفًا حديثًا لمعرفة نشاط اليوم.':' — لقطة اليوم، لا تُحدّث تلقائيًا.')+' · '+(imported62.scope==='learner'?'التدريب المصنّف فقط':'التدريب والسجل السابق'):'لم تستورد ملخصًا بعد. اختَر الملف الذي شاركته زوجتك.'):'بيانات التدريب المخزنة على هذا الهاتف فقط.';
@@ -3632,6 +3639,44 @@ function renderProgress61(){
  $('progress62-trend-title').textContent=period==='today'?'التغيّر خلال آخر 7 أيام':'التغيّر في النتائج';
  const t=$('progress61-trends');t.replaceChildren();renderTrend61(t,trend.words,'مطابقة الكلمات');renderTrend61(t,trend.ipa,'مؤشر النطق التجريبي');
 }
+
+// V0.64: readable Arabic text is the default learner share action.
+// The existing JSON file export/import remains in administration.
+function textAllowed64(mode){
+ return mode==='learner'?!isAdmin()&&shareShow62:isAdmin()&&reportSource62==='local';
+}
+function clearText64(mode){
+ $('progress64-'+mode+'-preview').hidden=true;
+ $('progress64-'+mode+'-text').value='';
+ $('progress64-'+mode+'-status').textContent='';
+}
+async function showShareText64(mode){
+ if(!textAllowed64(mode)||!restored||busy||recording||starting||preparing||transferBusy62)return;
+ transferBusy62=true;setControls();
+ try{
+  const scope=mode==='learner'?'legacy':$('progress61-scope').value==='learner'?'learner':'legacy';
+  const text=reportText64(progressOptions61(scope));
+  const box=$('progress64-'+mode+'-text');
+  box.value=text;$('progress64-'+mode+'-preview').hidden=false;
+  // No await before shareText64 invokes navigator.share; preserve browser activation.
+  const result=await shareText64(text);
+  if(textAllowed64(mode))$('progress64-'+mode+'-status').textContent=result==='shared'?'تحققي من إرسال التقرير إلى المستلم في تطبيق المشاركة.':result==='cancelled'?'أُلغيت المشاركة. يمكنك نسخ التقرير أدناه.':'انسخي التقرير ثم الصقيه في واتساب. لا حاجة إلى ملف.';
+ }catch(e){if(textAllowed64(mode))$('progress64-'+mode+'-status').textContent='تعذر إعداد التقرير: '+String(e.message||e)}
+ finally{transferBusy62=false;setControls();if(isAdmin()&&!$('progress61').hidden)renderProgress61()}
+}
+async function copyReport64(mode){
+ if(!textAllowed64(mode))return;
+ const box=$('progress64-'+mode+'-text'),text=box.value;if(!text)return;
+ const copied=await copyText64(text);
+ if(!textAllowed64(mode))return;
+ if(!copied){box.focus();box.select();try{box.setSelectionRange(0,text.length)}catch{}}
+ $('progress64-'+mode+'-status').textContent=copied?'تم نسخ التقرير. افتحي واتساب والصقيه في المحادثة.':'اضغطي «نسخ» للنص المحدد، ثم الصقيه في واتساب.';
+}
+for(const mode of ['learner','admin']){
+ $('progress64-'+mode+'-copy').onclick=()=>void copyReport64(mode);
+ $('progress64-'+mode+'-close').onclick=()=>clearText64(mode);
+}
+
 function sourceID62(){
  let id=localStorage.getItem(SOURCE_KEY62);
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id||'')){id=crypto.randomUUID();localStorage.setItem(SOURCE_KEY62,id)}
@@ -3662,10 +3707,11 @@ async function shareLocal62(learner=false){
 $('open-progress61').onclick=()=>{if(isAdmin()&&restored&&!busy&&!recording&&!starting&&!preparing){reportSource62=imported62?'imported':'local';$('progress61-period').value='today';$('progress62-status').textContent='';showTab('progress61');renderProgress61()}};
 $('progress62-source').onchange=()=>{if(isAdmin()){reportSource62=$('progress62-source').value==='imported'?'imported':'local';renderProgress61()}};
 $('progress61-period').onchange=renderProgress61;
-$('progress61-scope').onchange=renderProgress61;
+$('progress61-scope').onchange=()=>{clearText64('admin');renderProgress61()};
 $('progress61-refresh').onclick=renderProgress61;
 $('progress61-export').onclick=()=>{if(isAdmin()&&reportSource62==='local')void shareLocal62()};
-$('share-progress62').onclick=()=>void shareLocal62(true);
+$('share-progress62').onclick=()=>void showShareText64('learner');
+$('progress64-text-share').onclick=()=>void showShareText64('admin');
 $('progress62-share-toggle').onchange=()=>{
  if(!isAdmin())return;
  try{const yes=$('progress62-share-toggle').checked;localStorage.setItem(SHARE_KEY62,yes?'1':'0');shareShow62=yes;status62(yes?'ظهر زر المشاركة الاختياري في شاشة التدريب؛ لا إرسال بلا ضغط المستخدم.':'أُخفي زر المشاركة من شاشة التدريب.')}catch{status62('تعذر حفظ الاختيار.')}
