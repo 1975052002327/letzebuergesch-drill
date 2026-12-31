@@ -53,3 +53,36 @@ export function outcome65(row,results){
  return results.every(r=>r.exact===true)?'exact-asr-review-required':'needs-refinement';
 }
 export const strict65=(expected,recognized)=>compareWords(expected,recognized);
+
+// V0.66: resume a partial diagnostic without accepting any changes to study cards.
+export function readProgress66(report,plan,identity){
+ if(report?.kind!=='letz-drill-split65-audio-diagnostic'||!['0.65','0.66'].includes(report.version)||report.applied!==false||report.planIdentity!==identity||report.cardCount!==plan.rows.length||!Array.isArray(report.results)||report.results.length>plan.rows.length*2)throw Error('تقرير الاستئناف لا يطابق خطة المراجعة.');
+ const by=new Map(plan.rows.map(r=>[r.id,r])),out=Object.create(null);
+ for(const r of report.results){
+  const row=by.get(r?.id),model=r?.model,k=model+':'+r?.id;
+  if(!row||!['base','small'].includes(model)||Object.hasOwn(out,k)||r.trackId!==row.trackId||r.hash!==row.hash||!validWindow(r.original)||!eq(spanList(r.original),spanList(row.original))||!Array.isArray(r.windows)||r.windows.length!==row.parts.length||!r.windows.every(w=>contained65(w,row.original))||!Array.isArray(r.parts)||r.parts.length>row.parts.length)throw Error('نتيجة فحص غير مطابقة: '+String(r?.id||''));
+  const parts=r.parts.map((p,i)=>{
+   const text=row.parts[i].text,window=r.windows[i];
+   if(p?.index!==i||p.text!==text||typeof p.recognized!=='string'||p.recognized.length>5000||!validWindow(p.window)||!eq(spanList(p.window),spanList(window))||!(p.error===null||p.error===undefined||typeof p.error==='string'))throw Error('مقطع مستأنف غير مطابق: '+row.id);
+   const comparison=p.error?null:strict65(text,p.recognized);
+   return {index:i,text,window,recognized:p.recognized,exact:!!comparison?.exact,comparison,error:p.error||null};
+  });
+  out[k]={id:r.id,model,trackId:r.trackId,hash:r.hash,original:row.original,parent:r.parent??null,method:r.method==='word-timestamps-plus-quiet-candidates'?r.method:'acoustic-draft-only',windows:r.windows,parts,status:outcome65(row,parts)};
+ }
+ return out;
+}
+export function mergeProgress66(a,b){
+ const out={...a};
+ for(const [k,v] of Object.entries(b)){
+  const old=out[k];
+  if(!old||!old.parts?.length){out[k]=v;continue}
+  if(!v.parts.length)continue;
+  const n=Math.min(old.parts.length,v.parts.length);
+  for(let i=0;i<n;i++){
+   const p=old.parts[i],q=v.parts[i];
+   if(p.text!==q.text||p.recognized!==q.recognized||!eq(spanList(p.window),spanList(q.window))||p.error!==q.error)throw Error('توجد فحوص مختلفة للبطاقة '+v.id+'؛ لم يُستبدل التقرير المحفوظ.');
+  }
+  if(v.parts.length>old.parts.length)out[k]=v;
+ }
+ return out;
+}

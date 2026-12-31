@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b213a"><title>Lëtzebuergesch Drill – V0.65</title>
-<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=65">
+<meta name="theme-color" content="#2b213a"><title>Lëtzebuergesch Drill – V0.66</title>
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=66">
 </head>
 <body id="app-body58">
-<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.65</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
+<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.66</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
 <main class="wrap learner58" id="app-shell58">
 <div class="admin-bar"><button id="admin-toggle" type="button">🔒 الإدارة</button><button id="open-progress61" type="button" data-admin-only disabled>📊 ملخص التدريب</button><button id="open-backup63" type="button" data-admin-only disabled>📦 النسخ الاحتياطي</button><button id="split65-open" type="button" data-admin-only disabled>✂️ مراجعة الجمل الطويلة</button><button id="admin-change" type="button" data-admin-only hidden>تغيير رمز الإدارة</button></div>
 <section id="admin-panel" class="panel admin-panel" hidden aria-label="حماية الإدارة">
@@ -175,7 +175,7 @@
 <p id="progress62-status" role="status" class="note"></p></div></section><section id="backup63" class="tab" data-admin-only hidden><div class="panel progress61-panel"><h2>النسخ الاحتياطي الكامل</h2><p class="note">يحفظ ملفًا واحدًا يضم البطاقات والنتائج والمراجعات والإعدادات وأصوات الفصول التي حفظتها على الجهاز، بلا تحويل أو ضغط للصوت. قد يحتوي أيضًا تسجيلات النطق المعلقة. الملف خاص وغير مشفر؛ لا ترسله إلى طرف غير موثوق.</p><button id="backup63-export" class="primary book-full" type="button" disabled>📦 تصدير نسخة احتياطية كاملة</button><button id="backup63-restore" class="book-full" type="button" disabled>📥 استعادة نسخة احتياطية كاملة</button><input id="backup63-file" hidden type="file" accept=".letzbackup,application/octet-stream"><p id="backup63-status" role="status" class="note"></p><p class="note">الاستعادة مخصصة لجهاز جديد أو لبيانات موجودة ضمن النسخة نفسها. تُرفض التعارضات بدل حذف نتائج مختلفة. رمز الإدارة لا يُنسخ؛ أنشئ رمزًا خاصًا على الهاتف الجديد. لا تتضمن النسخة ملفات نظام التطبيق أو نماذج المحرك أو الأصوات المتاحة عبر الإنترنت فقط. أغلق تبويبات التطبيق الأخرى قبل الاستعادة.</p></div></section><section id="split65" class="tab" data-admin-only hidden><div class="panel progress61-panel">
 <h2>مراجعة تقسيم الجمل الطويلة</h2>
 <p class="note">فحص صوت الفصول الأصلي المحفوظ على هذا الجهاز. هذه المرحلة لا تُقسّم البطاقات ولا تغيّر النتائج. شغّل Base أو Small أولًا، واستورد ملف المراجعة الخاص.</p>
-<label class="book-full">ملف مراجعة التقسيم (JSON)<input id="split65-file" type="file" accept=".json,application/json" disabled></label>
+<label class="book-full">ملف مراجعة التقسيم أو استئناف الفحوص (JSON)<input id="split65-file" type="file" accept=".json,application/json" disabled></label>
 <p id="split65-summary" role="status" class="note"></p>
 <button id="split65-run" class="primary book-full" type="button" disabled>ابدأ / استأنف التحقق الصوتي</button>
 <button id="split65-stop" class="book-full" type="button" disabled>أوقف بعد الفحص الحالي</button>
@@ -184,5 +184,5 @@
 <div class="panel"><h2>نتائج الاختبار المخبري</h2><div id="lab-results">تحميل النتائج…</div><div id="asr-lab-results"></div><p><a href="./asr-test-report.json" target="_blank" rel="noopener noreferrer">اختبار LuxASR بالتفصيل</a></p><p><a href="./test-report.json" target="_blank" rel="noopener noreferrer">النتائج المفصلة</a></p></div>
 <div class="panel"><h2>حفظ محاولات الجهاز</h2><p>تحفظ المؤشرات العددية محليًا. تحفظ التسجيلات غير المكتمل تحققها محليًا لإعادة المحاولة، وتحذف بعد نجاح التحقق. لا تُرسل أصوات الميكروفون إلى خادم.</p><div data-admin-only class="reference-audit"><h3>V0.58 — مرونة تدريب النطق</h3><label class="feedback-toggle"><input type="checkbox" id="study58-variants" checked> قبول البدائل الفونيمية المتوافقة مع المعجم</label><p class="note">تُضاف البدائل الموثقة المتوافقة مع الكلمة والهدف الصوتي إلى نسخة مؤقتة عند تسجيل محاولة جديدة. لا تغيير لأهداف البطاقات أو نتائج المقارنة التشخيصية أو المحاولات السابقة. لا تُقبل الفونيمات المختلفة اعتباطًا. مؤشر IPA تجريبي.</p></div><button data-admin-only id="export-data">تصدير نتائج هذا الجهاز (JSON)</button><p id="storage-status" role="status"></p></div></section>
 <footer>التسجيلات: <a href="https://lod.lu" target="_blank" rel="noopener">LOD / Zenter fir d’Lëtzebuerger Sprooch</a> · IPA آلي تجريبي من <a href="https://engelmann.uni.lu/transcription/" target="_blank" rel="noopener">جامعة لوكسمبورغ</a> · Pronunciada 1.4.0 (IPA) · <a href="https://luxasr.uni.lu/" target="_blank" rel="noopener">LuxASR – جامعة لوكسمبورغ</a> (نموذج محلي مفتوح الأوزان)</footer>
-</main><script type="module" src="./app.mjs?v=65"></script>
+</main><script type="module" src="./app.mjs?v=66"></script>
 </body></html>
