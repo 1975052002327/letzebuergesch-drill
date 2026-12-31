@@ -1,11 +1,13 @@
+import {validateWindows68} from './split-refine-core-v68.mjs';
 import {validatePlan65,strict65} from './split-audit-v65.mjs';
 const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 export const childId67=(id,i)=>id+':split67:'+String(i+1);
-const baseRow=r=>({id:r.id,text:r.text,trackId:r.trackId,hash:r.hash,original:r.original,overlap:r.overlap,parts:r.parts.map(p=>({text:p.text,characterStart:p.characterStart,characterEnd:p.characterEnd,trial:p.window}))});
+const baseRow=r=>({id:r.id,text:r.text,trackId:r.trackId,hash:r.hash,original:r.original,overlap:r.overlap,parts:r.parts.map(p=>({text:p.text,characterStart:p.characterStart,characterEnd:p.characterEnd,trial:r.refine68===true?p.previousWindow:p.window}))});
 export function validateApplication67(doc,raw){
  if(doc?.kind!=='letz-drill-split67-review-application'||doc.schema!==1||!Array.isArray(doc.rows)||doc.rows.length<1||doc.rows.length>150)throw Error('ملف اعتماد التقسيم غير صالح.');
  validatePlan65({kind:'letz-drill-split65-audio-review',schema:1,status:'draft-only',rows:doc.rows.map(baseRow)},raw);
  for(const r of doc.rows){
+  if(r.refine68===true){validateWindows68(r);if(r.parts.some(p=>typeof p.previousRecognized!=='string'||p.previousRecognized.length>5000||p.previousExact!==strict65(p.text,p.previousRecognized).exact||p.check68&&(!['base','small'].includes(p.check68.model)||typeof p.check68.text!=='string'||p.check68.text.length>5000||p.check68.exact!==strict65(p.text,p.check68.text).exact)))throw Error('فرضية المراجعة السابقة غير صالحة: '+r.id);}
   if(!['exact-asr','listen-required'].includes(r.category)||!['base','small'].includes(r.reportModel)||r.parts.some(p=>typeof p.ar!=='string'||!p.ar.trim()||p.ar.length>500||typeof p.recognized!=='string'||p.recognized.length>5000||typeof p.exact!=='boolean'||p.exact!==strict65(p.text,p.recognized).exact)||r.category==='exact-asr'&&!r.parts.every(p=>p.exact))throw Error('دليل المراجعة غير صالح: '+r.id);
  }
  return doc;

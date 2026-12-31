@@ -43,7 +43,7 @@ export function mountSplitApply67(api){
   const input=$('split67-file'),file=input.files?.[0];input.value='';if(!file||!api.available()||busy)return;
   try{
    if(file.size>2*1024*1024)throw Error('ملف المراجعة كبير جدًا.');
-   const next=validateApplication67(JSON.parse(await file.text()),api.cards());
+   const next=validateApplication67(JSON.parse(await file.text()),api.cards());if(next.rows.some(r=>r.refine68===true))throw Error('استورد هذا الملف في قسم الضبط الدقيق V0.68 أدناه.');
    if(!api.available())throw Error('افتح الإدارة مجددًا.');
    stop();doc=next;index=0;heard.clear();out.textContent='الملف مطابق للبطاقات الأصلية. لا تغيير قبل موافقتك.';
   }catch(e){out.textContent=String(e.message||e)}
