@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b213a"><title>Lëtzebuergesch Drill – V0.66</title>
-<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=66">
+<meta name="theme-color" content="#2b213a"><title>Lëtzebuergesch Drill – V0.67</title>
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=67">
 </head>
 <body id="app-body58">
-<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.66</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
+<header class="wrap top"><div><div class="brand">LËTZEBUERGESCH DRILL</div><h1>اللوكسمبورغية <span>V0.67</span></h1></div><div class="pill">نسخة مستقلة تجريبية</div></header>
 <main class="wrap learner58" id="app-shell58">
 <div class="admin-bar"><button id="admin-toggle" type="button">🔒 الإدارة</button><button id="open-progress61" type="button" data-admin-only disabled>📊 ملخص التدريب</button><button id="open-backup63" type="button" data-admin-only disabled>📦 النسخ الاحتياطي</button><button id="split65-open" type="button" data-admin-only disabled>✂️ مراجعة الجمل الطويلة</button><button id="admin-change" type="button" data-admin-only hidden>تغيير رمز الإدارة</button></div>
 <section id="admin-panel" class="panel admin-panel" hidden aria-label="حماية الإدارة">
@@ -180,9 +180,22 @@
 <button id="split65-run" class="primary book-full" type="button" disabled>ابدأ / استأنف التحقق الصوتي</button>
 <button id="split65-stop" class="book-full" type="button" disabled>أوقف بعد الفحص الحالي</button>
 <button id="split65-export" class="book-full" type="button" disabled>تصدير تقرير التقسيم (JSON)</button>
-<p id="split65-status" class="note" role="status"></p><p class="note">قد يطول الفحص. عند إغلاق الإدارة، افتحها من جديد ثم استأنف. صدّر التقرير قبل إغلاق التطبيق. لا يرفع التطبيق أي تسجيل.</p></div></section><section id="test" class="tab" hidden><div class="panel"><h2>اختبار صلاحية المحرك</h2><p>نقارن التسجيل البشري للجملة المحددة بتسجيل بشري لجملة مختلفة تمامًا، مستخدمين الهدف الصوتي نفسه. هذه المقارنة لا تثبت دقة التقييم على المتعلمين.</p><div id="test-target" class="test-target" dir="ltr"></div><button id="run-test" class="primary" disabled>اختبر التسجيلين على هذا الجهاز</button><p id="test-state" role="status"></p><div id="test-result" hidden><div class="stats"><div><b id="matched">—</b><small>التسجيل المطابق</small></div><div><b id="mismatched">—</b><small>التسجيل المختلف</small></div></div><p id="test-summary"></p><p id="wrong-sentence" dir="ltr"></p><div id="asr-test-results" hidden></div></div></div>
+<p id="split65-status" class="note" role="status"></p><p class="note">قد يطول الفحص. عند إغلاق الإدارة، افتحها من جديد ثم استأنف. صدّر التقرير قبل إغلاق التطبيق. لا يرفع التطبيق أي تسجيل.</p></div><div class="panel progress61-panel">
+<h2>اعتماد البطاقات المستقلة</h2>
+<p class="note">استورد ملف الاعتماد الخاص. يمكن اعتماد المطابقة الحرفية دفعة واحدة، أما البطاقات الأخرى فتحتاج الاستماع لكل جزء قبل الاعتماد. الأصل ونتائجه يُحفظان ولا يتغير ملف الصوت.</p>
+<label class="book-full">ملف الاعتماد (JSON)<input id="split67-file" type="file" accept=".json,application/json" disabled></label>
+<p id="split67-summary" class="note" role="status"></p>
+<button id="split67-exact" class="primary book-full" type="button" disabled>اعتماد البطاقات المطابقة حرفيًا</button>
+<p id="split67-title" class="note"></p>
+<div id="split67-parts"></div>
+<button id="split67-stop" type="button" disabled>إيقاف الصوت</button>
+<button id="split67-prev" type="button" disabled>السابق</button>
+<button id="split67-next" type="button" disabled>التالي</button>
+<button id="split67-confirm" class="primary book-full" type="button" disabled>اعتماد هذه البطاقة بعد الاستماع</button>
+<p id="split67-status" class="note" role="status"></p>
+</div></section><section id="test" class="tab" hidden><div class="panel"><h2>اختبار صلاحية المحرك</h2><p>نقارن التسجيل البشري للجملة المحددة بتسجيل بشري لجملة مختلفة تمامًا، مستخدمين الهدف الصوتي نفسه. هذه المقارنة لا تثبت دقة التقييم على المتعلمين.</p><div id="test-target" class="test-target" dir="ltr"></div><button id="run-test" class="primary" disabled>اختبر التسجيلين على هذا الجهاز</button><p id="test-state" role="status"></p><div id="test-result" hidden><div class="stats"><div><b id="matched">—</b><small>التسجيل المطابق</small></div><div><b id="mismatched">—</b><small>التسجيل المختلف</small></div></div><p id="test-summary"></p><p id="wrong-sentence" dir="ltr"></p><div id="asr-test-results" hidden></div></div></div>
 <div class="panel"><h2>نتائج الاختبار المخبري</h2><div id="lab-results">تحميل النتائج…</div><div id="asr-lab-results"></div><p><a href="./asr-test-report.json" target="_blank" rel="noopener noreferrer">اختبار LuxASR بالتفصيل</a></p><p><a href="./test-report.json" target="_blank" rel="noopener noreferrer">النتائج المفصلة</a></p></div>
 <div class="panel"><h2>حفظ محاولات الجهاز</h2><p>تحفظ المؤشرات العددية محليًا. تحفظ التسجيلات غير المكتمل تحققها محليًا لإعادة المحاولة، وتحذف بعد نجاح التحقق. لا تُرسل أصوات الميكروفون إلى خادم.</p><div data-admin-only class="reference-audit"><h3>V0.58 — مرونة تدريب النطق</h3><label class="feedback-toggle"><input type="checkbox" id="study58-variants" checked> قبول البدائل الفونيمية المتوافقة مع المعجم</label><p class="note">تُضاف البدائل الموثقة المتوافقة مع الكلمة والهدف الصوتي إلى نسخة مؤقتة عند تسجيل محاولة جديدة. لا تغيير لأهداف البطاقات أو نتائج المقارنة التشخيصية أو المحاولات السابقة. لا تُقبل الفونيمات المختلفة اعتباطًا. مؤشر IPA تجريبي.</p></div><button data-admin-only id="export-data">تصدير نتائج هذا الجهاز (JSON)</button><p id="storage-status" role="status"></p></div></section>
 <footer>التسجيلات: <a href="https://lod.lu" target="_blank" rel="noopener">LOD / Zenter fir d’Lëtzebuerger Sprooch</a> · IPA آلي تجريبي من <a href="https://engelmann.uni.lu/transcription/" target="_blank" rel="noopener">جامعة لوكسمبورغ</a> · Pronunciada 1.4.0 (IPA) · <a href="https://luxasr.uni.lu/" target="_blank" rel="noopener">LuxASR – جامعة لوكسمبورغ</a> (نموذج محلي مفتوح الأوزان)</footer>
-</main><script type="module" src="./app.mjs?v=66"></script>
+</main><script type="module" src="./app.mjs?v=67"></script>
 </body></html>
